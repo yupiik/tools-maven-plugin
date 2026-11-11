@@ -107,6 +107,9 @@ public class Parser {
     private static final Revision NO_REVISION = new Revision("", "", "");
     private static final Header NO_HEADER = new Header("", List.of(), NO_REVISION, Map.of("authorcount", "0"));
 
+    // as in asciidoctor, a blank line and a `////` block end a paragraph, a `//` line does not
+    private static final int PARAGRAPH_END = Reader.Skipped.BLANK_LINE.bit() | Reader.Skipped.COMMENT_BLOCK.bit();
+    private static final int COMMENT = Reader.Skipped.LINE_COMMENT.bit() | Reader.Skipped.COMMENT_BLOCK.bit();
     private static final Pattern CALLOUT_REF = Pattern.compile("<(?<number>\\d+)>");
     private static final Pattern CALLOUT = Pattern.compile("^<(?<number>[\\d+.]+)> (?<description>.+)$");
     private static final Pattern DESCRIPTION_LIST_PREFIX = Pattern.compile("^(?<name>(?!::).*)(?<marker>(?:::+|;;))(?<content>.*)");
@@ -577,32 +580,36 @@ public class Parser {
     private List<Element> doParse(final Path enclosingDocument, final Reader reader, final Predicate<String> continueTest,
                                   final ContentResolver resolver, final IncludeState includeState, final Map<String, String> attributes,
                                   final boolean supportComplexStructures,
-                                  final boolean skipTitle) {
-        return doParse(enclosingDocument, reader, continueTest, resolver, includeState, attributes, supportComplexStructures, skipTitle, false);
+                                  final boolean firstLineIsText) {
+        return doParse(enclosingDocument, reader, continueTest, resolver, includeState, attributes, supportComplexStructures, firstLineIsText, false, false, null);
     }
 
     // with keepParagraphs, a paragraph parsed with other blocks stays a Paragraph even when it has one child,
     // so the group of blocks of an admonition, a list item or a callout item tells its paragraphs apart
+    // with firstLineIsText, the reader starts with the text of a list item or a callout, where a leading dot is not a block title
+    // unusedOptions, when not null, receives the block title and attributes that end the reader with no block after them
     private List<Element> doParse(final Path enclosingDocument, final Reader reader, final Predicate<String> continueTest,
                                   final ContentResolver resolver, final IncludeState includeState, final Map<String, String> attributes,
                                   final boolean supportComplexStructures,
-                                  final boolean skipTitle, final boolean keepParagraphs) {
-        return doParse(enclosingDocument, reader, continueTest, resolver, includeState, attributes, supportComplexStructures, skipTitle, keepParagraphs, false);
+                                  final boolean firstLineIsText, final boolean keepParagraphs,
+                                  final Map<String, String> unusedOptions) {
+        return doParse(enclosingDocument, reader, continueTest, resolver, includeState, attributes, supportComplexStructures, firstLineIsText, keepParagraphs, false, unusedOptions);
     }
 
     // with verbatimContent, the reader holds the lines of a block with a verbatim style, where an indented list item is text
     private List<Element> doParse(final Path enclosingDocument, final Reader reader, final Predicate<String> continueTest,
                                   final ContentResolver resolver, final IncludeState includeState, final Map<String, String> attributes,
                                   final boolean supportComplexStructures,
-                                  final boolean skipTitle, final boolean keepParagraphs, final boolean verbatimContent) {
+                                  final boolean firstLineIsText, final boolean keepParagraphs, final boolean verbatimContent,
+                                  final Map<String, String> unusedOptions) {
         final var elements = new ArrayList<Element>(8);
         String next;
 
         int lastOptions = -1;
+        boolean textAhead = firstLineIsText; // the next line continues a text (the item text, or a line ending with ` +`), unless a paragraph end comes first
         Map<String, String> options = null;
         Matcher attributeMatcher;
         int spanStart = -1; // first line of the element(s) being parsed, 1-based, for the source listener
-        boolean textAhead = false; // the next line continues a line ending with ` +`, unless a paragraph end comes first
         boolean verbatimStyle = verbatimContent; // the pending block attributes start with source, listing, literal or verse
         boolean verseStyle = false; // the pending block attributes start with verse
         final var listener = reader.getSourceListener();
@@ -618,7 +625,7 @@ public class Parser {
             if (next == null) {
                 break;
             }
-            final boolean continuesText = textAhead && !reader.skippedParagraphEnd();
+            final boolean continuesText = textAhead && (reader.skipped() & PARAGRAPH_END) == 0;
             textAhead = false;
             spanStart = reader.getLineNumber() - 1;
             if (!continueTest.test(next) && !(next.startsWith("=") && isFloatingTitle(options))) {
@@ -655,7 +662,7 @@ public class Parser {
             } else if (verbatimKind == '.') {
                 elements.add(new Listing(parsePassthrough(enclosingDocument, reader, options, verbatim, resolver, includeState, attributes).value(), options == null ? Map.of() : options));
                 options = null;
-            } else if (!skipTitle && stripped.startsWith(".") && !stripped.startsWith("..") && !stripped.startsWith(". ")) {
+            } else if (!continuesText && scanner.isBlockTitle(next)) {
                 options = merge(options, Map.of("title", sibling.unescapeAttributeReferences(newValue.strip().substring(1).strip())));
             } else if (Objects.equals("====", stripped)) {
                 Optional<Admonition.Level> level;
@@ -739,8 +746,9 @@ public class Parser {
                     buffer.add(next);
                 }
                 // as asciidoctor, a `____` block with the verse style is verbatim
-                elements.add(new Quote(doParse(enclosingDocument, subReader(reader, null, buffer), l -> true, resolver, includeState, attributes, supportComplexStructures, skipTitle, false,
-                        verbatimContent || verseStyle), options == null ? Map.of() : options));
+                // false: the quote is a block of its own, so its first line can be a block title, even in a list item
+                elements.add(new Quote(doParse(enclosingDocument, subReader(reader, null, buffer), l -> true, resolver, includeState, attributes, supportComplexStructures, false, false,
+                        verbatimContent || verseStyle, null), options == null ? Map.of() : options));
                 options = null;
             } else if (isHorizontalRule(stripped)) {
                 elements.add(new HorizontalRule(options == null ? Map.of() : options));
@@ -748,8 +756,8 @@ public class Parser {
             } else if (stripped.endsWith(" +")) {
                 elements.addAll(parseLine(enclosingDocument, reader, stripped.substring(0, stripped.length() - 2), resolver, includeState, attributes, supportComplexStructures));
                 elements.add(new LineBreak());
-                textAhead = true;
                 options = null;
+                textAhead = true;
             } else if ((attributeMatcher = sibling.attributeEntry(stripped)) != null) {
                 sibling.applyAttributeEntry(attributeMatcher, attributes);
             } else if (!"+".equals(stripped) || !(reader instanceof ListItemReader)) { // in a list item, a lone + attaches the next block, see listItemReader()
@@ -772,6 +780,9 @@ public class Parser {
         }
         if (spans != null) {
             reportSource(listener, elements, spans);
+        }
+        if (unusedOptions != null && options != null) {
+            unusedOptions.putAll(options);
         }
         return elements;
     }
@@ -902,7 +913,7 @@ public class Parser {
         if (next != null && !next.startsWith(end)) {
             reader.rewind();
         }
-        return new OpenBlock(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false, false, verbatimContent), options == null ? Map.of() : options);
+        return new OpenBlock(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false, false, verbatimContent, null), options == null ? Map.of() : options);
     }
 
     private Admonition parseAdmonitionBlock(final Path enclosingDocument,
@@ -919,7 +930,7 @@ public class Parser {
         if (next != null && !next.startsWith("====")) {
             reader.rewind();
         }
-        final var elements = doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+        final var elements = doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes), null);
         final var filteredOpts = options == null ? Map.<String, String>of() : options.entrySet().stream()
                 .filter(e -> !"".equals(e.getKey()))
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -955,7 +966,7 @@ public class Parser {
         final var sourceTracking = reader.getSourceListener() == null ? null : new TableSourceTracking(reader);
         String next;
         while ((next = reader.nextLine()) != null && !Objects.equals(token, next.trim())) {
-            if (!next.startsWith("//") || next.startsWith("///")) { // line comments are skipped, as asciidoctor does
+            if (!reader.isLineComment(next)) { // line comments are skipped, as asciidoctor does
                 lines.add(scanner.stripTrailingAscii(next));
                 if (sourceTracking != null) {
                     sourceTracking.onKeptLine();
@@ -1113,7 +1124,7 @@ public class Parser {
                               final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         return switch (style) {
             case "a" -> {
-                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes), null);
                 yield content.size() == 1 ? content.get(0) : new Paragraph(content, Map.of());
             }
             case "e" -> withTextStyle(parseCell(enclosingDocument, "d", lines, parent, resolver, includeState, currentAttributes), EMPHASIS);
@@ -1645,7 +1656,8 @@ public class Parser {
             final var text = new StringBuilder(matcher.group("description"));
             readContinuation(reader, l -> CALLOUT.matcher(l).matches(), text);
 
-            final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(text.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+            // true: the first line is the callout text, so `<1> .dot text` keeps its dot, as a list item does
+            final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(text.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), null);
             callOuts.add(new CallOut(number, elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of())));
         }
         if (next != null) {
@@ -2741,7 +2753,7 @@ public class Parser {
                     subReader(parent, resolved.path(), content);
             conditionals.evaluate(included, content.size(), currentAttributes);
             // in a list item, the paragraphs that a + separates stay apart, as the paragraphs of the item itself
-            return doParse(resolved.path(), included, l -> true, resolver, next, currentAttributes, true, false, inListItem && keepsParagraphs(currentAttributes));
+            return doParse(resolved.path(), included, l -> true, resolver, next, currentAttributes, true, false, inListItem && keepsParagraphs(currentAttributes), null);
         }
         // as for a parsed include, the includes of the included content are relative to it
         return handleIncludes(resolved.path(), String.join("\n", content) + '\n', resolver, next, currentAttributes, false);
@@ -2896,7 +2908,7 @@ public class Parser {
         return parseList(
                 enclosingDocument,
                 reader, options, prefix, pattern, "wildcard",
-                UnOrderedList::children, UnOrderedList::new, resolver, includeState, currentAttributes);
+                UnOrderedList::children, UnOrderedList::new, resolver, includeState, currentAttributes, null);
     }
 
     private String detectOrderedListStyle(final String prefix, final String delim) {
@@ -2929,20 +2941,22 @@ public class Parser {
         return parseList(
                 enclosingDocument,
                 reader, options, prefix, ORDERED_LIST_PREFIX, "dots",
-                OrderedList::children, OrderedList::new, resolver, includeState, currentAttributes);
+                OrderedList::children, OrderedList::new, resolver, includeState, currentAttributes, null);
     }
 
     private <T extends Element> T parseList(final Path enclosingDocument, final Reader reader, final String options, final String prefix,
                                             final Pattern regex, final String captureName,
                                             final Function<T, List<Element>> childrenAccessor,
                                             final BiFunction<List<Element>, Map<String, String>, T> factory,
-                                            final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
+                                            final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
+                                            final Map<String, String> titleOptions) {
         final var children = new ArrayList<Element>(2);
         String next;
         String nextStripped;
         final var buffer = new StringBuilder();
         Matcher matcher;
         boolean isChecklist = false;
+        Map<String, String> nestedOptions = null; // the block title and attributes that end an item right before its nested items: as asciidoctor, the nested list takes them
         final int currentLevel = prefix.length() - 1 /*ending space*/;
         while ((next = reader.nextLine()) != null && (matcher = regex.matcher((nextStripped = next.trim()))).matches() && !next.isBlank()) {
             final var level = matcher.group(captureName).length();
@@ -2955,7 +2969,7 @@ public class Parser {
                         matcher.group("prefix").length() + matcher.group("dots").length() :
                         prefix.length();
                 buffer.append(nextStripped.substring(markerLen).stripLeading());
-                readContinuation(reader, l -> regex.matcher(l.trim()).matches(), buffer);
+                nestedOptions = readContinuation(reader, l -> regex.matcher(l.trim()).matches(), buffer) ? new HashMap<>(2) : null;
 
                 final var rawContent = buffer.toString();
                 final var checkMatcher = CHECKBOX.matcher(rawContent);
@@ -2970,7 +2984,7 @@ public class Parser {
                     isChecked = false;
                 }
 
-                final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes));
+                final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), nestedOptions);
                 if (isCheckItem) {
                     children.add(new Paragraph(elements, isChecked ? Map.of("checkbox", "true", "checked", "true") : Map.of("checkbox", "true")));
                 } else {
@@ -2981,7 +2995,8 @@ public class Parser {
                 final var nestedList = parseList(
                         enclosingDocument,
                         reader, null, prefix.charAt(0) + prefix,
-                        regex, captureName, childrenAccessor, factory, resolver, includeState, currentAttributes);
+                        regex, captureName, childrenAccessor, factory, resolver, includeState, currentAttributes, nestedOptions);
+                nestedOptions = null;
                 if (!childrenAccessor.apply(nestedList).isEmpty()) {
                     addCollapsingChildOnParent(children, nestedList);
                 }
@@ -2991,6 +3006,9 @@ public class Parser {
             reader.rewind();
         }
         Map<String, String> listOptions = options == null ? Map.of() : parseOptions(options);
+        if (titleOptions != null && !titleOptions.isEmpty()) {
+            listOptions = merge(listOptions, Map.copyOf(titleOptions));
+        }
         if (isChecklist) {
             final var merged = new HashMap<>(listOptions);
             merged.put("checklist", "true");
@@ -3000,12 +3018,27 @@ public class Parser {
     }
 
     // reads the rest of a list item - text wrapping on the next lines, blocks attached with `+` - until a blank
-    // line or the next item (stopsAt); shared by the ordered, unordered and callout lists
-    private void readContinuation(final Reader reader, final Predicate<String> stopsAt, final StringBuilder buffer) {
+    // line or the next item (stopsAt); shared by the ordered, unordered and callout lists.
+    // As asciidoctor, the block metadata attached with `+` (a block title, a block attribute line, an attribute entry)
+    // waits for its delimited block over one blank line, not over two.
+    // Outside a delimited block, comments are skipped: the metadata around them still goes to a nested item, but, as in
+    // asciidoctor, a comment after the `+` ends the wait over a blank line.
+    // Returns whether the lines read end with such metadata, which has no block in them.
+    private boolean readContinuation(final Reader reader, final Predicate<String> stopsAt, final StringBuilder buffer) {
         String next;
         String needed = null;
         boolean rule = false; // the awaited line is a horizontal rule, which opens no block
-        while ((next = reader.nextLine()) != null) {
+        boolean attached = false; // the last line is a lone `+`
+        boolean pending = false; // the last lines are block metadata attached with `+`
+        boolean commented = false; // a comment was skipped since the last `+`
+        while ((next = needed == null ? reader.skipComments() : reader.nextLine()) != null) {
+            if (needed == null) {
+                final int skipped = reader.skipped();
+                commented = commented || (skipped & COMMENT) != 0;
+                if ((skipped & Reader.Skipped.COMMENT_BLOCK.bit()) != 0) { // a `////` block ends a paragraph, as a blank line does
+                    buffer.append('\n');
+                }
+            }
             if (needed != null && sibling.isDelimiterLine(next, needed)) {
                 if (needed.equals(scanner.stripTrailingAscii(next))) { // only trailing ASCII blanks, which asciidoctor removes from every line
                     needed = null;
@@ -3016,18 +3049,40 @@ public class Parser {
                 needed = next;
                 rule = opensNoBlock(needed, reader);
             } else if (needed == null && next.isBlank()) {
-                break;
+                if (!pending || commented) {
+                    break;
+                }
+                final var afterBlank = reader.nextLine();
+                if (afterBlank == null || !isBlockDelimiter(afterBlank, reader)) {
+                    if (afterBlank != null) {
+                        reader.rewind();
+                    }
+                    break;
+                }
+                buffer.append('\n');
+                next = afterBlank;
+                needed = afterBlank;
+                rule = false;
             } else if ("+".equals(next.strip())) { // continuation
                 buffer.append('\n');
+                attached = needed == null;
+                commented = false;
                 continue;
             } else if (needed == null && stopsAt.test(next)) {
                 break;
             }
+            pending = needed == null && (attached || pending) && isBlockMetadata(next);
+            attached = false;
             buffer.append('\n').append(next);
         }
         if (next != null) {
             reader.rewind();
         }
+        return pending;
+    }
+
+    private boolean isBlockMetadata(final String line) {
+        return scanner.isBlockTitle(line) || line.startsWith("[") && line.endsWith("]") || sibling.attributeEntry(line) != null;
     }
 
     // the line opens a block of a list item or a description, or is a horizontal rule; reader is right after it
@@ -3035,6 +3090,11 @@ public class Parser {
         return "====".equals(line) || line.equals(sibling.verbatimDelimiter(line, reader, 0)) ||
                 "--".equals(line) || "****".equals(line) ||
                 isHorizontalRule(line);
+    }
+
+    // the line opens a block that a later line of the same text closes, so it is no horizontal rule; reader is right after it
+    private boolean isBlockDelimiter(final String line, final Reader reader) {
+        return isBlock(line, reader) && !opensNoBlock(line, reader);
     }
 
     // a horizontal rule (''', ---, ***, ___, or a run of dashes that no later line closes) opens no block, so the next
