@@ -38,6 +38,32 @@ class ReaderTest {
     }
 
     @Test
+    void skipCommentsReturnsBlankLines() {
+        final var reader = new Reader(List.of("// foo", "", "////", "multi", "////", "here", "next"));
+        assertEquals("", reader.skipComments());
+        assertEquals(Reader.Skipped.LINE_COMMENT.bit(), reader.skipped());
+        assertEquals("here", reader.skipComments());
+        assertEquals(Reader.Skipped.COMMENT_BLOCK.bit(), reader.skipped());
+        assertEquals("next", reader.skipComments());
+        assertEquals(0, reader.skipped());
+        assertNull(reader.skipComments());
+    }
+
+    @Test
+    void skipCommentsAndEmptyLinesSetsEveryBitItWentOver() {
+        final var reader = new Reader(List.of("", "// foo", "", "////", "multi", "////", "here"));
+        assertEquals("here", reader.skipCommentsAndEmptyLines());
+        assertEquals(
+                Reader.Skipped.BLANK_LINE.bit() | Reader.Skipped.LINE_COMMENT.bit() | Reader.Skipped.COMMENT_BLOCK.bit(),
+                reader.skipped());
+    }
+
+    @Test
+    void tripleSlashLineIsNotAComment() { // as asciidoctor
+        assertEquals("/// text", new Reader(List.of("// comment", "//", "/// text")).skipCommentsAndEmptyLines());
+    }
+
+    @Test
     void nextLine() {
         final var reader = new Reader(List.of("a", "b"));
         assertEquals("a", reader.nextLine());
@@ -46,28 +72,28 @@ class ReaderTest {
     }
 
     @Test
-    void skippedParagraphEnd() { // a blank line or a `////` block ends a paragraph, `//` line comments do not
-        assertSkippedParagraphEnd(false, List.of("a +", "b"));
-        assertSkippedParagraphEnd(false, List.of("a +", "// one", "// two", "b"));
-        assertSkippedParagraphEnd(true, List.of("a +", "", "b"));
-        assertSkippedParagraphEnd(true, List.of("a +", "////", "// inside", "////", "b"));
+    void skipped() {
+        assertSkipped(0, List.of("a +", "b"));
+        assertSkipped(Reader.Skipped.LINE_COMMENT.bit(), List.of("a +", "// one", "// two", "b"));
+        assertSkipped(Reader.Skipped.BLANK_LINE.bit(), List.of("a +", "", "b"));
+        assertSkipped(Reader.Skipped.COMMENT_BLOCK.bit(), List.of("a +", "////", "// inside", "////", "b"));
     }
 
     @Test
-    void skippedParagraphEndIsResetByEachSkip() {
+    void skippedIsResetByEachSkip() {
         final var reader = new Reader(List.of("a", "", "b", "c"));
         assertEquals("a", reader.skipCommentsAndEmptyLines());
         assertEquals("b", reader.skipCommentsAndEmptyLines());
-        assertTrue(reader.skippedParagraphEnd());
+        assertEquals(Reader.Skipped.BLANK_LINE.bit(), reader.skipped());
         assertEquals("c", reader.skipCommentsAndEmptyLines());
-        assertFalse(reader.skippedParagraphEnd());
+        assertEquals(0, reader.skipped());
     }
 
-    private void assertSkippedParagraphEnd(final boolean expected, final List<String> lines) {
+    private void assertSkipped(final int expected, final List<String> lines) {
         final var reader = new Reader(lines);
         assertEquals("a +", reader.nextLine());
         assertEquals("b", reader.skipCommentsAndEmptyLines());
-        assertEquals(expected, reader.skippedParagraphEnd());
+        assertEquals(expected, reader.skipped());
     }
 
     @Test
