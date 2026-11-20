@@ -323,16 +323,21 @@ public class Parser {
 
     private String readHeaderTitleLine(final Reader reader, final Map<String, String> preTitleOptions) {
         var line = reader.skipCommentsAndEmptyLines();
-        while (line != null && isBlockAttributeLine(line)) {
-            preTitleOptions.putAll(parseBlockAttributes(line.strip()));
+        while (line != null) {
+            final var trimmed = line.trim();
+            if (!isBlockAttributeLine(trimmed)) {
+                break;
+            }
+            preTitleOptions.putAll(parseBlockAttributes(trimmed));
             line = reader.skipCommentsAndEmptyLines();
         }
         return line;
     }
 
+    // as in asciidoctor's parse_block_metadata_line, a line that starts with [[ is block metadata only when it ends
+    // with ]]: [[a]] https://x.org/[X] is a paragraph that starts with an inline anchor
     private boolean isBlockAttributeLine(final String line) {
-        final var stripped = line.strip();
-        return stripped.startsWith("[") && stripped.endsWith("]");
+        return line.startsWith("[") && line.endsWith("]") && (!line.startsWith("[[") || line.endsWith("]]"));
     }
 
     private Map<String, String> parseBlockAttributes(final String stripped) {
@@ -617,7 +622,7 @@ public class Parser {
             final var stripped = next.trim();
             final var verbatim = sibling.verbatimDelimiter(next, reader, 0);
             final char verbatimKind = verbatim == null ? 0 : verbatim.charAt(0); // '-', '.', '+' or '`', as written four times or more
-            if (stripped.startsWith("[") && stripped.endsWith("]")) {
+            if (isBlockAttributeLine(stripped)) {
                 if ("[abstract]".equals(stripped)) { // not sure this was a great idea, just consider it a role for now
                     options = merge(options, Map.of("role", "abstract"));
                 } else {
@@ -1720,7 +1725,7 @@ public class Parser {
             // column, as the reader skips it
             final var stripped = scanner.stripTrailingAscii(scanner.stripLeadingAscii(line));
             if (line.startsWith("=") ||
-                    (line.startsWith("[") && line.endsWith("]")) ||
+                    isBlockAttributeLine(line) ||
                     reader.isCommentBlockDelimiter(line) ||
                     isHorizontalRule(stripped) ||
                     sibling.attributeEntry(stripped) != null ||
