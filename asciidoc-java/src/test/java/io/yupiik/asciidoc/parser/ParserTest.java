@@ -7073,6 +7073,68 @@ class ParserTest {
     }
 
     @Test
+    void rawTextMacroReadsItsWholeText() { // quarkus.io registers its tooltip extension with asciidoctor's raw content model; an escape keeps its backslash
+        final var body = new Parser(Map.of("raw-text-macros", "tooltip")).parseBody(new Reader(List.of(
+                "See tooltip:a[x, \"y\", role=r], tooltip:b[ c , d ], tooltip:c[e\\] f] and tooltip:d[], not foo:e[x, y].")), null);
+        assertEquals(List.of(new Paragraph(List.of(
+                new Text(List.of(), "See ", Map.of()),
+                new Macro("tooltip", "a", Map.of("", "x, \"y\", role=r"), true),
+                new Text(List.of(), ", ", Map.of()),
+                new Macro("tooltip", "b", Map.of("", "c , d"), true),
+                new Text(List.of(), ", ", Map.of()),
+                new Macro("tooltip", "c", Map.of("", "e\\] f"), true),
+                new Text(List.of(), " and ", Map.of()),
+                new Macro("tooltip", "d", Map.of(), true),
+                new Text(List.of(), ", not ", Map.of()),
+                new Macro("foo", "e", Map.of("", "x", "opts", "y"), true),
+                new Text(List.of(), ".", Map.of())), Map.of())), body.children());
+    }
+
+    @Test
+    void rawTextMacrosListsSeveralMacros() { // blanks around the names are ignored, and a macro not listed reads an attribute list
+        final var body = new Parser(Map.of("raw-text-macros", " foo , bar ")).parseBody(new Reader(List.of("See bar:x[a, b] and tooltip:y[a, b].")), null);
+        assertEquals(List.of(new Paragraph(List.of(
+                new Text(List.of(), "See ", Map.of()),
+                new Macro("bar", "x", Map.of("", "a, b"), true),
+                new Text(List.of(), " and ", Map.of()),
+                new Macro("tooltip", "y", Map.of("", "a", "opts", "b"), true),
+                new Text(List.of(), ".", Map.of())), Map.of())), body.children());
+    }
+
+    @Test
+    void noRawTextMacroByDefault() { // tooltip comes from an extension, so it reads an attribute list as before; the document cannot set the list
+        final var expected = List.of(new Paragraph(List.of(
+                new Text(List.of(), "See ", Map.of()),
+                new Macro("tooltip", "y", Map.of("", "a", "opts", "b"), true),
+                new Text(List.of(), ".", Map.of())), Map.of()));
+        assertEquals(expected, new Parser().parseBody(new Reader(List.of("See tooltip:y[a, b].")), null).children());
+        assertEquals(expected, new Parser().parseBody(new Reader(List.of(":raw-text-macros: tooltip", "", "See tooltip:y[a, b].")), null).children());
+        assertEquals(expected, new Parser(Map.of("raw-text-macros", "")).parseBody(new Reader(List.of("See tooltip:y[a, b].")), null).children());
+    }
+
+    @Test
+    void parseMacroOptionsGetsTheMacroName() { // an extension reads the text of its own macros, the name of a bare link or a mailto: link is empty
+        final var names = new ArrayList<String>();
+        final var parser = new Parser() {
+            @Override
+            protected Map<String, String> parseMacroOptions(final String name, final String prefix, final String text, final boolean linkText) {
+                names.add(name);
+                return "tooltip".equals(name) ? Map.of("hint", text) : super.parseMacroOptions(name, prefix, text, linkText);
+            }
+        };
+        final var body = parser.parseBody(new Reader(List.of("See tooltip:y[a, b = c] and foo:x[a, b].")), null);
+        assertEquals(List.of(new Paragraph(List.of(
+                new Text(List.of(), "See ", Map.of()),
+                new Macro("tooltip", "y", Map.of("hint", "a, b = c"), true),
+                new Text(List.of(), " and ", Map.of()),
+                new Macro("foo", "x", Map.of("", "a", "opts", "b"), true),
+                new Text(List.of(), ".", Map.of())), Map.of())), body.children());
+        names.clear();
+        parser.parseBody(new Reader(List.of("See link:a.html[A], https://x.io[X], mailto:a@b.c[M] and xref:b.adoc[B].")), null);
+        assertEquals(List.of("link", "", "", "xref"), names);
+    }
+
+    @Test
     void attributeHoldingAMacroAfterAWord() { // the attribute is substituted first, then the glued name is one name; asciidoctor's registry reads footnote
         final var body = new Parser().parseBody(new Reader(List.of(":fn: footnote:[Diataxis.]", "", "The framework{fn} is used.")), null);
         assertEquals(List.of(new Paragraph(List.of(

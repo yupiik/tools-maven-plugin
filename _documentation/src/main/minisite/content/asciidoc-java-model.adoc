@@ -37,6 +37,8 @@ include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=renderer-su
 
 For the paragraph `Set tooltip:foo[a hint] here.` it writes `<p>Set <span title="a hint">foo</span> here.</p>`; the other unknown macros keep the default of `onMissingMacro`.
 The `name()` of a `Macro` is the word before the colon, its `label()` the target, and the text between the brackets its positional option, under the key `""` of `options()`.
+A macro named in the `raw-text-macros` parser attribute keeps the whole text there, commas and quotes included: with `raw-text-macros` set to `tooltip`, `tooltip:x[a, "b"]` has the text `a, "b"`, see xref:asciidoc-java-syntax.adoc#_parser_attributes[Parser attributes].
+To read the text of a macro another way, a subclass of `Parser` overrides `parseMacroOptions`, whose first parameter is the macro name.
 
 == Reading the model as the renderers do
 
