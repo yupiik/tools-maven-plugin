@@ -735,7 +735,10 @@ public class Parser {
             } else if (Objects.equals("<<<", stripped)) {
                 elements.add(new PageBreak(options == null ? Map.of() : options));
                 options = null;
-            } else if (stripped.startsWith("> ")) {
+            } else if (next.startsWith(">") && stripped.startsWith("> ")) {
+                // the > must be in the first column: parseQuote only reads the lines that start with >, so for an
+                // indented " > text" line it reads no line, and this loop gets the same line again, without end;
+                // as in asciidoctor, an indented line is no quote, it stays paragraph text
                 reader.rewind();
                 elements.add(parseQuote(enclosingDocument, reader, options, resolver, includeState, attributes));
                 options = null;
