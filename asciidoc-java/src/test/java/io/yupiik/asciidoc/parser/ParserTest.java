@@ -4830,6 +4830,69 @@ class ParserTest {
     }
 
     @Test
+    void indentedQuoteLineIsText() { // it looped forever; asciidoctor writes a literal paragraph, the parser paragraph text
+        for (final var indent : List.of(" ", "\t", "   ")) {
+            final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                    "intro", "", indent + "> mvn install", "", "after")), null));
+            assertEquals(List.of(
+                    new Text(List.of(), "intro", Map.of()),
+                    new Text(List.of(), indent + "> mvn install", Map.of()),
+                    new Text(List.of(), "after", Map.of())), body.children());
+        }
+    }
+
+    @Test
+    void quoteLineAfterAControlCharacterIsText() { // as asciidoctor; it looped forever
+        for (final var control : List.of("\u0001", "\u001c")) {
+            final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                    control + "> q")), null));
+            assertEquals(List.of(new Text(List.of(), control + "> q", Map.of())), body.children());
+        }
+    }
+
+    @Test
+    void indentedQuoteLineAfterABlockTitleOrABlockAttributeLineIsText() { // it looped forever
+        final var titled = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                ".Title", " > q")), null));
+        assertEquals(List.of(new Text(List.of(), " > q", Map.of("title", "Title"))), titled.children());
+
+        final var withRole = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                "[role=x]", " > q")), null));
+        assertEquals(List.of(new Text(List.of(), " > q", Map.of("role", "x"))), withRole.children());
+    }
+
+    @Test
+    void indentedQuoteLineInAListItemIsText() { // it looped forever
+        final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                "* item", "+", " > q", "", "after")), null));
+        assertEquals(List.of(
+                new UnOrderedList(List.of(new Paragraph(List.of(
+                        new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                        new Paragraph(List.of(new Text(List.of(), " > q", Map.of())), Map.of())), Map.of())), Map.of()),
+                new Text(List.of(), "after", Map.of())), body.children());
+    }
+
+    @Test
+    void indentedQuoteLineInADelimitedBlockIsText() { // it looped forever
+        final var quote = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                "____", " > q", "____")), null));
+        assertEquals(List.of(new Quote(List.of(new Text(List.of(), " > q", Map.of())), Map.of())), quote.children());
+
+        final var open = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                "--", " > q", "--")), null));
+        assertEquals(List.of(new OpenBlock(List.of(new Text(List.of(), " > q", Map.of())), Map.of())), open.children());
+    }
+
+    @Test
+    void indentedLineAfterAQuoteIsText() { // it looped forever; asciidoctor continues the quote up to the blank line
+        final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
+                "> a", " > b")), null));
+        assertEquals(List.of(
+                new Quote(List.of(new Text(List.of(), "a", Map.of())), Map.of()),
+                new Text(List.of(), " > b", Map.of())), body.children());
+    }
+
+    @Test
     void openBlock() {
         final var body = new Parser().parseBody(
                 new Reader(List.of("""
