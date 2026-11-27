@@ -2697,6 +2697,153 @@ class ParserTest {
     }
 
     @Test
+    void includeMaxDepthOfAnExtension(@TempDir final Path work) throws IOException {
+        // a sample document shown in a listing keeps its include lines, with an attribute nobody defines, an escaped
+        // line and a missing target, when its extension has a max depth of 1; another extension is read as before
+        final var sample = "= Sample\ninclude::{examples}/Missing.java[tag=x]\n\\include::leaf.txt[]\ninclude::leaf.txt[]\n";
+        Files.writeString(work.resolve("sample.adoctxt"), sample);
+        Files.writeString(work.resolve("sample.adoc"), "= Sample\ninclude::leaf.txt[]\n");
+        Files.writeString(work.resolve("leaf.txt"), "leaf\n");
+        final var document = List.of("""
+                [source,asciidoc]
+                ----
+                include::sample.adoctxt[]
+                ----
+
+                [source,asciidoc]
+                ----
+                include::sample.adoc[]
+                ----
+
+                ....
+                include::sample.adoctxt[]
+                ....
+
+                ++++
+                include::sample.adoctxt[lines=4]
+                ++++
+                """.split("\n"));
+        assertEquals(
+                List.of(
+                        new Code(sample, Map.of("language", "asciidoc"), false, List.of()),
+                        new Code("= Sample\nleaf\n", Map.of("language", "asciidoc"), false, List.of()),
+                        new Listing(sample, Map.of()),
+                        new PassthroughBlock("include::leaf.txt[]\n", Map.of())),
+                new Parser(Map.of("include-extension-adoctxt-maxdepth", "1"))
+                        .parseBody(new Reader(document), ContentResolver.of(work)).children());
+        // by default the include lines of every included file are read, so the missing target fails
+        assertEquals(
+                "Missing include: '{examples}/Missing.java'",
+                assertThrows(IllegalArgumentException.class, () -> new Parser().parseBody(new Reader(document), ContentResolver.of(work))).getMessage());
+    }
+
+    @Test
+    void includeMaxDepthInTheBody(@TempDir final Path work) throws IOException {
+        Files.writeString(work.resolve("a.adoc"), "a\n\ninclude::b.adoc[]\n");
+        Files.writeString(work.resolve("b.adoc"), "b\n\ninclude::c.adoc[]\n");
+        Files.writeString(work.resolve("c.adoc"), "c\n");
+        Files.writeString(work.resolve("s.java"), "j\n\ninclude::c.adoc[]\n");
+        final var document = List.of("include::a.adoc[]", "", "* item", "+", "include::s.java[]");
+        // no attribute, a value under 1 and a depth the chain does not reach read every include line
+        for (final var attributes : List.of(
+                Map.<String, String>of(), Map.of("include-extension-maxdepth", "-1"), Map.of("include-extension-maxdepth", "0"),
+                Map.of("include-extension-maxdepth", "3"), Map.of("include-extension-maxdepth", "1", "include-extension-adoc-maxdepth", "3"))) {
+            assertEquals(
+                    new Text(List.of(), "a b c", Map.of()),
+                    new Parser(attributes).parseBody(new Reader(document), ContentResolver.of(work)).children().get(0),
+                    attributes::toString);
+        }
+        // 1 keeps the include lines of the file the document includes, in a list item too
+        assertEquals(
+                List.of(
+                        new Text(List.of(), "a include::b.adoc[]", Map.of()),
+                        new UnOrderedList(List.of(new Paragraph(List.of(
+                                new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                                new Paragraph(List.of(
+                                        new Paragraph(List.of(new Text(List.of(), "j", Map.of())), Map.of()),
+                                        new Paragraph(List.of(new Text(List.of(), "include::c.adoc[]", Map.of())), Map.of())), Map.of())), Map.of())), Map.of())),
+                new Parser(Map.of("include-extension-maxdepth", "1")).parseBody(new Reader(document), ContentResolver.of(work)).children());
+        // 2 keeps the ones of the files that file includes, and the attribute of an extension comes before the common one
+        assertEquals(
+                new Text(List.of(), "a b include::c.adoc[]", Map.of()),
+                new Parser(Map.of("include-extension-adoc-maxdepth", "2", "include-extension-maxdepth", "1"))
+                        .parseBody(new Reader(document), ContentResolver.of(work)).children().get(0));
+        // each file follows the max depth of its own extension: under a.adoc, s.java is at depth 2, past its max depth of 1
+        Files.writeString(work.resolve("a.adoc"), "a\n\ninclude::s.java[]\n");
+        assertEquals(
+                List.of(new Text(List.of(), "a j include::c.adoc[]", Map.of()), new Text(List.of(), "j include::c.adoc[]", Map.of())),
+                new Parser(Map.of("include-extension-adoc-maxdepth", "-1", "include-extension-maxdepth", "1"))
+                        .parseBody(new Reader(List.of("include::a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
+        // the parser reads the attributes once, from its constructor: set in the document, the attribute changes nothing
+        assertEquals(
+                List.of(new Text(List.of(), "j c", Map.of()), new Text(List.of(), "j c", Map.of())),
+                new Parser().parseBody(new Reader(List.of(
+                        "include::s.java[]", "", ":include-extension-java-maxdepth: 1", "", "include::s.java[]")), ContentResolver.of(work)).children());
+        assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-maxdepth", "one")));
+        assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-java-maxdepth", "one")));
+    }
+
+    @Test
+    void includeMaxDepthAsAsciidoctor(@TempDir final Path work) throws IOException {
+        // asciidoctor reads the include lines of a file only when its name ends with .adoc, .asciidoc, .asc, .ad or .txt,
+        // wherever the file is in the chain of includes, with 64 as its default max-include-depth: attributes alone give that rule
+        final var asciidoctor = Map.of(
+                "include-extension-maxdepth", "1",
+                "include-extension-adoc-maxdepth", "64", "include-extension-asciidoc-maxdepth", "64",
+                "include-extension-asc-maxdepth", "64", "include-extension-ad-maxdepth", "64", "include-extension-txt-maxdepth", "64");
+        Files.writeString(work.resolve("part.adoc"), "part\n\ninclude::leaf.txt[]\n\n----\ninclude::App.java[]\n----\n");
+        Files.writeString(work.resolve("leaf.txt"), "leaf\n\ninclude::leaf.ad[]\n");
+        Files.writeString(work.resolve("leaf.ad"), "ad\n");
+        Files.writeString(work.resolve("App.java"), "class App {}\ninclude::leaf.txt[]\n");
+        Files.writeString(work.resolve("sample.ADOC"), "include::leaf.txt[]\n");
+        Files.writeString(work.resolve("sample"), "include::leaf.txt[]\n");
+        assertEquals(
+                List.of(
+                        new Paragraph(List.of(
+                                new Text(List.of(), "part leaf ad", Map.of()),
+                                new Code("class App {}\ninclude::leaf.txt[]\n", Map.of(), false, List.of())), Map.of()),
+                        new Code("class App {}\ninclude::leaf.txt[]\n", Map.of(), false, List.of()),
+                        new Code("include::leaf.txt[]\ninclude::leaf.txt[]\n", Map.of(), false, List.of())),
+                new Parser(asciidoctor).parseBody(new Reader(List.of(
+                        "include::part.adoc[]", "", "----", "include::App.java[]", "----", "",
+                        "----", "include::sample.ADOC[]", "include::sample[]", "----")), ContentResolver.of(work)).children());
+    }
+
+    @Test
+    void includeExtensions(@TempDir final Path work) throws IOException {
+        Files.writeString(work.resolve("a.adoc"), "a\n\ninclude::s.java[]\n\ninclude::LICENSE[]\n");
+        Files.writeString(work.resolve("s.java"), "j\n");
+        Files.writeString(work.resolve("LICENSE"), "l\n");
+        final var document = List.of("include::a.adoc[]", "", "----", "include::s.java[]", "\\include::s.java[]", "include::a.adoc[lines=1]", "----", "", "\\include::LICENSE[]");
+        // not set, empty or with the wildcard, every include line is read
+        for (final var value : List.of("", " ", "*", "adoc,*", "adoc, java,.,")) {
+            assertEquals(
+                    List.of(
+                            new Text(List.of(), "a j l", Map.of()),
+                            new Code("j\ninclude::s.java[]\na\n", Map.of(), false, List.of()),
+                            new Text(List.of(), "include::LICENSE[]", Map.of())),
+                    new Parser(value.isEmpty() ? Map.of() : Map.of("include-extensions", value))
+                            .parseBody(new Reader(document), ContentResolver.of(work)).children(),
+                    value);
+        }
+        // else the include line of another extension, or of a name without extension, is text wherever it is written,
+        // and an escaped line still loses its backslash
+        for (final var value : List.of("adoc", "asciidoc, .adoc")) {
+            assertEquals(
+                    List.of(
+                            new Text(List.of(), "a include::s.java[] include::LICENSE[]", Map.of()),
+                            new Code("include::s.java[]\ninclude::s.java[]\na\n", Map.of(), false, List.of()),
+                            new Text(List.of(), "include::LICENSE[]", Map.of())),
+                    new Parser(Map.of("include-extensions", value)).parseBody(new Reader(document), ContentResolver.of(work)).children(),
+                    value);
+        }
+        assertEquals( // the case is kept and the extension is what follows the last dot of the file name
+                List.of(new Text(List.of(), "include::a.adoc[] include::dir.java/a.adoc[]", Map.of()), new Text(List.of(), "j", Map.of())),
+                new Parser(Map.of("include-extensions", "ADOC,java")).parseBody(new Reader(List.of(
+                        "include::a.adoc[]", "include::dir.java/a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
+    }
+
+    @Test
     void codeIncludeNested(@TempDir final Path work) throws IOException {
         final var code = "foo::\nbar\ndummy::\nsomething\n[source]\n----\ntest\n\n----\n\nother::\nend";
         Files.writeString(work.resolve("content.properties"), code);
