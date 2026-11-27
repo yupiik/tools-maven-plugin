@@ -44,6 +44,8 @@ import io.yupiik.asciidoc.model.Section;
 import io.yupiik.asciidoc.model.Table;
 import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.UnOrderedList;
+import io.yupiik.asciidoc.parser.internal.IncludeConfiguration;
+import io.yupiik.asciidoc.parser.internal.IncludeState;
 import io.yupiik.asciidoc.parser.internal.ParserSibling;
 import io.yupiik.asciidoc.parser.internal.Reader;
 import io.yupiik.asciidoc.parser.internal.TextScanner;
@@ -170,11 +172,15 @@ public class Parser {
             'c', "specialcharacters",
             'v', "verbatim");
 
+    // the root document, whose include lines are read
+    private static final IncludeState ROOT_INCLUDE = new IncludeState(0, true);
+
     private final Map<String, String> globalAttributes;
     private final Consumer<String> warning;
     private final TextScanner scanner;
     private final ParserSibling sibling;
     private final ConditionalParser conditionals;
+    private final IncludeConfiguration includes;
 
     public Parser(final Configuration configuration) {
         this(configuration, new TextScanner());
@@ -190,6 +196,7 @@ public class Parser {
         this.scanner = scanner;
         this.sibling = new ParserSibling(globalAttributes, scanner);
         this.conditionals = newConditionalParser(scanner, sibling, globalAttributes, warning);
+        this.includes = new IncludeConfiguration(globalAttributes);
     }
 
     /**
@@ -280,7 +287,7 @@ public class Parser {
         var revision = NO_REVISION;
         if (!title.isEmpty()) {
             // attribute entries can precede the author line, in particular when it references one of them
-            attributes.putAll(readAttributes(enclosingElement, reader, resolver, attributes));
+            attributes.putAll(readAttributes(enclosingElement, reader, resolver, ROOT_INCLUDE, attributes));
 
             final var authorLine = reader.nextLine();
             if (authorLine == null || authorLine.isBlank()) {
@@ -317,7 +324,7 @@ public class Parser {
         }
 
         final var beforeAuthorLine = Map.copyOf(attributes);
-        attributes.putAll(readAttributes(enclosingElement, reader, resolver, attributes));
+        attributes.putAll(readAttributes(enclosingElement, reader, resolver, ROOT_INCLUDE, attributes));
         return buildHeader(title, authors, revision, merge(attributes, preTitleOptions), beforeAuthorLine);
     }
 
@@ -554,7 +561,7 @@ public class Parser {
 
     public Body parseBody(final Reader reader, final ContentResolver resolver, final Map<String, String> attributes) {
         conditionals.evaluate(reader, Integer.MAX_VALUE, attributes);
-        return new Body(doParse(null, reader, line -> true, resolver, attributes, true, false));
+        return new Body(doParse(null, reader, line -> true, resolver, ROOT_INCLUDE, attributes, true, false));
     }
 
     private boolean isBlockMacro(final String line) {
@@ -568,16 +575,16 @@ public class Parser {
     }
 
     private List<Element> doParse(final Path enclosingDocument, final Reader reader, final Predicate<String> continueTest,
-                                  final ContentResolver resolver, final Map<String, String> attributes,
+                                  final ContentResolver resolver, final IncludeState includeState, final Map<String, String> attributes,
                                   final boolean supportComplexStructures,
                                   final boolean skipTitle) {
-        return doParse(enclosingDocument, reader, continueTest, resolver, attributes, supportComplexStructures, skipTitle, false);
+        return doParse(enclosingDocument, reader, continueTest, resolver, includeState, attributes, supportComplexStructures, skipTitle, false);
     }
 
     // with keepParagraphs, a paragraph parsed with other blocks stays a Paragraph even when it has one child,
     // so the group of blocks of an admonition, a list item or a callout item tells its paragraphs apart
     private List<Element> doParse(final Path enclosingDocument, final Reader reader, final Predicate<String> continueTest,
-                                  final ContentResolver resolver, final Map<String, String> attributes,
+                                  final ContentResolver resolver, final IncludeState includeState, final Map<String, String> attributes,
                                   final boolean supportComplexStructures,
                                   final boolean skipTitle, final boolean keepParagraphs) {
         final var elements = new ArrayList<Element>(8);
@@ -630,7 +637,7 @@ public class Parser {
                     lastOptions = reader.getLineNumber();
                 }
             } else if (verbatimKind == '.') {
-                elements.add(new Listing(parsePassthrough(enclosingDocument, reader, options, verbatim, resolver, attributes).value(), options == null ? Map.of() : options));
+                elements.add(new Listing(parsePassthrough(enclosingDocument, reader, options, verbatim, resolver, includeState, attributes).value(), options == null ? Map.of() : options));
                 options = null;
             } else if (!skipTitle && stripped.startsWith(".") && !stripped.startsWith("..") && !stripped.startsWith(". ")) {
                 options = merge(options, Map.of("title", sibling.unescapeAttributeReferences(newValue.strip().substring(1).strip())));
@@ -642,12 +649,12 @@ public class Parser {
                         (level = Stream.of(Admonition.Level.values())
                                 .filter(it -> Objects.equals(it.name(), potentialLevel))
                                 .findFirst()).isPresent()) {
-                    elements.add(parseAdmonitionBlock(enclosingDocument, reader, level.orElseThrow(), resolver, attributes, options));
+                    elements.add(parseAdmonitionBlock(enclosingDocument, reader, level.orElseThrow(), resolver, includeState, attributes, options));
                 } else {
                     if (options == null || !options.containsKey("") || options.get("").isBlank()) {
                         options = merge(options, Map.of("", "example"));
                     }
-                    elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, attributes, "===="));
+                    elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, includeState, attributes, "===="));
                 }
                 options = null;
             } else if (stripped.startsWith("#")) {
@@ -658,25 +665,25 @@ public class Parser {
                     reader.rewind();
                 } else {
                     reader.rewind();
-                    addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, attributes, supportComplexStructures), keepParagraphs);
+                    addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, includeState, attributes, supportComplexStructures), keepParagraphs);
                     options = null;
                 }
             } else if (stripped.startsWith("=")) {
                 reader.rewind();
                 if (isFloatingTitle(options)) {
-                    elements.add(parseFloatingTitle(enclosingDocument, reader, options, resolver, attributes));
+                    elements.add(parseFloatingTitle(enclosingDocument, reader, options, resolver, includeState, attributes));
                 } else {
-                    elements.add(parseSection(enclosingDocument, reader, options, resolver, attributes));
+                    elements.add(parseSection(enclosingDocument, reader, options, resolver, includeState, attributes));
                 }
                 options = null;
             } else if (verbatimKind == '-' || verbatimKind == '`') {
-                elements.add(parseCodeBlock(enclosingDocument, reader, options, resolver, attributes, verbatim));
+                elements.add(parseCodeBlock(enclosingDocument, reader, options, resolver, includeState, attributes, verbatim));
                 options = null;
             } else if (Objects.equals("--", stripped)) {
-                elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, attributes, "--"));
+                elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, includeState, attributes, "--"));
                 options = null;
             } else if (stripped.startsWith("|===")) {
-                elements.add(parseTable(enclosingDocument, reader, options, resolver, attributes, stripped));
+                elements.add(parseTable(enclosingDocument, reader, options, resolver, includeState, attributes, stripped));
                 options = null;
             } else if (stripped.startsWith("|") && !stripped.startsWith("|=")) {
                 final var peekLine = reader.nextLine();
@@ -690,44 +697,44 @@ public class Parser {
                         reader.rewind(); // back to current line
                     }
                     reader.rewind(); // back to paragraph start
-                    addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, attributes, supportComplexStructures), keepParagraphs);
+                    addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, includeState, attributes, supportComplexStructures), keepParagraphs);
                     options = null;
                 }
             } else if (verbatimKind == '+') {
-                elements.add(parsePassthrough(enclosingDocument, reader, options, verbatim, resolver, attributes));
+                elements.add(parsePassthrough(enclosingDocument, reader, options, verbatim, resolver, includeState, attributes));
                 options = null;
             } else if (Objects.equals("<<<", stripped)) {
                 elements.add(new PageBreak(options == null ? Map.of() : options));
                 options = null;
             } else if (stripped.startsWith("> ")) {
                 reader.rewind();
-                elements.add(parseQuote(enclosingDocument, reader, options, resolver, attributes));
+                elements.add(parseQuote(enclosingDocument, reader, options, resolver, includeState, attributes));
                 options = null;
             } else if (Objects.equals("****", stripped)) {
                 if (options == null || !options.containsKey("") || options.get("").isBlank()) {
                     options = merge(options, Map.of("", "sidebar"));
                 }
-                elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, attributes, "****"));
+                elements.add(parseOpenBlock(enclosingDocument, reader, options, resolver, includeState, attributes, "****"));
                 options = null;
             } else if (stripped.startsWith("____")) {
                 final var buffer = new ArrayList<String>();
                 while ((next = reader.nextLine()) != null && !"____".equals(next.strip())) {
                     buffer.add(next);
                 }
-                elements.add(new Quote(doParse(enclosingDocument, subReader(reader, null, buffer), l -> true, resolver, attributes, supportComplexStructures, skipTitle), options == null ? Map.of() : options));
+                elements.add(new Quote(doParse(enclosingDocument, subReader(reader, null, buffer), l -> true, resolver, includeState, attributes, supportComplexStructures, skipTitle), options == null ? Map.of() : options));
                 options = null;
             } else if (isHorizontalRule(stripped)) {
                 elements.add(new HorizontalRule(options == null ? Map.of() : options));
                 options = null;
             } else if (stripped.endsWith(" +")) {
-                elements.addAll(parseLine(enclosingDocument, reader, stripped.substring(0, stripped.length() - 2), resolver, attributes, supportComplexStructures));
+                elements.addAll(parseLine(enclosingDocument, reader, stripped.substring(0, stripped.length() - 2), resolver, includeState, attributes, supportComplexStructures));
                 elements.add(new LineBreak());
                 options = null;
             } else if ((attributeMatcher = sibling.attributeEntry(stripped)) != null) {
                 sibling.applyAttributeEntry(attributeMatcher, attributes);
             } else if (!"+".equals(stripped) || !(reader instanceof ListItemReader)) { // in a list item, a lone + attaches the next block, see listItemReader()
                 reader.rewind();
-                addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, attributes, supportComplexStructures), keepParagraphs);
+                addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, includeState, attributes, supportComplexStructures), keepParagraphs);
                 options = null;
             }
         }
@@ -766,7 +773,7 @@ public class Parser {
 
     private PassthroughBlock parsePassthrough(final Path enclosingDocument,
                                               final Reader reader, final Map<String, String> options, final String marker,
-                                              final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                              final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var content = new StringBuilder();
         String next;
         while ((next = reader.nextLine()) != null && !sibling.isDelimiterLine(next, marker)) {
@@ -791,7 +798,7 @@ public class Parser {
                 .map(it -> {
                     try {
                         return it.startsWith("include::") || it.startsWith("\\include::") ?
-                                handleIncludes(enclosingDocument, it, resolver, currentAttributes, false).stream()
+                                handleIncludes(enclosingDocument, it, resolver, includeState, currentAttributes, false).stream()
                                         .map(e -> e instanceof Text t ? t.value() : "")
                                         .collect(joining("")) :
                                 it;
@@ -856,7 +863,7 @@ public class Parser {
     }
 
     private OpenBlock parseOpenBlock(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
-                                     final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                     final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                      final String end) {
         final var content = new ArrayList<String>();
         String next;
@@ -866,13 +873,13 @@ public class Parser {
         if (next != null && !next.startsWith(end)) {
             reader.rewind();
         }
-        return new OpenBlock(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, currentAttributes, true, false), options == null ? Map.of() : options);
+        return new OpenBlock(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false), options == null ? Map.of() : options);
     }
 
     private Admonition parseAdmonitionBlock(final Path enclosingDocument,
                                             final Reader reader,
                                             final Admonition.Level level,
-                                            final ContentResolver resolver,
+                                            final ContentResolver resolver, final IncludeState includeState,
                                             final Map<String, String> currentAttributes,
                                             final Map<String, String> options) {
         final var content = new ArrayList<String>();
@@ -883,7 +890,7 @@ public class Parser {
         if (next != null && !next.startsWith("====")) {
             reader.rewind();
         }
-        final var elements = doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+        final var elements = doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
         final var filteredOpts = options == null ? Map.<String, String>of() : options.entrySet().stream()
                 .filter(e -> !"".equals(e.getKey()))
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -894,7 +901,7 @@ public class Parser {
     }
 
     private Quote parseQuote(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
-                             final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                             final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var content = new ArrayList<String>();
         String next;
         while ((next = reader.nextLine()) != null && next.startsWith(">")) {
@@ -903,12 +910,12 @@ public class Parser {
         if (next != null && !next.startsWith("> ")) {
             reader.rewind();
         }
-        return new Quote(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, currentAttributes, true, false), options == null ? Map.of() : options);
+        return new Quote(doParse(enclosingDocument, subReader(reader, null, content), l -> true, resolver, includeState, currentAttributes, true, false), options == null ? Map.of() : options);
     }
 
     private Table parseTable(final Path enclosingDocument, final Reader reader,
                              final Map<String, String> options,
-                             final ContentResolver resolver,
+                             final ContentResolver resolver, final IncludeState includeState,
                              final Map<String, String> currentAttributes,
                              final String token) {
         final var tableOptions = new HashMap<>(options == null ? Map.of() : options);
@@ -934,7 +941,7 @@ public class Parser {
             tableOptions.put("noheader-option", "");
         }
 
-        final var cells = new TableCells(enclosingDocument, columns, reader, sourceTracking, resolver, currentAttributes);
+        final var cells = new TableCells(enclosingDocument, columns, reader, sourceTracking, resolver, includeState, currentAttributes);
         int firstLine = 0;
         while (firstLine < lines.size() && lines.get(firstLine).isEmpty()) {
             firstLine++;
@@ -1074,24 +1081,24 @@ public class Parser {
     }
 
     private Element parseCell(final Path enclosingDocument, final String style, final List<String> lines, final Reader parent,
-                              final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                              final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         return switch (style) {
             case "a" -> {
-                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
                 yield content.size() == 1 ? content.get(0) : new Paragraph(content, Map.of());
             }
-            case "e" -> withTextStyle(parseCell(enclosingDocument, "d", lines, parent, resolver, currentAttributes), EMPHASIS);
-            case "s" -> withTextStyle(parseCell(enclosingDocument, "d", lines, parent, resolver, currentAttributes), BOLD);
-            case "l", "m" -> new Code(handleIncludes(enclosingDocument, String.join("\n", lines), resolver, currentAttributes, true)
+            case "e" -> withTextStyle(parseCell(enclosingDocument, "d", lines, parent, resolver, includeState, currentAttributes), EMPHASIS);
+            case "s" -> withTextStyle(parseCell(enclosingDocument, "d", lines, parent, resolver, includeState, currentAttributes), BOLD);
+            case "l", "m" -> new Code(handleIncludes(enclosingDocument, String.join("\n", lines), resolver, includeState, currentAttributes, true)
                     .stream()
                     .map(e -> e instanceof Text t ? t.value() : e.toString() /* FIXME */)
                     .collect(joining()), Map.of(), true, List.of());
-            case "h" -> withCellOptions(parseCell(enclosingDocument, "d", lines, parent, resolver, currentAttributes), Map.of("role", "header"));
+            case "h" -> withCellOptions(parseCell(enclosingDocument, "d", lines, parent, resolver, includeState, currentAttributes), Map.of("role", "header"));
             default -> { // "d", all inline markup
                 if (lines.size() == 1 && scanner.isPlainInlineCellText(lines.get(0))) { // fast path: a single plain-text line
                     yield new Text(List.of(), lines.get(0), Map.of());
                 }
-                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, currentAttributes, false, false);
+                final var content = doParse(enclosingDocument, subReader(parent, null, lines), line -> true, resolver, includeState, currentAttributes, false, false);
                 yield content.size() == 1 ? content.get(0) : new Paragraph(content, Map.of());
             }
         };
@@ -1280,6 +1287,7 @@ public class Parser {
         private final Path enclosingDocument;
         private final List<Table.ColumnSpec> columns;
         private final ContentResolver resolver;
+        private final IncludeState includeState;
         private final Map<String, String> currentAttributes;
         private final List<List<Element>> rows = new ArrayList<>();
         private final ArrayDeque<CellSpec> specs = new ArrayDeque<>();
@@ -1297,12 +1305,13 @@ public class Parser {
         private final TableSourceTracking sourceTracking; // null without source listener
 
         private TableCells(final Path enclosingDocument, final List<Table.ColumnSpec> columns, final Reader parent,
-                           final TableSourceTracking sourceTracking, final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                           final TableSourceTracking sourceTracking, final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
             this.parent = parent;
             this.sourceTracking = sourceTracking;
             this.enclosingDocument = enclosingDocument;
             this.columns = columns;
             this.resolver = resolver;
+            this.includeState = includeState;
             this.currentAttributes = currentAttributes;
             int count = 0;
             for (final var column : columns) {
@@ -1385,7 +1394,7 @@ public class Parser {
             }
             // a cell with no style of its own gets the default one, "d", which parses the inline markup as asciidoctor does
             final var element = parseCell(enclosingDocument, style == null ? "d" : style,
-                    List.of(content.split("\n", -1)), parent, resolver, currentAttributes);
+                    List.of(content.split("\n", -1)), parent, resolver, includeState, currentAttributes);
 
             final var cellOptions = new HashMap<String, String>();
             if (spec.colspan() > 1) {
@@ -1543,7 +1552,7 @@ public class Parser {
 
     private Code parseCodeBlock(final Path enclosingDocument,
                                 final Reader reader, final Map<String, String> options,
-                                final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                 final String marker) {
         final var builder = new StringBuilder();
         String next;
@@ -1553,7 +1562,7 @@ public class Parser {
 
         // todo: better support of the code features/syntax config
         final var content = builder.toString();
-        final var snippet = handleIncludes(enclosingDocument, content, resolver, currentAttributes, false);
+        final var snippet = handleIncludes(enclosingDocument, content, resolver, includeState, currentAttributes, false);
         final var code = snippet.stream().filter(Text.class::isInstance).map(Text.class::cast).map(Text::value).collect(joining());
         final var codeOptions = options == null ? Map.<String, String>of() : options;
 
@@ -1568,7 +1577,7 @@ public class Parser {
             return new Code(subs(code, currentAttributes, substitutions), codeOptions, false, List.of());
         }
 
-        final var callOuts = parseCallOuts(enclosingDocument, reader, resolver, currentAttributes);
+        final var callOuts = parseCallOuts(enclosingDocument, reader, resolver, includeState, currentAttributes);
         final var numbers = callOuts.stream().map(CallOut::number).toList();
         final var references = new HashSet<Integer>();
         contentWithCallouts.lineReferences().forEach(references::addAll);
@@ -1591,7 +1600,7 @@ public class Parser {
     }
 
     private List<CallOut> parseCallOuts(final Path enclosingDocument, final Reader reader,
-                                        final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                        final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var callOuts = new ArrayList<CallOut>();
         String next;
         Matcher matcher;
@@ -1607,7 +1616,7 @@ public class Parser {
             final var text = new StringBuilder(matcher.group("description"));
             readContinuation(reader, l -> CALLOUT.matcher(l).matches(), text);
 
-            final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(text.toString().split("\n"))), l -> true, resolver, currentAttributes, true, false, keepsParagraphs(currentAttributes));
+            final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(text.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, false, keepsParagraphs(currentAttributes));
             callOuts.add(new CallOut(number, elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of())));
         }
         if (next != null) {
@@ -1651,7 +1660,7 @@ public class Parser {
 
     private List<Element> handleIncludes(final Path enclosingDocument,
                                          final String content,
-                                         final ContentResolver resolver,
+                                         final ContentResolver resolver, final IncludeState includeState,
                                          final Map<String, String> currentAttributes,
                                          final boolean parse) {
         if (!content.contains("include::")) {
@@ -1668,9 +1677,9 @@ public class Parser {
             final int next = newLine < 0 ? content.length() : newLine + 1;
             final boolean escaped = content.startsWith("\\include::", from);
             final var include = escaped || content.startsWith("include::", from) ?
-                    includeDirective(content.substring(escaped ? from + 1 : from, lineEnd), currentAttributes) :
+                    includeDirective(content.substring(escaped ? from + 1 : from, lineEnd), includeState, currentAttributes) :
                     null;
-            if (include == null) {
+            if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
                 literal.append(content, from, next);
             } else if (escaped) { // documenting the directive: asciidoctor drops the backslash
                 literal.append(content, from + 1, next);
@@ -1679,7 +1688,7 @@ public class Parser {
                     elements.add(new Text(List.of(), literal.toString(), Map.of()));
                     literal.setLength(0);
                 }
-                elements.addAll(doInclude(enclosingDocument, include, resolver, currentAttributes, parse));
+                elements.addAll(doInclude(enclosingDocument, include, resolver, includeState, currentAttributes, parse));
             }
             from = next;
         }
@@ -1690,8 +1699,12 @@ public class Parser {
     }
 
     // the include directive as asciidoctor's preprocessor reads it: `include::target[options]` is the whole line - trailing
-    // spaces aside - and the target neither is empty nor starts or ends with a space, else the line is text and null is returned
-    private Macro includeDirective(final String line, final Map<String, String> currentAttributes) {
+    // spaces aside - and the target neither is empty nor starts or ends with a space, else the line is text and null is returned,
+    // as for every line of a file the max depth of its chain of includes does not read
+    private Macro includeDirective(final String line, final IncludeState includeState, final Map<String, String> currentAttributes) {
+        if (!includeState.readsIncludes()) {
+            return null;
+        }
         final var directive = line.stripTrailing();
         if (!directive.startsWith("include::") || !directive.endsWith("]")) {
             return null;
@@ -1709,7 +1722,7 @@ public class Parser {
     }
 
     private Paragraph parseParagraph(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
-                                     final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                     final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                      final boolean supportComplexStructures /* title case for ex */) {
         final var elements = new ArrayList<Element>();
         boolean onlyConditionalsSinceBreak = true; // all elements so far (paragraph start or last hard break) are conditional blocks
@@ -1737,7 +1750,7 @@ public class Parser {
             // may open at the end of a wrapped line and close on a later one: pre-join such lines into one logical line
             // (the line breaks become the single spaces asciidoctor folds them to) while a code span is left open
             line = joinOpenCodeSpan(reader, line);
-            onlyConditionalsSinceBreak = addLine(elements, parseLine(enclosingDocument, reader, sibling.earlyAttributeReplacement(line, currentAttributes), resolver, currentAttributes, supportComplexStructures, options == null ? Map.of() : options), onlyConditionalsSinceBreak);
+            onlyConditionalsSinceBreak = addLine(elements, parseLine(enclosingDocument, reader, sibling.earlyAttributeReplacement(line, currentAttributes), resolver, includeState, currentAttributes, supportComplexStructures, options == null ? Map.of() : options), onlyConditionalsSinceBreak);
             if (hardBreak) {
                 unwrapFirst(elements);
                 elements.add(new LineBreak());
@@ -1942,20 +1955,20 @@ public class Parser {
     // one and the block holds its elements directly. a block alone in its paragraph keeps the Paragraph, it is one
 
     private List<Element> parseLine(final Path enclosingDocument, final Reader reader, final String line,
-                                    final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                    final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                     final boolean supportComplexStructures) {
-        return parseLine(enclosingDocument, reader, line, resolver, currentAttributes, supportComplexStructures, Map.of());
+        return parseLine(enclosingDocument, reader, line, resolver, includeState, currentAttributes, supportComplexStructures, Map.of());
     }
 
     private List<Element> parseLine(final Path enclosingDocument, final Reader reader, final String line,
-                                    final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                    final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                     final boolean supportComplexStructures,
                                     final Map<String, String> pendingOptions) {
         final var elements = new ArrayList<Element>();
         // start-anchored block checks: only ever meaningful at the beginning of the line, hoisted out of the
         // per-character loop below (they used to run at every position, always with the same result)
         if (supportComplexStructures && reader != null) {
-            final var admonition = parseAdmonition(enclosingDocument, reader, line, resolver, currentAttributes);
+            final var admonition = parseAdmonition(enclosingDocument, reader, line, resolver, includeState, currentAttributes);
             if (admonition.isPresent()) {
                 elements.add(admonition.orElseThrow());
                 return elements;
@@ -1978,7 +1991,7 @@ public class Parser {
                         listOpts.append("start=").append(startOpt);
                     }
                     reader.rewind();
-                    elements.add(parseOrderedList(enclosingDocument, reader, listOpts.isEmpty() ? null : listOpts.toString(), ". ", resolver, currentAttributes));
+                    elements.add(parseOrderedList(enclosingDocument, reader, listOpts.isEmpty() ? null : listOpts.toString(), ". ", resolver, includeState, currentAttributes));
                     return elements;
                 }
             }
@@ -1987,7 +2000,7 @@ public class Parser {
                 final var matcher = UNORDERED_LIST_PREFIX.matcher(line);
                 if (matcher.matches() && matcher.group("wildcard").length() == 1) {
                     reader.rewind();
-                    elements.add(parseUnorderedList(enclosingDocument, reader, null, "* ", resolver, currentAttributes, UNORDERED_LIST_PREFIX));
+                    elements.add(parseUnorderedList(enclosingDocument, reader, null, "* ", resolver, includeState, currentAttributes, UNORDERED_LIST_PREFIX));
                     return elements;
                 }
             }
@@ -1996,7 +2009,7 @@ public class Parser {
                 final var matcher = UNORDERED_LIST2_PREFIX.matcher(line);
                 if (matcher.matches() && matcher.group("wildcard").length() == 1) {
                     reader.rewind();
-                    elements.add(parseUnorderedList(enclosingDocument, reader, null, "- ", resolver, currentAttributes, UNORDERED_LIST2_PREFIX));
+                    elements.add(parseUnorderedList(enclosingDocument, reader, null, "- ", resolver, includeState, currentAttributes, UNORDERED_LIST2_PREFIX));
                     return elements;
                 }
             }
@@ -2008,7 +2021,7 @@ public class Parser {
                 final var matcher = DESCRIPTION_LIST_PREFIX.matcher(line);
                 if (matcher.matches() && "::".equals(matcher.group("marker"))) {
                     reader.rewind();
-                    elements.add(parseDescriptionList(enclosingDocument, reader, ":: ", resolver,
+                    elements.add(parseDescriptionList(enclosingDocument, reader, ":: ", resolver, includeState,
                             currentAttributes, pendingOptions));
                     return elements;
                 }
@@ -2019,7 +2032,7 @@ public class Parser {
                 final var matcher = DESCRIPTION_LIST_PREFIX.matcher(line);
                 if (matcher.matches() && ";;".equals(matcher.group("marker"))) {
                     reader.rewind();
-                    elements.add(parseDescriptionList(enclosingDocument, reader, ";; ", resolver,
+                    elements.add(parseDescriptionList(enclosingDocument, reader, ";; ", resolver, includeState,
                             currentAttributes, pendingOptions));
                     return elements;
                 }
@@ -2063,7 +2076,7 @@ public class Parser {
                             if (start != i) {
                                 flushText(elements, line.substring(start, i));
                             }
-                            elements.add(lazyAttribute(enclosingDocument, attributeName, resolver, currentAttributes, Set.of(attributeName)));
+                            elements.add(lazyAttribute(enclosingDocument, attributeName, resolver, includeState, currentAttributes, Set.of(attributeName)));
                             i = end;
                             start = end + 1;
                         }
@@ -2075,7 +2088,7 @@ public class Parser {
                         final int end = line.indexOf(c == '*' ? "**" : "__", i + 2);
                         if (end > 0) {
                             final var options = flushTextBeforeMark(elements, line, start, i);
-                            addTextElements(enclosingDocument, line, i + 1, end, elements, style, options, resolver, currentAttributes);
+                            addTextElements(enclosingDocument, line, i + 1, end, elements, style, options, resolver, includeState, currentAttributes);
                             i = end + 1;
                             start = end + 2;
                         }
@@ -2083,7 +2096,7 @@ public class Parser {
                         final int end = scanner.constrainedEnd(line, i, c);
                         if (end > 0) {
                             final var options = flushTextBeforeMark(elements, line, start, i);
-                            addTextElements(enclosingDocument, line, i, end, elements, style, options, resolver, currentAttributes);
+                            addTextElements(enclosingDocument, line, i, end, elements, style, options, resolver, includeState, currentAttributes);
                             i = end;
                             start = end + 1;
                         }
@@ -2094,7 +2107,7 @@ public class Parser {
                         final int end = scanner.unconstrainedEnd(line, i, "~~", i + 2);
                         if (end > 0) {
                             final var options = flushTextBeforeMark(elements, line, start, i);
-                            addTextElements(enclosingDocument, line, i + 1, end, elements, STRIKETHROUGH, options, resolver, currentAttributes);
+                            addTextElements(enclosingDocument, line, i + 1, end, elements, STRIKETHROUGH, options, resolver, includeState, currentAttributes);
                             i = end + 1;
                             start = end + 2;
                         }
@@ -2102,7 +2115,7 @@ public class Parser {
                         final int end = scanner.unconstrainedEnd(line, i, '~');
                         if (end > 0) {
                             final var options = flushTextBeforeMark(elements, line, start, i);
-                            addTextElements(enclosingDocument, line, i, end, elements, SUB, options, resolver, currentAttributes);
+                            addTextElements(enclosingDocument, line, i, end, elements, SUB, options, resolver, includeState, currentAttributes);
                             i = end;
                             start = end + 1;
                         }
@@ -2112,7 +2125,7 @@ public class Parser {
                     final int end = scanner.unconstrainedEnd(line, i, '^');
                     if (end > 0) {
                         final var options = flushTextBeforeMark(elements, line, start, i);
-                        addTextElements(enclosingDocument, line, i, end, elements, SUP, options, resolver, currentAttributes);
+                        addTextElements(enclosingDocument, line, i, end, elements, SUP, options, resolver, includeState, currentAttributes);
                         i = end;
                         start = end + 1;
                     }
@@ -2207,7 +2220,7 @@ public class Parser {
                                 }
                                 final var linkLabel = unwrapElementIfPossible(parseParagraph(
                                         enclosingDocument, new Reader(List.of(label)),
-                                        Map.of("nowrap", "true"), resolver, currentAttributes, supportComplexStructures));
+                                        Map.of("nowrap", "true"), resolver, includeState, currentAttributes, supportComplexStructures));
                                 elements.add(new Link(url, linkLabel, Map.of("nowrap", "true")));
                                 i = closeParen;
                                 start = closeParen + 1;
@@ -2227,14 +2240,15 @@ public class Parser {
                                 // not an inline macro but a directive, as in asciidoctor: only a whole line is one,
                                 // anywhere else it stays text with its backslash, which only goes for an escaped whole line
                                 final int lineStart = escaped ? 1 : 0;
-                                final var include = backward == lineStart ? includeDirective(line.substring(lineStart), currentAttributes) : null;
-                                if (include == null) { // text, with the backslash the escaping case skipped put back
+                                final var include = backward == lineStart ? includeDirective(line.substring(lineStart), includeState, currentAttributes) : null;
+                                if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+                                    // text, with the backslash the escaping case skipped put back
                                     flushText(elements, line.substring(escaped && start == backward ? backward - 1 : start, end + 1));
                                 } else {
                                     if (escaped) {
                                         flushText(elements, line.substring(1).stripTrailing());
                                     } else {
-                                        elements.addAll(doInclude(enclosingDocument, include, resolver, currentAttributes, true, reader));
+                                        elements.addAll(doInclude(enclosingDocument, include, resolver, includeState, currentAttributes, true, reader));
                                     }
                                     end = line.length() - 1; // the directive runs to the end of the line, its options can hold a ']'
                                 }
@@ -2288,7 +2302,7 @@ public class Parser {
                                 switch (macro.name()) {
                                     case "ifdef", "ifndef", "ifeval" -> elements.add(parseConditionalBlock(
                                             conditionals.read(macro, line.substring(i + 1, end), reader, currentAttributes),
-                                            enclosingDocument, reader, resolver, currentAttributes));
+                                            enclosingDocument, reader, resolver, includeState, currentAttributes));
                                     default -> {
                                         if (!"link".equals(macro.name())) { // only a link parses its text here, the other macros keep it in their options
                                             elements.add(macro);
@@ -2298,7 +2312,7 @@ public class Parser {
                                             var linkLabel = unwrapElementIfPossible(parseParagraph(
                                                     enclosingDocument,
                                                     new Reader(List.of(text == null || text.isEmpty() ? label : text)), // as asciidoctor, an empty text of an attribute list, ["",role=x], shows the target too
-                                                    linkOptions, resolver, currentAttributes, supportComplexStructures));
+                                                    linkOptions, resolver, includeState, currentAttributes, supportComplexStructures));
                                             if (linkLabel.type() == LINK) {
                                                 final var l = (Link) linkLabel;
                                                 linkLabel = l.label();
@@ -2315,7 +2329,7 @@ public class Parser {
                                         text;
                                 var linkLabel = unwrapElementIfPossible(parseParagraph(
                                         enclosingDocument, new Reader(List.of(label)),
-                                        merge(options, NOWRAP), resolver, currentAttributes, supportComplexStructures));
+                                        merge(options, NOWRAP), resolver, includeState, currentAttributes, supportComplexStructures));
                                 if (linkLabel.type() == LINK) {
                                     final var l = (Link) linkLabel;
                                     linkLabel = l.label();
@@ -2339,7 +2353,7 @@ public class Parser {
                                     if (start != i) {
                                         flushText(elements, line.substring(start, i));
                                     }
-                                    addTextElements(enclosingDocument, line, contentMarkerStart, end2, elements, null, line.substring(i + 1, end), resolver, currentAttributes);
+                                    addTextElements(enclosingDocument, line, contentMarkerStart, end2, elements, null, line.substring(i + 1, end), resolver, includeState, currentAttributes);
                                     i = end2;
                                     start = end2 + 1;
                                 }
@@ -2353,7 +2367,7 @@ public class Parser {
                     final int end = line.indexOf(endString, i + endString.length());
                     if (end > 0) {
                         final var options = flushTextBeforeMark(elements, line, start, i);
-                        addTextElements(enclosingDocument, line, i + endString.length() - 1, end, elements, MARK, options, resolver, currentAttributes);
+                        addTextElements(enclosingDocument, line, i + endString.length() - 1, end, elements, MARK, options, resolver, includeState, currentAttributes);
                         start = end + endString.length();
                         i = start - 1;
                     }
@@ -2371,7 +2385,7 @@ public class Parser {
                         final var content = line.substring(contentStart, end);
                         final var link = !unconstrained && isDirectLink(content) ? // this looks like a bad practise but can happen
                                 unwrapElementIfPossible(parseParagraph(
-                                        enclosingDocument, new Reader(List.of(content)), Map.of(), resolver, Map.of(), false)) :
+                                        enclosingDocument, new Reader(List.of(content)), Map.of(), resolver, includeState, Map.of(), false)) :
                                 null;
                         if (link instanceof Link l) {
                             elements.add(l.options().getOrDefault("role", "").contains("inline-code") ?
@@ -2462,11 +2476,11 @@ public class Parser {
     // value as a line of the document. so a value referencing a name which is being evaluated (":a: ${a}") must keep
     // the reference literal, as asciidoctor keeps an unresolvable reference, otherwise the evaluation never ends.
     // the guard follows the chain of evaluations since a cycle can go through several names.
-    private Attribute lazyAttribute(final Path enclosingDocument, final String name, final ContentResolver resolver,
+    private Attribute lazyAttribute(final Path enclosingDocument, final String name, final ContentResolver resolver, final IncludeState includeState,
                                     final Map<String, String> currentAttributes, final Set<String> evaluating) {
         return new Attribute(name, value -> {
             final var parsed = keepLiteralReferences(
-                    doParse(enclosingDocument, new Reader(List.of(value)), l -> true, resolver, new HashMap<>(currentAttributes), true, false),
+                    doParse(enclosingDocument, new Reader(List.of(value)), l -> true, resolver, includeState, new HashMap<>(currentAttributes), true, false),
                     evaluating);
             // a value is inline content but the parsing wraps it in a paragraph when it has several elements
             return parsed.size() == 1 && parsed.get(0) instanceof Paragraph p && p.options().isEmpty() ? p.children() : parsed;
@@ -2493,13 +2507,13 @@ public class Parser {
     }
 
     private ConditionalBlock parseConditionalBlock(final ConditionalParser.Conditional conditional, final Path enclosingDocument,
-                                                    final Reader parent, final ContentResolver resolver,
+                                                    final Reader parent, final ContentResolver resolver, final IncludeState includeState,
                                                     final Map<String, String> currentAttributes) {
         return new ConditionalBlock(
                 conditional.condition(),
-                doParse(enclosingDocument, subReader(parent, null, conditional.content()), l -> true, resolver, currentAttributes, false, false),
+                doParse(enclosingDocument, subReader(parent, null, conditional.content()), l -> true, resolver, includeState, currentAttributes, false, false),
                 conditional.elseBranches().stream()
-                        .map(it -> parseConditionalBlock(it, enclosingDocument, parent, resolver, currentAttributes))
+                        .map(it -> parseConditionalBlock(it, enclosingDocument, parent, resolver, includeState, currentAttributes))
                         .toList(),
                 conditional.options());
     }
@@ -2526,18 +2540,20 @@ public class Parser {
     // a missing target fails, unless the include is optional or the document sets :missing-include: ignore
     protected List<Element> doInclude(final Path enclosingDocument,
                                       final Macro macro,
-                                      final ContentResolver resolver,
+                                      final ContentResolver resolver, final IncludeState includeState,
                                       final Map<String, String> currentAttributes,
                                       final boolean parse) {
-        return doInclude(enclosingDocument, macro, resolver, currentAttributes, parse, null);
+        return doInclude(enclosingDocument, macro, resolver, includeState, currentAttributes, parse, null);
     }
 
     /**
-     * @param parent the reader of the including document, so the included elements are reported to its source listener, or {@code null}.
+     * @param includeState where the line of the include is in the chain of includes, which decides whether the include
+     *                     lines of the included file are read.
+     * @param parent       the reader of the including document, so the included elements are reported to its source listener, or {@code null}.
      */
     protected List<Element> doInclude(final Path enclosingDocument,
                                       final Macro macro,
-                                      final ContentResolver resolver,
+                                      final ContentResolver resolver, final IncludeState includeState,
                                       final Map<String, String> currentAttributes,
                                       final boolean parse,
                                       final Reader parent) {
@@ -2689,6 +2705,7 @@ public class Parser {
             content = adjustIndentation(content, indent.isEmpty() ? 0 : Integer.parseInt(indent)); // as asciidoctor, indent= is indent=0
         }
 
+        final var next = includes.next(includeState, macro.label());
         if (parse) {
             final boolean inListItem = parent instanceof ListItemReader;
             final var included = inListItem ?
@@ -2696,10 +2713,10 @@ public class Parser {
                     subReader(parent, resolved.path(), content);
             conditionals.evaluate(included, content.size(), currentAttributes);
             // in a list item, the paragraphs that a + separates stay apart, as the paragraphs of the item itself
-            return doParse(resolved.path(), included, l -> true, resolver, currentAttributes, true, false, inListItem && keepsParagraphs(currentAttributes));
+            return doParse(resolved.path(), included, l -> true, resolver, next, currentAttributes, true, false, inListItem && keepsParagraphs(currentAttributes));
         }
         // as for a parsed include, the includes of the included content are relative to it
-        return handleIncludes(resolved.path(), String.join("\n", content) + '\n', resolver, currentAttributes, false);
+        return handleIncludes(resolved.path(), String.join("\n", content) + '\n', resolver, next, currentAttributes, false);
     }
 
     // the smallest indentation of the non-blank lines is removed from each line, then the requested indentation is added
@@ -2734,7 +2751,7 @@ public class Parser {
     private Optional<Admonition> parseAdmonition(final Path enclosingDocument,
                                                  final Reader reader,
                                                  final String line,
-                                                 final ContentResolver resolver,
+                                                 final ContentResolver resolver, final IncludeState includeState,
                                                  final Map<String, String> currentAttributes) {
         final int labelEnd = line.indexOf(": ");
         if (labelEnd < 3 || labelEnd > 9) { // TIP, NOTE, WARNING, CAUTION or IMPORTANT
@@ -2754,13 +2771,13 @@ public class Parser {
                         reader.rewind();
                     }
                     return new Admonition(level, unwrapElementIfPossible(parseParagraph(
-                            enclosingDocument, new Reader(buffer), null, resolver, currentAttributes, true)),
+                            enclosingDocument, new Reader(buffer), null, resolver, includeState, currentAttributes, true)),
                             Map.of());
                 });
     }
 
     private DescriptionList parseDescriptionList(final Path enclosingDocument, final Reader reader, final String prefix,
-                                                 final ContentResolver resolver,
+                                                 final ContentResolver resolver, final IncludeState includeState,
                                                  final Map<String, String> currentAttributes,
                                                  final Map<String, String> options) {
         final var children = new LinkedHashMap<Element, Element>(2);
@@ -2803,9 +2820,9 @@ public class Parser {
                 if (next != null) {
                     reader.rewind();
                 }
-                final var element = doParse(enclosingDocument, subReader(reader, null, buffer), s -> true, resolver, currentAttributes, true, false);
+                final var element = doParse(enclosingDocument, subReader(reader, null, buffer), s -> true, resolver, includeState, currentAttributes, true, false);
                 final var unwrapped = unwrapElementIfPossible(element.size() == 1 && element.get(0) instanceof Paragraph p ? p : new Paragraph(element, Map.of()));
-                final var key = doParse(enclosingDocument, new Reader(List.of(matcher.group("name"))), l -> true, resolver, currentAttributes, false, false);
+                final var key = doParse(enclosingDocument, new Reader(List.of(matcher.group("name"))), l -> true, resolver, includeState, currentAttributes, false, false);
                 children.put(key.size() == 1 ? key.get(0) : new Paragraph(key, Map.of("nowrap", "true")), unwrapped);
                 last = unwrapped;
             } else { // nested (different family or longer marker)
@@ -2816,7 +2833,7 @@ public class Parser {
                 } else {
                     nestedPrefix = marker + " ";
                 }
-                final var nestedList = parseDescriptionList(enclosingDocument, reader, nestedPrefix, resolver, currentAttributes, Map.of());
+                final var nestedList = parseDescriptionList(enclosingDocument, reader, nestedPrefix, resolver, includeState, currentAttributes, Map.of());
                 if (!nestedList.children().isEmpty() && last != null) {
                     addCollapsingChildOnParent(List.of(last), nestedList);
                 }
@@ -2829,12 +2846,12 @@ public class Parser {
     }
 
     private UnOrderedList parseUnorderedList(final Path enclosingDocument, final Reader reader, final String options, final String prefix,
-                                             final ContentResolver resolver, final Map<String, String> currentAttributes,
+                                             final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                              final Pattern pattern) {
         return parseList(
                 enclosingDocument,
                 reader, options, prefix, pattern, "wildcard",
-                UnOrderedList::children, UnOrderedList::new, resolver, currentAttributes);
+                UnOrderedList::children, UnOrderedList::new, resolver, includeState, currentAttributes);
     }
 
     private String detectOrderedListStyle(final String prefix, final String delim) {
@@ -2863,18 +2880,18 @@ public class Parser {
     }
 
     private OrderedList parseOrderedList(final Path enclosingDocument, final Reader reader, final String options, final String prefix,
-                                         final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                         final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         return parseList(
                 enclosingDocument,
                 reader, options, prefix, ORDERED_LIST_PREFIX, "dots",
-                OrderedList::children, OrderedList::new, resolver, currentAttributes);
+                OrderedList::children, OrderedList::new, resolver, includeState, currentAttributes);
     }
 
     private <T extends Element> T parseList(final Path enclosingDocument, final Reader reader, final String options, final String prefix,
                                             final Pattern regex, final String captureName,
                                             final Function<T, List<Element>> childrenAccessor,
                                             final BiFunction<List<Element>, Map<String, String>, T> factory,
-                                            final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                            final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var children = new ArrayList<Element>(2);
         String next;
         String nextStripped;
@@ -2908,7 +2925,7 @@ public class Parser {
                     isChecked = false;
                 }
 
-                final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(buffer.toString().split("\n"))), l -> true, resolver, currentAttributes, true, true, keepsParagraphs(currentAttributes));
+                final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes));
                 if (isCheckItem) {
                     children.add(new Paragraph(elements, isChecked ? Map.of("checkbox", "true", "checked", "true") : Map.of("checkbox", "true")));
                 } else {
@@ -2919,7 +2936,7 @@ public class Parser {
                 final var nestedList = parseList(
                         enclosingDocument,
                         reader, null, prefix.charAt(0) + prefix,
-                        regex, captureName, childrenAccessor, factory, resolver, currentAttributes);
+                        regex, captureName, childrenAccessor, factory, resolver, includeState, currentAttributes);
                 if (!childrenAccessor.apply(nestedList).isEmpty()) {
                     addCollapsingChildOnParent(children, nestedList);
                 }
@@ -2983,9 +3000,9 @@ public class Parser {
 
     private void addTextElements(final Path enclosingDocument, final String line, final int i, final int end,
                                  final List<Element> collector, final Text.Style style, final String options,
-                                 final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                 final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var content = line.substring(i + 1, end);
-        final var sub = parseLine(enclosingDocument, null, content, resolver, currentAttributes, true);
+        final var sub = parseLine(enclosingDocument, null, content, resolver, includeState, currentAttributes, true);
         final var opts = options != null ? inlineRoleOptions(options) : Map.<String, String>of();
         if (sub.size() == 1 && sub.get(0) instanceof Text t && (isAnchor(t) || t.options().isEmpty())) {
             collector.add(isAnchor(t) ? t : newText(withStyle(style, t.style()), t.value(), opts));
@@ -3158,8 +3175,8 @@ public class Parser {
     }
 
     private Element parseSection(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
-                                 final ContentResolver resolver, final Map<String, String> currentAttributes) {
-        final var heading = parseHeading(enclosingDocument, reader, resolver, currentAttributes);
+                                 final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
+        final var heading = parseHeading(enclosingDocument, reader, resolver, includeState, currentAttributes);
 
         // implicit attribute
         currentAttributes.put("sectnumlevels", Integer.toString(heading.level()));
@@ -3168,13 +3185,13 @@ public class Parser {
         return new Section(
                 heading.level(),
                 heading.title(),
-                doParse(enclosingDocument, reader, line -> !line.startsWith("=") || line.startsWith(prefix), resolver, currentAttributes, true, false),
+                doParse(enclosingDocument, reader, line -> !line.startsWith("=") || line.startsWith(prefix), resolver, includeState, currentAttributes, true, false),
                 options == null ? Map.of() : options);
     }
 
     private Element parseFloatingTitle(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
-                                       final ContentResolver resolver, final Map<String, String> currentAttributes) {
-        final var heading = parseHeading(enclosingDocument, reader, resolver, currentAttributes);
+                                       final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
+        final var heading = parseHeading(enclosingDocument, reader, resolver, includeState, currentAttributes);
         final var cleanOptions = options == null ? Map.<String, String>of() : options.entrySet().stream()
                 .filter(e -> !"discrete-option".equals(e.getKey()) && !"float-option".equals(e.getKey()))
                 .collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -3193,7 +3210,7 @@ public class Parser {
 
     // the heading line of a section or a floating title, a '#' heading having been rewritten with '=' by doParse
     private Heading parseHeading(final Path enclosingDocument, final Reader reader,
-                                 final ContentResolver resolver, final Map<String, String> currentAttributes) {
+                                 final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes) {
         final var line = reader.skipCommentsAndEmptyLines();
         int level = scanner.runLength(line, 0, '=');
         final var offset = currentAttributes.get("leveloffset");
@@ -3202,7 +3219,7 @@ public class Parser {
         }
 
         final var content = line.substring(level).strip();
-        final var elements = parseLine(enclosingDocument, new Reader(List.of(content)), content, resolver, currentAttributes, false);
+        final var elements = parseLine(enclosingDocument, new Reader(List.of(content)), content, resolver, includeState, currentAttributes, false);
         return new Heading(level, elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of("nowrap", "true")));
     }
 
@@ -3324,7 +3341,7 @@ public class Parser {
 
     // knownAttributes are the ones read before this batch (a header has one before and one after the author line),
     // a value can reference them as well as the ones of the batch
-    private Map<String, String> readAttributes(final Path enclosingElement, final Reader reader, final ContentResolver resolver,
+    private Map<String, String> readAttributes(final Path enclosingElement, final Reader reader, final ContentResolver resolver, final IncludeState includeState,
                                                final Map<String, String> knownAttributes) {
         // the batch starts from the known ones, so the directives of the header and of its includes test them too
         Map<String, String> attributes = new LinkedHashMap<>(knownAttributes);
@@ -3378,8 +3395,9 @@ public class Parser {
                         stripped.substring(sep + "::".length(), options),
                         Map.of(), false);
                 final var enclosed = stripped.substring(options + 1, stripped.length() - 1);
-                if ("include".equals(macro.name()) && !macro.label().isEmpty() && enclosed.isEmpty()) {
-                    doInclude(enclosingElement, macro, resolver, attributes, true);
+                if ("include".equals(macro.name()) && !macro.label().isEmpty() && enclosed.isEmpty() &&
+                        includes.isIncludeExtension(macro.label())) {
+                    doInclude(enclosingElement, macro, resolver, includeState, attributes, true);
                     continue;
                 }
 

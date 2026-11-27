@@ -87,7 +87,7 @@ With an empty `:idprefix:` and `:idseparator: -`, `== Vert.x and the Getting-sta
 
 == Includes and conditionals
 
-* Include directives (`include::file.adoc[]`) with `tag`, `tags`, `lines`, `leveloffset` and `indent` filtering. As in Asciidoctor, an empty `indent=` removes the indentation, as `indent=0` does. The `ContentResolver` of the `ParserContext` reads the target. A missing target fails the parse, unless the include is optional (`opts=optional`) or the document sets `:missing-include: ignore`, see <<_parser_attributes,Parser attributes>>. The parser resolves includes, so an `include` macro never reaches a renderer.
+* Include directives (`include::file.adoc[]`) with `tag`, `tags`, `lines`, `leveloffset` and `indent` filtering. As in Asciidoctor, an empty `indent=` removes the indentation, as `indent=0` does. The `ContentResolver` of the `ParserContext` reads the target. A missing target fails the parse, unless the include is optional (`opts=optional`) or the document sets `:missing-include: ignore`, see <<_parser_attributes,Parser attributes>>. The parser reads the `include` lines of every included file, where Asciidoctor reads them only in a file whose name ends with `.adoc`, `.asciidoc`, `.asc`, `.ad` or `.txt`. To show a file of another format with its own `include` lines as text, such as a sample document in a code block, give the `Parser` constructor a max depth of 1 for its extension, as `include-extension-adoctxt-maxdepth` with the value `1`, see <<_parser_attributes,Parser attributes>>. To read the `include` lines as Asciidoctor does, give it `include-extension-maxdepth` with `1` and a max depth of `64`, the default `max-include-depth` of Asciidoctor, for `adoc`, `asciidoc`, `asc`, `ad` and `txt`; the conditional lines of a file of another extension, included outside a verbatim block, are still read, where Asciidoctor keeps them as text. The parser resolves includes, so an `include` macro never reaches a renderer.
 * Conditionals (`ifdef::[]`, `ifndef::[]`, `ifeval::[]` with `else::[]` and `elsif::[]`), in the document header as in the body, the condition of `ifeval` written in its brackets as Asciidoctor requires (`ifeval::[{version} > 1]`, the spaces around the operator optional as in `ifeval::[{version}>1]`), the inline form `ifdef::name[content]`, and multi-attribute conditions (`name1,name2` for an or, `name1+name2` for an and).
 * The parser evaluates the directives before it reads the lines, in one pass over the body and one over each included document, with the attributes known at each directive (the document attributes, the attribute entries before the directive, then its own), as Asciidoctor's preprocessor does. The lines of a comment block are not evaluated. A list goes on over a directive, the lines of the branch that holds are read as any other lines of the body, in a list item, a description, a table or a verbatim block too, and conditional lines inside a paragraph stay in that paragraph, joined with a space like its other lines. An attribute given only to a renderer does not change these directives. A directive inside a line, `text ifdef::name[shown] more`, stays a `ConditionalBlock` that the renderer evaluates; when its block form, `text ifdef::name[]`, has no `endif::[]`, its branch is empty and the lines after it are read as usual, with a warning.
 * To show a directive as text, escape it, `\ifdef::name[]`: the line is shown without its backslash, as in Asciidoctor. Three differences from Asciidoctor: a directive among the lines an include brings into a verbatim block is not read; an attribute entry of an included document counts for the directives of that document, not for the ones after the include line, which the parser evaluated before it resolved the include; and an attribute entry counts from its line on, as the parser reads it, where Asciidoctor applies an entry of an open, example, sidebar or quote block only after the block, never applies the entry of a table cell to the document, and keeps an entry line right after a paragraph or list item line as text. An include of the header is resolved before the body is evaluated, so its entries count everywhere in the body.
@@ -128,7 +128,7 @@ The parser also reads a subset of CommonMark, mixed freely with the AsciiDoc syn
 == Parser attributes
 
 These attributes change how the parser reads a document.
-Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document.
+Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document. The three `include-extension...` attributes are read once, from the `Parser` constructor only: set in the document, they change nothing.
 
 [cols="1,1,4",options="header"]
 |===
@@ -141,6 +141,18 @@ Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser
 |`callout-mismatch`
 |unset
 |`ignore` keeps a code block whose callout markers do not match the callout list after it, without the unmatched markers and items. By default the parser fails on such a block.
+
+|`include-extension-maxdepth`
+|unset
+|The depth from which an included file has its own `include` lines kept as text, the file the document includes being at depth 1: with `1`, the document includes `App.java` and the `include` lines inside `App.java` stay text; with `2`, they are read and the `include` lines of the files they bring stay text. Unset or under 1, as `-1`, there is no limit. The limit is for an include anywhere in the document, in a block or not, and it does not change how the conditional lines of an included file are read.
+
+|`include-extension-<extension>-maxdepth`
+|unset
+|The same limit for the files of this extension, as `include-extension-java-maxdepth` with the value `1`; it comes before `include-extension-maxdepth`, so `-1` removes the limit for one extension. The extension is what follows the last dot of the file name, with its case kept. Each included file follows the limit of its own extension, wherever it is in the chain: with `include-extension-maxdepth` set to `1` and `include-extension-adoc-maxdepth` set to `-1`, the `include` lines of `part.adoc` are read at any depth, and the `include` lines of `App.java` stay text, whether the document or `part.adoc` includes it.
+
+|`include-extensions`
+|unset
+|The extensions an `include` line is read for, as `adoc,asciidoc,asc,ad,txt`: with this value, `include::App.java[]` is not an include any more and the line stays text, in the document as in an included file; in the header, such a text line ends the header, as any line that is not an attribute entry. Unset, empty or with `*` in the list, every `include` line is read.
 
 |`keep-paragraphs`
 |`true`
