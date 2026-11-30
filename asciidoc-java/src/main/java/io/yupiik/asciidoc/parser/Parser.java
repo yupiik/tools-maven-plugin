@@ -3029,18 +3029,27 @@ public class Parser {
     // line or the next item (stopsAt); shared by the ordered, unordered and callout lists.
     // As asciidoctor, the block metadata attached with `+` (a block title, a block attribute line, an attribute entry)
     // waits for its delimited block over one blank line, not over two.
-    // Outside a delimited block, comments are skipped: the metadata around them still goes to a nested item, but, as in
-    // asciidoctor, a comment after the `+` ends the wait over a blank line.
+    // Outside a delimited block and a literal paragraph, comments are skipped: the metadata around them still
+    // goes to a nested item, but, as in asciidoctor, a comment after the `+` ends the wait over a blank line.
     // Returns whether the lines read end with such metadata, which has no block in them.
     private boolean readContinuation(final Reader reader, final Predicate<String> stopsAt, final StringBuilder buffer) {
         String next;
         String needed = null;
         boolean rule = false; // the awaited line is a horizontal rule, which opens no block
-        boolean attached = false; // the last line is a lone `+`
-        boolean pending = false; // the last lines are block metadata attached with `+`
         boolean commented = false; // a comment was skipped since the last `+`
-        while ((next = needed == null ? reader.skipComments() : reader.nextLine()) != null) {
-            if (needed == null) {
+        var state = ContinuationState.TEXT;
+        while (true) {
+            final boolean skipsComments = needed == null && state != ContinuationState.LITERAL;
+            next = skipsComments ? reader.skipComments() : reader.nextLine();
+            if (next == null) {
+                break;
+            }
+            if (state == ContinuationState.LITERAL && needed == null && reader.isCommentBlockDelimiter(next)) { // a comment block ends the literal paragraph
+                state = ContinuationState.TEXT;
+                reader.rewind();
+                continue;
+            }
+            if (skipsComments) {
                 final int skipped = reader.skipped();
                 commented = commented || (skipped & COMMENT) != 0;
                 if ((skipped & Reader.Skipped.COMMENT_BLOCK.bit()) != 0) { // a `////` block ends a paragraph, as a blank line does
@@ -3057,7 +3066,7 @@ public class Parser {
                 needed = next;
                 rule = opensNoBlock(needed, reader);
             } else if (needed == null && next.isBlank()) {
-                if (!pending || commented) {
+                if (commented || !state.waiting) {
                     break;
                 }
                 final var afterBlank = reader.nextLine();
@@ -3073,20 +3082,43 @@ public class Parser {
                 rule = false;
             } else if ("+".equals(next.strip())) { // continuation
                 buffer.append('\n');
-                attached = needed == null;
                 commented = false;
+                if (needed != null) {
+                    state = ContinuationState.TEXT;
+                } else if (!state.waiting && state != ContinuationState.VERBATIM_STYLE) { // as asciidoctor, block metadata and a style still apply after a `+`
+                    state = ContinuationState.ATTACHED;
+                }
                 continue;
             } else if (needed == null && stopsAt.test(next)) {
                 break;
             }
-            pending = needed == null && (attached || pending) && isBlockMetadata(next);
-            attached = false;
+            if (needed != null) {
+                state = ContinuationState.TEXT;
+            } else if (state.attached && isBlockMetadata(next)) {
+                state = state == ContinuationState.VERBATIM_METADATA || isVerbatimStyle(next) ? ContinuationState.VERBATIM_METADATA : ContinuationState.METADATA;
+            } else if (!state.attached && (state == ContinuationState.VERBATIM_STYLE && isBlockMetadata(next) || next.startsWith("[") && isVerbatimStyle(next))) {
+                state = ContinuationState.VERBATIM_STYLE;
+            } else if (state.attached ? state == ContinuationState.VERBATIM_METADATA || !next.isEmpty() && (next.charAt(0) == ' ' || next.charAt(0) == '\t') : state == ContinuationState.LITERAL || state == ContinuationState.VERBATIM_STYLE) {
+                state = ContinuationState.LITERAL; // an indented paragraph, or one with a verbatim style, is literal: it keeps its comment lines
+            } else {
+                state = ContinuationState.TEXT;
+            }
             buffer.append('\n').append(next);
         }
         if (next != null) {
             reader.rewind();
         }
-        return pending;
+        return state.waiting;
+    }
+
+    // a block attribute line whose style keeps the lines of its paragraph as they are, as asciidoctor does; the style is
+    // read from the line, since the parsed attributes of [source,...] keep no style
+    private boolean isVerbatimStyle(final String line) {
+        if (!isBlockAttributeLine(line)) {
+            return false;
+        }
+        final var style = line.substring(1, firstIndexOf(line, ",#.%]")).strip(); // the line ends with `]`, so the index is found
+        return "source".equals(style) || "listing".equals(style) || "literal".equals(style) || "verse".equals(style);
     }
 
     private boolean isBlockMetadata(final String line) {
@@ -4168,6 +4200,24 @@ public class Parser {
     }
 
     private record ResolvedAuthors(List<Author> authors, AuthorSource source) {
+    }
+
+    // what the last lines of a list item continuation are, which decides how the next line is read
+    private enum ContinuationState {
+        TEXT(false, false), // the item text, a block, or a paragraph with no `+` before it
+        ATTACHED(true, false), // a lone `+`
+        METADATA(true, true), // block metadata (a block title, a block attribute line, an attribute entry) attached with `+`
+        VERBATIM_METADATA(true, true), // block metadata attached with `+`, with a source, listing, literal or verse style, which makes the next paragraph literal
+        VERBATIM_STYLE(false, false), // a block attribute line with such a style and no `+` before it, which makes the next paragraph literal too
+        LITERAL(false, false); // a literal paragraph, which keeps its comment lines
+
+        private final boolean attached; // the next line is attached with `+`, maybe over block metadata
+        private final boolean waiting; // block metadata attached with `+`, which waits for its block
+
+        ContinuationState(final boolean attached, final boolean waiting) {
+            this.attached = attached;
+            this.waiting = waiting;
+        }
     }
 
     private static final class ListItemReader extends Reader {
