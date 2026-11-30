@@ -3544,6 +3544,120 @@ class ParserTest {
     }
 
     @Test
+    void emptyCommentBlockInAListItem() { // as master, `two` stays an item and `hidden` stays hidden; asciidoctor also ends the list at the comment block
+        assertEquals(List.of(
+                        new UnOrderedList(List.of(new Text(List.of(), "item", Map.of()), new Text(List.of(), "two", Map.of())), Map.of()),
+                        new Text(List.of(), "last", Map.of())),
+                new Parser().parseBody(new Reader(List.of("""
+                        * item
+                        ////
+                        ////
+                        * two
+
+                        ////
+                        hidden
+                        ////
+
+                        last
+                        """.split("\n"))), null).children());
+    }
+
+    @Test
+    void emptyCommentBlockInTheBody() { // as asciidoctor, the text before the next comment block is not lost, and that block stays hidden
+        assertEquals(List.of(
+                        new Text(List.of(), "para", Map.of()), new Text(List.of(), "more", Map.of()), new Text(List.of(), "last", Map.of())),
+                new Parser().parseBody(new Reader(List.of("""
+                        para
+
+                        ////
+                        ////
+                        more
+
+                        ////
+                        c
+                        ////
+
+                        last
+                        """.split("\n"))), null).children());
+    }
+
+    @Test
+    void indentedParagraphOfAListItemKeepsItsCommentLines() { // as master; asciidoctor keeps them in its literal block too
+        assertEquals(List.of(new UnOrderedList(List.of(
+                        new Paragraph(List.of(
+                                new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of()),
+                                new Code("x\n", Map.of(), false, List.of()),
+                                new Paragraph(List.of(new Text(List.of(), "after", Map.of())), Map.of())), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("""
+                        * item
+                        +
+                         indented
+                        // c
+                         more
+                        +
+                        ----
+                        x
+                        ----
+                        // d
+                        after
+                        """.split("\n"))), null).children());
+    }
+
+    @Test
+    void literalParagraphOfAListItemAfterBlockMetadataKeepsItsCommentLines() { // as master; asciidoctor keeps them in its literal or listing block
+        final var item = new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of("role", "role"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", "[.role]", " indented", "// c", " more")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", ".Title", " indented", "// c", " more")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of("language", "java"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", "[source,java]", "int a;", "// comment", "int b;")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of("id", "id"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", "[source#id]", "int a;", "// comment", "int b;")), null).children());
+        // the style still applies after a `+`, as in asciidoctor
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of())), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", "[source]", "+", "int a;", "// comment", "int b;")), null).children());
+    }
+
+    @Test
+    void literalParagraphOfAListItemWithNoPlusBeforeItsStyleKeepsItsCommentLines() { // as master; asciidoctor keeps them in its listing or verse block
+        final var item = new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of());
+        final var code = new Paragraph(List.of(new Text(List.of(), "code // c more", Map.of())), Map.of());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item, code), Map.of()), new Text(List.of(), "two", Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "[source]", "code", "// c", "more", "* two")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item, code), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "[source]", "+", "code", "// c", "more")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), "code // c more", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "[source]", ".Title", "code", "// c", "more")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
+                        new Paragraph(List.of(new Text(List.of(), "para", Map.of())), Map.of()),
+                        new Paragraph(List.of(new Text(List.of(), "line // c line2", Map.of())), Map.of("role", "verseblock"))), Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", "para", "[verse]", "line", "// c", "line2")), null).children());
+        assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(new Text(List.of(), "item", Map.of()),
+                        new OrderedList(List.of(new Paragraph(List.of(new Paragraph(List.of(new Text(List.of(), "sub", Map.of())), Map.of()), code), Map.of())), Map.of())),
+                        Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", ". sub", "[source]", "code", "// c", "more")), null).children());
+    }
+
+    @Test
+    void commentBlockEndsTheLiteralParagraphOfAListItem() { // the block is skipped, its blank line included, so its text stays hidden
+        assertEquals(List.of(new UnOrderedList(List.of(
+                        new Paragraph(List.of(
+                                new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), " indented", Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), " more", Map.of())), Map.of())), Map.of()),
+                        new Text(List.of(), "two", Map.of())), Map.of())),
+                new Parser().parseBody(new Reader(List.of("* item", "+", " indented", "////", "hidden", "", "more hidden", "////", " more", "* two")), null).children());
+    }
+
+    @Test
     void blockMetadataInAnyOrderWaitsForItsBlockInAListItem() { // a title before the attribute line, and a title before `+` and a nested item
         assertEquals(List.of(
                         new UnOrderedList(List.of(

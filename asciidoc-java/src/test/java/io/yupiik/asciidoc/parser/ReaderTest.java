@@ -50,6 +50,14 @@ class ReaderTest {
     }
 
     @Test
+    void skipCommentsClosesAnEmptyCommentBlock() { // the line right after the opening `////` closes it
+        final var reader = new Reader(List.of("////", "////", "x", "////", "y", "////", "z"));
+        assertEquals("x", reader.skipComments());
+        assertEquals("z", reader.skipComments());
+        assertNull(reader.skipComments());
+    }
+
+    @Test
     void skipCommentsAndEmptyLinesSetsEveryBitItWentOver() {
         final var reader = new Reader(List.of("", "// foo", "", "////", "multi", "////", "here"));
         assertEquals("here", reader.skipCommentsAndEmptyLines());

@@ -193,7 +193,7 @@ public class Reader {
 
             if (isCommentBlockDelimiter(line)) { // go to the end of the comment
                 skipped |= Skipped.COMMENT_BLOCK.bit();
-                for (int i = lineOffset + 1; i < lines.size(); i++) {
+                for (int i = lineOffset; i < lines.size(); i++) { // the line right after can close it: an empty comment block
                     if (isCommentBlockDelimiter(lines.get(i))) {
                         lineOffset = i + 1;
                         break;
