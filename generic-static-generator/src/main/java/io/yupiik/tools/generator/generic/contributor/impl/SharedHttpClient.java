@@ -18,6 +18,7 @@ package io.yupiik.tools.generator.generic.contributor.impl;
 import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
 import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
+import io.yupiik.fusion.framework.build.api.lifecycle.Destroy;
 import io.yupiik.fusion.httpclient.core.DelegatingHttpClient;
 import io.yupiik.fusion.httpclient.core.ExtendedHttpClient;
 import io.yupiik.fusion.httpclient.core.ExtendedHttpClientConfiguration;
@@ -90,9 +91,11 @@ public class SharedHttpClient implements AutoCloseable {
     }
 
     @Override
+    @Destroy
     public void close() {
         if (client != null) {
             client.close();
+            client = null;
         }
     }
 

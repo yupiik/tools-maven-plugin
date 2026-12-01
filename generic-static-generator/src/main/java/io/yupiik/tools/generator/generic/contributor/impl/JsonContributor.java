@@ -15,6 +15,7 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl;
 
+import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.framework.api.scope.DefaultScoped;
 import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
@@ -42,9 +43,11 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 )
 public class JsonContributor implements ContextContributor {
     private final JsonMapper mapper;
+    private final RuntimeContainer container;
 
-    public JsonContributor(final JsonMapper mapper) {
+    public JsonContributor(final JsonMapper mapper, final RuntimeContainer container) {
         this.mapper = mapper;
+        this.container = container;
     }
 
     @Override
@@ -55,7 +58,7 @@ public class JsonContributor implements ContextContributor {
     @Override
     public CompletionStage<Map<String, Object>> contribute(final Map<String, String> configuration,
                                                            final Executor executor) {
-        final var conf = configuration(configuration, JsonContributor$JsonContributorConfiguration$FusionConfigurationFactory::new);
+        final var conf = configuration(container, JsonContributorConfiguration.class, configuration);
         final var promise = new CompletableFuture<Map<String, Object>>();
         try {
             executor.execute(() -> {

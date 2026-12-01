@@ -29,6 +29,7 @@ import javax.tools.ForwardingJavaFileManager;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.StandardJavaFileManager;
+import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -40,6 +41,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,7 +90,7 @@ public class JavaContributor implements ContextContributor {
     @Override
     public CompletionStage<Map<String, Object>> contribute(final Map<String, String> configuration,
                                                            final Executor executor) {
-        final var conf = configuration(configuration, JavaContributor$JavaContributorConfiguration$FusionConfigurationFactory::new);
+        final var conf = configuration(container, JavaContributorConfiguration.class, configuration);
         final var result = new CompletableFuture<Map<String, Object>>();
         executor.execute(() -> {
             try {
@@ -149,7 +151,8 @@ public class JavaContributor implements ContextContributor {
                 final var source = new InMemorySource(className, code);
                 final var success = compiler.getTask(
                         null, fileManager, diagnostics,
-                        List.of("-classpath", classpath.stream().map(File::getAbsolutePath).collect(joining(File.pathSeparator))),
+                        List.of("-classpath", classpath.stream().map(File::getAbsolutePath).collect(joining(File.pathSeparator)),
+                                "-Afusion.workdir=false"),
                         null, List.of(source)).call();
                 if (!success) {
                     result.completeExceptionally(new IllegalStateException("Invalid code:\n" +
@@ -244,7 +247,7 @@ public class JavaContributor implements ContextContributor {
     }
 
     private static final class InMemorySource extends SimpleJavaFileObject {
-        private final String code;
+        private String code;
 
         private InMemorySource(final String className, final String code) {
             super(URI.create("memory-input:///" + className.replace('.', '/') + Kind.SOURCE.extension), Kind.SOURCE);
@@ -254,6 +257,16 @@ public class JavaContributor implements ContextContributor {
         @Override
         public CharSequence getCharContent(final boolean ignoreEncodingErrors) {
             return code;
+        }
+
+        @Override
+        public OutputStream openOutputStream() {
+            return new ByteArrayOutputStream() {
+                @Override
+                public void close() {
+                    code = toString(StandardCharsets.UTF_8);
+                }
+            };
         }
     }
 
@@ -270,11 +283,42 @@ public class JavaContributor implements ContextContributor {
         }
     }
 
+    private static final class InMemoryResource extends SimpleJavaFileObject {
+        private InMemoryResource(final String name) {
+            super(URI.create("memory-resource:///" + name), Kind.OTHER);
+        }
+
+        @Override
+        public CharSequence getCharContent(final boolean ignoreEncodingErrors) {
+            return "";
+        }
+
+        @Override
+        public OutputStream openOutputStream() {
+            return new ByteArrayOutputStream() {
+                @Override
+                public void close() {
+                    // no-op: only a probe
+                }
+            };
+        }
+    }
+
     private static final class InMemoryFileManager extends ForwardingJavaFileManager<StandardJavaFileManager> {
         private final Map<String, InMemoryBytecode> classes = new HashMap<>();
 
         private InMemoryFileManager(final StandardJavaFileManager delegate) {
             super(delegate);
+        }
+
+        @Override
+        public FileObject getFileForOutput(final Location location, final String packageName, final String relativeName, final FileObject sibling) throws IOException {
+            if (location instanceof StandardLocation sl && sl == StandardLocation.CLASS_OUTPUT) {
+                // keep fusion processor output probes in-memory so it does not see the on-disk
+                // class output (which holds prior generated bindings without their compact state).
+                return new InMemoryResource(packageName + '/' + relativeName);
+            }
+            return super.getFileForOutput(location, packageName, relativeName, sibling);
         }
 
         @Override
@@ -284,6 +328,11 @@ public class JavaContributor implements ContextContributor {
                 final JavaFileObject.Kind kind,
                 final FileObject sibling
         ) {
+            if (kind == JavaFileObject.Kind.SOURCE) {
+                // fusion 1.3 processor may coordinate rounds with generated sources (FusionRound):
+                // expose them as readable in-memory sources so javac can re-parse them.
+                return new InMemorySource(className, "");
+            }
             final var file = new InMemoryBytecode(className, kind);
             classes.put(className, file);
             return file;

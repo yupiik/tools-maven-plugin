@@ -17,57 +17,76 @@ package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import io.yupiik.fusion.framework.api.configuration.Configuration;
+import io.yupiik.fusion.framework.api.Instance;
+import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.json.JsonMapper;
-import io.yupiik.fusion.json.internal.JsonMapperImpl;
-import io.yupiik.tools.generator.generic.contributor.ContextContributor;
-import io.yupiik.tools.generator.generic.contributor.impl.SharedHttpClient;
+import io.yupiik.fusion.testing.MonoFusionSupport;
+import io.yupiik.fusion.testing.impl.FusionParameterResolver;
+import io.yupiik.tools.generator.generic.junit.CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
+class CleanUpCacheBetweenTestsSinceServerChangesOfPort implements AfterEachCallback {
+    @Override
+    public void afterEach(final ExtensionContext context) throws Exception {
+        final var container = context
+                .getStore(ExtensionContext.Namespace.create(FusionParameterResolver.class))
+                .get(RuntimeContainer.class, RuntimeContainer.class);
+        try (final var apCtxInstance = requireNonNull(container).lookup(GitlabService.class)) {
+            final var lookup = MethodHandles.lookup();
+            final var real = MethodHandles.privateLookupIn(apCtxInstance.getClass(), lookup)
+                    .findVarHandle(apCtxInstance.getClass(), "real", Instance.class)
+                    .get(apCtxInstance);
+
+            if (real instanceof Instance<?> i && i.instance() instanceof GitlabService gs) {
+                ((Map<?, ?>) MethodHandles.privateLookupIn(GitlabService.class, lookup)
+                        .findVarHandle(GitlabService.class, "projects", ConcurrentHashMap.class)
+                        .get(gs))
+                        .clear();
+            }
+        }
+    }
+}
+
+@ExtendWith({CleanUpCacheBetweenTestsSinceServerChangesOfPort.class, CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension.class})
+@MonoFusionSupport
 abstract class BaseGitlabTest {
     private HttpServer server;
-    private SharedHttpClient httpClient;
-
     protected int port;
     protected ExecutorService executor;
-    protected JsonMapper mapper;
-    protected ContextContributor contributor;
-
-    protected abstract ContextContributor newGitlabContributor(GitlabService gitlabService);
 
     protected abstract void initServer(HttpServer server);
 
     @BeforeEach
     void startServer() throws Exception {
-        mapper = new JsonMapperImpl(List.of(), Configuration.of(Map.of()));
         server = HttpServer.create(new InetSocketAddress(0), 0);
         port = server.getAddress().getPort();
         initServer(server);
 
         server.start();
         executor = Executors.newFixedThreadPool(2);
-
-        httpClient = new SharedHttpClient(new SharedHttpClient.HttpConfiguration(true, -1));
-        contributor = newGitlabContributor(new GitlabService(httpClient, mapper));
     }
 
     @AfterEach
-    void stopServer() throws Exception {
+    void stopServer() {
         server.stop(0);
         executor.shutdownNow();
-        httpClient.close();
-        mapper.close();
     }
 
     protected void validateAndWrite(final HttpExchange exchange, final String body) throws IOException {
@@ -82,7 +101,7 @@ abstract class BaseGitlabTest {
         }
     }
 
-    protected void assertMatchesJson(final String expected, final Object value) {
+    protected void assertMatchesJson(final JsonMapper mapper, final String expected, final Object value) {
         assertEquals(
                 mapper.fromString(Object.class, expected),
                 mapper.fromString(Object.class, mapper.toString(value)));

@@ -297,7 +297,7 @@ class MiniSiteTest {
     void leftMenuBrokenTemplate(final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) {
         // the menu is rendered once before the parallel rendering, so a broken template fails the build
         final IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> new MiniSite(builder.build()).run());
-        assertEquals("Missing {{/if}} at index 18'", error.getMessage());
+        assertEquals("Missing {{/if}} at index 24", error.getMessage());
     }
 
     @Test

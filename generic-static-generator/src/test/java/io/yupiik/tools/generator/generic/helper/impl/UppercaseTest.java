@@ -15,13 +15,24 @@
  */
 package io.yupiik.tools.generator.generic.helper.impl;
 
+import io.yupiik.fusion.framework.handlebars.helper.HelperContext;
+import io.yupiik.fusion.framework.handlebars.helper.SafeString;
+import io.yupiik.tools.generator.generic.helper.Helper;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class UppercaseTest {
     @Test
     void eval() {
-        assertEquals("UPPER", new Uppercase().apply("upper"));
+        assertEquals("UPPER", eval(new Uppercase(), "upper"));
+    }
+
+    private static String eval(final Helper helper, final Object arg) {
+        final var result = helper.apply(new HelperContext(List.of(arg), Map.of()));
+        return result instanceof SafeString s ? s.value() : String.valueOf(result);
     }
 }

@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SimpleConfigurationGeneratorTest {
     @Test
-    @EnabledForJreRange(min = JRE.JAVA_17)
+    @EnabledForJreRange(min = JRE.JAVA_17, max = JRE.JAVA_28 /* EnabledForJreRange doesnt support anymore an unbounded max */)
         // simple-configuration is java17 only
     void adoc(@TempDir final Path work) throws IOException {
         final var output = work.resolve("content.adoc");

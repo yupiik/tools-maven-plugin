@@ -16,17 +16,17 @@
 package io.yupiik.tools.generator.generic.contributor.impl;
 
 import com.sun.net.httpserver.HttpServer;
-import io.yupiik.fusion.framework.api.configuration.Configuration;
-import io.yupiik.fusion.json.JsonMapper;
-import io.yupiik.fusion.json.internal.JsonMapperImpl;
+import io.yupiik.fusion.testing.Fusion;
+import io.yupiik.fusion.testing.MonoFusionSupport;
+import io.yupiik.tools.generator.generic.junit.CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -36,17 +36,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension.class)
+@MonoFusionSupport
 class HttpContributorTest {
     private HttpServer server;
     private ExecutorService executor;
     private int port;
-    private JsonMapper mapper;
-    private SharedHttpClient httpClient;
-    private HttpContributor contributor;
 
     @BeforeEach
     void startServer() throws Exception {
-        mapper = new JsonMapperImpl(List.of(), Configuration.of(Map.of()));
         server = HttpServer.create(new InetSocketAddress(0), 0);
         port = server.getAddress().getPort();
         server.createContext("/test", exchange -> {
@@ -70,21 +68,16 @@ class HttpContributorTest {
 
         server.start();
         executor = Executors.newSingleThreadExecutor();
-
-        httpClient = new SharedHttpClient(new SharedHttpClient.HttpConfiguration(true, -1));
-        contributor = new HttpContributor(httpClient, mapper);
     }
 
     @AfterEach
     void stopServer() throws Exception {
         server.stop(0);
         executor.shutdownNow();
-        httpClient.close();
-        mapper.close();
     }
 
     @Test
-    void callHttpServerAndExtractJson() {
+    void callHttpServerAndExtractJson(@Fusion final HttpContributor contributor) {
         final var configuration = Map.of(
                 "request.uri", "http://localhost:" + port + "/test",
                 "request.method", "GET",
@@ -100,7 +93,7 @@ class HttpContributorTest {
     }
 
     @Test
-    void wrapPrimitiveJsonWhenNoPointerIsProvided() {
+    void wrapPrimitiveJsonWhenNoPointerIsProvided(@Fusion final HttpContributor contributor) {
         server.removeContext("/test");
         server.createContext("/test", exchange -> {
             final var body = "42".getBytes(StandardCharsets.UTF_8);
@@ -123,7 +116,7 @@ class HttpContributorTest {
     }
 
     @Test
-    void failOnUnexpectedStatus() {
+    void failOnUnexpectedStatus(@Fusion final HttpContributor contributor) {
         server.removeContext("/test");
         server.createContext("/test", exchange -> {
             exchange.sendResponseHeaders(500, -1);

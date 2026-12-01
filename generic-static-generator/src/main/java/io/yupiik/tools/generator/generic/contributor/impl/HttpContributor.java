@@ -15,6 +15,8 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl;
 
+import io.yupiik.fusion.framework.api.RuntimeContainer;
+import io.yupiik.fusion.framework.api.configuration.Configuration;
 import io.yupiik.fusion.framework.api.scope.DefaultScoped;
 import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
@@ -45,11 +47,14 @@ import static java.net.http.HttpResponse.BodyHandlers.ofString;
 public class HttpContributor implements ContextContributor {
     private final SharedHttpClient httpClient;
     private final JsonMapper mapper;
+    private final RuntimeContainer container;
 
     public HttpContributor(final SharedHttpClient httpClient,
-                           final JsonMapper mapper) {
+                           final JsonMapper mapper,
+                           final RuntimeContainer container) {
         this.httpClient = httpClient;
         this.mapper = mapper;
+        this.container = container;
     }
 
     @Override
@@ -60,7 +65,7 @@ public class HttpContributor implements ContextContributor {
     @Override
     public CompletionStage<Map<String, Object>> contribute(final Map<String, String> configuration,
                                                            final Executor executor) {
-        final var conf = configuration(configuration, HttpContributor$HttpContributorConfiguration$FusionConfigurationFactory::new);
+        final var conf = configuration(container, HttpContributorConfiguration.class, configuration);
         return httpClient
                 .getOrCreate(executor)
                 .sendAsync(request(conf.request()), ofString())

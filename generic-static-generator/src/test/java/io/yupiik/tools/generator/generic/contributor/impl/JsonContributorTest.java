@@ -15,32 +15,30 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl;
 
-import io.yupiik.fusion.json.internal.JsonMapperImpl;
+import io.yupiik.fusion.testing.Fusion;
+import io.yupiik.fusion.testing.MonoFusionSupport;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import static java.util.Optional.empty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@MonoFusionSupport
 class JsonContributorTest {
     @Test
-    void run() throws ExecutionException, InterruptedException {
-        try (final var mapper = new JsonMapperImpl(List.of(), k -> empty())) {
-            final var data = new JsonContributor(mapper).contribute(
-                            Map.of(
-                                    "data",
-                                    """
-                                            {
-                                                "test": true
-                                            }
-                                            """),
-                            Runnable::run)
-                    .toCompletableFuture()
-                    .get();
-            assertEquals(Map.of("test", true), data);
-        }
+    void run(@Fusion final JsonContributor contributor) throws ExecutionException, InterruptedException {
+        final var data = contributor.contribute(
+                        Map.of(
+                                "data",
+                                """
+                                        {
+                                            "test": true
+                                        }
+                                        """),
+                        Runnable::run)
+                .toCompletableFuture()
+                .get();
+        assertEquals(Map.of("test", true), data);
     }
 }

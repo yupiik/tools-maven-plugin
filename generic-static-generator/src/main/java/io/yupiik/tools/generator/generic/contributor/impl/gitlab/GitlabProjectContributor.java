@@ -15,6 +15,7 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
+import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.framework.api.scope.DefaultScoped;
 import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
@@ -33,9 +34,11 @@ import java.util.concurrent.Executor;
 )
 public class GitlabProjectContributor implements ContextContributor {
     private final GitlabService service;
+    private final RuntimeContainer container;
 
-    public GitlabProjectContributor(final GitlabService service) {
+    public GitlabProjectContributor(final GitlabService service, final RuntimeContainer container) {
         this.service = service;
+        this.container = container;
     }
 
     @Override
@@ -46,7 +49,7 @@ public class GitlabProjectContributor implements ContextContributor {
     @Override
     public CompletionStage<Map<String, Object>> contribute(final Map<String, String> configuration,
                                                            final Executor executor) {
-        final var conf = configuration(configuration, GitlabProjectContributor$GitlabProjectContributorConfiguration$FusionConfigurationFactory::new);
+        final var conf = configuration(container, GitlabProjectContributorConfiguration.class, configuration);
         return service.getOrFetchProjects(conf.cache(), conf.gitlab(), conf.topics(), executor);
     }
 

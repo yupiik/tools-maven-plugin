@@ -16,7 +16,8 @@
 package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
 import com.sun.net.httpserver.HttpServer;
-import io.yupiik.tools.generator.generic.contributor.ContextContributor;
+import io.yupiik.fusion.json.JsonMapper;
+import io.yupiik.fusion.testing.Fusion;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -123,18 +124,13 @@ class GitlabProjectContributorTest extends BaseGitlabTest {
             """;
 
     @Override
-    protected ContextContributor newGitlabContributor(final GitlabService gitlabService) {
-        return new GitlabProjectContributor(gitlabService);
-    }
-
-    @Override
     protected void initServer(final HttpServer server) {
         server.createContext("/api/v4/projects", exchange ->
                 validateAndWrite(exchange, PROJECTS));
     }
 
     @Test
-    void fetch() {
+    void fetch(@Fusion final GitlabProjectContributor contributor, @Fusion final JsonMapper mapper) {
         final var configuration = Map.of(
                 "cache", "true",
                 "gitlab.baseUrl", "http://localhost:" + port,

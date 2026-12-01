@@ -15,6 +15,8 @@
  */
 package io.yupiik.tools.minisite;
 
+import io.yupiik.fusion.framework.handlebars.helper.HelperContext;
+import io.yupiik.fusion.framework.handlebars.helper.SafeString;
 import io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator;
 import io.yupiik.tools.minisite.handlebars.Handlebars;
 import io.yupiik.tools.minisite.language.Asciidoc;
@@ -104,10 +106,22 @@ public class MiniSite implements Runnable {
         this.configuration = configuration;
         this.configuration.fixConfig();
         this.handlebars = new Handlebars(discoverPartials(), Map.of(
-                "gravatar", o -> ofNullable(o).map(String::valueOf).map(it -> gravatar.toUrl(configuration.getGravatar(), it)).orElse("")));
+                "gravatar", ctx -> ofNullable(miniSiteSingle(ctx)).map(String::valueOf)
+                        .map(it -> gravatar.toUrl(configuration.getGravatar(), it))
+                        .<Object>map(SafeString::new).orElse("")));
     }
 
     private record PageRef(String location, String name) {
+    }
+
+    /**
+     * Legacy single-argument view of a helper context: the value itself when the template passed at
+     * most one argument ({@code null} when none), or the whole argument list otherwise - mirroring
+     * the fusion-handlebars 1.1.0 inline helper behavior.
+     */
+    private static Object miniSiteSingle(final HelperContext ctx) {
+        final var args = ctx.args();
+        return args.size() <= 1 ? (args.isEmpty() ? null : args.get(0)) : args;
     }
 
     private static Predicate<PageRef> ignoredPage(final String pattern) {

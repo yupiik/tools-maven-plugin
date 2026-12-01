@@ -15,14 +15,25 @@
  */
 package io.yupiik.tools.generator.generic.contributor;
 
+import io.yupiik.fusion.framework.api.ConfiguringContainer;
+import io.yupiik.fusion.framework.api.Instance;
+import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.framework.api.configuration.Configuration;
+import io.yupiik.fusion.framework.api.container.DefaultInstance;
+import io.yupiik.fusion.framework.api.container.DelegatingRuntimeContainer;
+import io.yupiik.fusion.framework.api.container.FusionBean;
+import io.yupiik.fusion.framework.api.container.bean.FunctionalBean;
+import io.yupiik.fusion.framework.api.exception.MissingContextException;
+import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
 
+import java.lang.reflect.Type;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
+import static java.util.Comparator.comparing;
 import static java.util.Optional.ofNullable;
 
 public interface ContextContributor {
@@ -44,7 +55,9 @@ public interface ContextContributor {
 
     /**
      * Mainly a helper to create a {@link Configuration} from a map.
-     * It is neat to use with generated configuration factories for example.
+     * Keys starting with the contributor prefix ({@code contributors.<name>.}) are read with the
+     * prefix stripped, other keys are read as-is - so a map stemming from a {@code <contributors>
+     * <configuration>} block can use plain property names.
      *
      * @param configuration input.
      * @return the configuration.
@@ -53,15 +66,39 @@ public interface ContextContributor {
         final var prefix = "contributors." + name() + ".";
         return k -> ofNullable(configuration.get(k.startsWith(prefix) ? k.substring(prefix.length()) : k));
     }
+
     /**
-     * Mainly a helper to create a {@link T} instance from the configuration.
-     * It is neat to use with generated configuration factories for example.
+     * Creates a {@code @RootConfiguration} model from a map using the fusion-generated configuration
+     * bean for {@code expectedType} (the {@code <Model>$RootConfiguration$FusionBean} registered by the
+     * fusion processor). A temporary container serves the given map as in-memory
+     * {@link Configuration} and the generated bean builds the model with the regular generated
+     * configuration factory - no reference to generated classes from this helper.
      *
-     * @param configuration input.
-     * @param factory instance factory - intended for fusion configuration models.
-     * @return the configuration.
+     * @param expectedType  the {@code @RootConfiguration} model type to build.
+     * @param configuration the configuration map to serve.
+     * @param <T>           the model type.
+     * @return the built model instance.
      */
-    default <T> T configuration(final Map<String, String> configuration, final Function<Configuration, Supplier<T>> factory) {
-        return factory.apply(configuration(configuration)).get();
+    default <T> T configuration(final RuntimeContainer container, final Class<T> expectedType, final Map<String, String> configuration) {
+        final var conf = configuration(configuration);
+        final var bean = ofNullable(container.getBeans().getBeans().get(expectedType))
+                .orElseThrow(() -> new IllegalArgumentException("No '" + expectedType.getTypeName() + "' registered"))
+                .stream()
+                .max(comparing(FusionBean::priority))
+                .orElseThrow(() -> new IllegalArgumentException("No '" + expectedType.getTypeName() + "' found"));
+        try (final var instance = container.getContexts().findContext(bean.scope())
+                .orElseThrow(() -> new MissingContextException(bean.scope().getName()))
+                .getOrCreate(new DelegatingRuntimeContainer(container) {
+                    @Override
+                    @SuppressWarnings("unchecked")
+                    public <TP> Instance<TP> lookup(final Type type) {
+                        if (type == Configuration.class) {
+                            return new DefaultInstance<>(null, this, (TP) conf, List.of());
+                        }
+                        return super.lookup(type);
+                    }
+                }, bean)) { // pure config so can be auto closed normally, no injection or dependent issue
+            return expectedType.cast(instance.instance());
+        }
     }
 }
