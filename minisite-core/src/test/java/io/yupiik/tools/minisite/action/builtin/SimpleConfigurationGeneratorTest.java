@@ -18,8 +18,6 @@ package io.yupiik.tools.minisite.action.builtin;
 import org.jruby.org.objectweb.asm.ClassWriter;
 import org.jruby.org.objectweb.asm.Label;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledForJreRange;
-import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -40,8 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SimpleConfigurationGeneratorTest {
     @Test
-    @EnabledForJreRange(min = JRE.JAVA_17, max = JRE.JAVA_28 /* EnabledForJreRange doesnt support anymore an unbounded max */)
-        // simple-configuration is java17 only
     void adoc(@TempDir final Path work) throws IOException {
         final var output = work.resolve("content.adoc");
         final var confClass = "io.yupiik.tools.minisite.action.builtin.SimpleConfigurationGeneratorTest$Conf";
