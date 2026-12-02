@@ -3871,6 +3871,59 @@ class ParserTest {
     }
 
     @Test
+    void listItemTextBetweenBracketsIsText() { // as asciidoctor, the text of an item is not a block attribute line, it used to leave the item empty and fail the parse
+        final var item = new Parser().parseBody(new Reader(List.of("* [a] b [c]")), null).children();
+        assertEquals(1, item.size());
+        final var list = assertInstanceOf(UnOrderedList.class, item.get(0));
+        assertEquals(1, list.children().size());
+        assertTrue(textOf(list.children().get(0)).contains("[a] b [c]"), () -> list.children().toString());
+
+        // the bibliography of a post: an anchor followed by a link whose text ends the line
+        final var bibliography = new Parser().parseBody(new Reader(List.of(
+                "[bibliography]",
+                "== References",
+                "",
+                "* [[[jd]]] https://jakarta.ee/specifications/data/[Jakarta Data specification]",
+                "* https://projects.eclipse.org/projects/ee4j.data[Creation review]")), null);
+        assertEquals(1, bibliography.children().size());
+        final var references = assertInstanceOf(Section.class, bibliography.children().get(0));
+        assertEquals(1, references.children().size());
+        assertEquals(2, assertInstanceOf(UnOrderedList.class, references.children().get(0)).children().size());
+
+        // the same for an ordered list and a callout item
+        assertEquals(1, assertInstanceOf(OrderedList.class, new Parser().parseBody(new Reader(List.of(". [a] b [c]")), null).children().get(0)).children().size());
+        final var callOuts = assertInstanceOf(Code.class, new Parser().parseBody(new Reader(List.of("[source,java]", "----", "int a; // <1>", "----", "<1> [a] b [c]")), null).children().get(0)).callOuts();
+        assertEquals(1, callOuts.size());
+        assertTrue(textOf(callOuts.get(0).text()).contains("[a] b [c]"), callOuts::toString);
+    }
+
+    @Test
+    void blockAttributeLineAttachedToAListItemIsStillOne() { // only the text of the item is not an attribute line, a block attached with + keeps its attributes
+        final var list = assertInstanceOf(UnOrderedList.class, new Parser().parseBody(new Reader(List.of(
+                "* item",
+                "+",
+                "[source,java]",
+                "----",
+                "int a;",
+                "----")), null).children().get(0));
+        assertEquals(1, list.children().size());
+        final var item = assertInstanceOf(Paragraph.class, list.children().get(0));
+        final var code = assertInstanceOf(Code.class, item.children().get(1));
+        assertEquals("int a;", code.value().strip());
+        assertEquals("java", code.options().get("language"));
+    }
+
+    private static String textOf(final Element element) { // the text of the leaves of an element, in order
+        if (element instanceof Text text) {
+            return text.value();
+        }
+        if (element instanceof Paragraph paragraph) {
+            return paragraph.children().stream().map(ParserTest::textOf).reduce("", String::concat);
+        }
+        return element.toString();
+    }
+
+    @Test
     void indentedListItemStartsAList() { // as asciidoctor, whatever the spaces or tabs before the marker, also after a blank line that ends a hard line break
         final var body = new Parser().parseBody(new Reader(List.of(
                 "This guide helps you:",
