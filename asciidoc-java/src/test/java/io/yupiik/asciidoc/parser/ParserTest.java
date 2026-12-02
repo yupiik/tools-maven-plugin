@@ -7153,4 +7153,48 @@ class ParserTest {
                 new Link("my file.pdf", new Text(List.of(), "the file", Map.of("nowrap", "true", "", "the file")), Map.of("", "the file", "nowrap", "true")),
                 new Text(List.of(), ".", Map.of())), Map.of())), body.children());
     }
+
+    @Test
+    void blankLinesBetweenListItemsDoNotEndTheList() { // as asciidoctor, the list goes on when the next non-blank line is an item of the same kind: sibling, nested or parent
+        for (final var kind : List.of(new String[]{"*", "**", "***"}, new String[]{".", "..", "..."})) {
+            final var tight = new Parser().parseBody(new Reader(List.of(
+                    kind[0] + " a", kind[1] + " b", kind[1] + " c", kind[2] + " d", kind[0] + " e", kind[1] + " f")), null).children();
+            final var oneBlank = new Parser().parseBody(new Reader(List.of(
+                    kind[0] + " a", "", kind[1] + " b", "", kind[1] + " c", "", kind[2] + " d", "", kind[0] + " e", "", kind[1] + " f")), null).children();
+            final var twoBlanks = new Parser().parseBody(new Reader(List.of(
+                    kind[0] + " a", "", "", kind[1] + " b", "", "", kind[1] + " c", "", "", kind[2] + " d", "", "", kind[0] + " e", "", "", kind[1] + " f")), null).children();
+            assertEquals(1, tight.size(), kind[0]);
+            assertEquals(tight, oneBlank, kind[0]);
+            assertEquals(tight, twoBlanks, kind[0]);
+        }
+    }
+
+    @Test
+    void blankLineBeforeSomethingElseStillEndsTheList() { // a paragraph, a comment line or another kind of list ends it, as asciidoctor does for the first two
+        final var body = new Parser().parseBody(new Reader(List.of(
+                "* a", "", "** b", "", "", "Text.", "", "* c", "", "// comment", "", "* d", "", ". e")), null);
+        assertEquals(
+                List.of(
+                        new UnOrderedList(List.of(new Paragraph(List.of(
+                                new Text(List.of(), "a", Map.of()),
+                                new UnOrderedList(List.of(new Text(List.of(), "b", Map.of())), Map.of())), Map.of())), Map.of()),
+                        new Text(List.of(), "Text.", Map.of()),
+                        new UnOrderedList(List.of(new Text(List.of(), "c", Map.of())), Map.of()),
+                        new UnOrderedList(List.of(new Text(List.of(), "d", Map.of())), Map.of()),
+                        new OrderedList(List.of(new Text(List.of(), "e", Map.of())), Map.of())),
+                body.children());
+    }
+
+    @Test
+    void blankLineBeforeATextThatLooksLikeAnotherMarkerStillEndsTheList() { // asciidoctor reads `-- b` as text, and `1) b`, `A. b` as lists of another style, not as items of this one
+        for (final var item : List.of("-- b", "--- b", "1) b", "A. b", "I. b")) {
+            final var first = item.startsWith("-") ? "- a" : ". a";
+            final var children = new Parser().parseBody(new Reader(List.of(first, "", item)), null).children();
+            assertEquals(2, children.size(), item + ": " + children);
+            assertEquals(1, (children.get(0) instanceof UnOrderedList u ? u.children() : ((OrderedList) children.get(0)).children()).size(), item);
+        }
+        final var dashes = new Parser().parseBody(new Reader(List.of("- a", "", "- b", "", "- c")), null).children();
+        assertEquals(1, dashes.size());
+        assertEquals(3, ((UnOrderedList) dashes.get(0)).children().size());
+    }
 }

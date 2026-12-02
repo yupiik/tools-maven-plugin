@@ -2531,4 +2531,13 @@ class GithubFlavoredMarkdownRendererTest {
     private static void assertContains(final String expected, final String actual) {
         assertTrue(actual.contains(expected), () -> "expected to contain:\n" + expected + "\nbut was:\n" + actual);
     }
+
+    @Test
+    void blankLinesBetweenListItemsKeepOneNestedList() { // the nested items are not written as text with their markers, as on a list without blank lines
+        final var markdown = md("* parent\n\n** child one\n** child two\n\n. first\n\n.. nested\n");
+        assertContains("- parent\n  - child one\n  - child two\n", markdown);
+        assertContains("1. first\n   1. nested\n", markdown);
+        assertFalse(markdown.contains("\\*"), markdown);
+        assertFalse(markdown.contains(".. nested"), markdown);
+    }
 }
