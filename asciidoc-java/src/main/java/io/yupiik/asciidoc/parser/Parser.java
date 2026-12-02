@@ -649,7 +649,9 @@ public class Parser {
             final var stripped = next.trim();
             final var verbatim = sibling.verbatimDelimiter(next, reader, 0);
             final char verbatimKind = verbatim == null ? 0 : verbatim.charAt(0); // '-', '.', '+' or '`', as written four times or more
-            if (isBlockAttributeLine(stripped)) {
+            // as asciidoctor, the text of a list item or of a callout item is not a block attribute line, even when it starts with [ and ends with ]
+            // (`* [[[ref]]] https://example.com[Title]`), only the blocks attached to the item are
+            if (!isItemTextStart(reader) && isBlockAttributeLine(stripped)) {
                 if ("[abstract]".equals(stripped)) { // not sure this was a great idea, just consider it a role for now
                     options = merge(options, Map.of("role", "abstract"));
                 } else {
@@ -1665,7 +1667,7 @@ public class Parser {
             readContinuation(reader, l -> CALLOUT.matcher(l).matches(), text);
 
             // true: the first line is the callout text, so `<1> .dot text` keeps its dot, as a list item does
-            final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(text.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), null);
+            final var elements = doParse(enclosingDocument, listItemTextReader(reader, List.of(text.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), null);
             callOuts.add(new CallOut(number, elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of())));
         }
         if (next != null) {
@@ -1782,7 +1784,7 @@ public class Parser {
             // column, as the reader skips it
             final var stripped = scanner.stripTrailingAscii(scanner.stripLeadingAscii(line));
             if (line.startsWith("=") ||
-                    isBlockAttributeLine(line) ||
+                    (isBlockAttributeLine(line) && !isItemTextStart(reader)) ||
                     reader.isCommentBlockDelimiter(line) ||
                     isHorizontalRule(stripped) ||
                     sibling.attributeEntry(stripped) != null ||
@@ -2992,11 +2994,11 @@ public class Parser {
                     isChecked = false;
                 }
 
-                final var elements = doParse(enclosingDocument, listItemReader(reader, null, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), nestedOptions);
+                final var elements = doParse(enclosingDocument, listItemTextReader(reader, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes), nestedOptions);
                 if (isCheckItem) {
                     children.add(new Paragraph(elements, isChecked ? Map.of("checkbox", "true", "checked", "true") : Map.of("checkbox", "true")));
                 } else {
-                    children.add(elements.size() > 1 ? new Paragraph(elements, Map.of()) : elements.get(0));
+                    children.add(elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of()));
                 }
             } else { // nested
                 reader.rewind();
@@ -4141,9 +4143,24 @@ public class Parser {
      */
     private Reader listItemReader(final Reader parent, final Path file, final List<String> lines) {
         if (parent == null) {
-            return new ListItemReader(lines, file, null);
+            return new ListItemReader(lines, file, null, false);
         }
-        return new ListItemReader(lines, file == null ? parent.getFile() : file, parent.getSourceListener());
+        return new ListItemReader(lines, file == null ? parent.getFile() : file, parent.getSourceListener(), false);
+    }
+
+    /**
+     * @return true when the line just read is the first one of the text of a list item or of a callout item,
+     * see {@link #listItemTextReader}: it is text even when it starts with {@code [} and ends with {@code ]}.
+     */
+    private boolean isItemTextStart(final Reader reader) {
+        return reader instanceof ListItemReader itemReader && itemReader.textStart && reader.getLineNumber() == 2;
+    }
+
+    /**
+     * The reader of the text of a list item or of a callout item: its first line is text, not a block attribute line.
+     */
+    private Reader listItemTextReader(final Reader parent, final List<String> lines) {
+        return new ListItemReader(lines, parent.getFile(), parent.getSourceListener(), true);
     }
 
     /**
@@ -4221,8 +4238,11 @@ public class Parser {
     }
 
     private static final class ListItemReader extends Reader {
-        private ListItemReader(final List<String> lines, final Path file, final SourceListener listener) {
+        private final boolean textStart; // the first line is the text of the item, see listItemTextReader()
+
+        private ListItemReader(final List<String> lines, final Path file, final SourceListener listener, final boolean textStart) {
             super(lines, file, listener);
+            this.textStart = textStart;
         }
     }
 }
