@@ -3183,6 +3183,58 @@ class ParserTest {
     }
 
     @Test
+    void listItemFirstLineIsText() { // as asciidoctor, whatever the first line of the text of an item looks like, it is that text
+        for (final var text : List.of(
+                "====", "# foo", ":foo: bar", "--", "....", "----", "// foo", "* foo", ". foo", "1. foo", "NOTE: foo", ".Title",
+                "term:: def", "term;; def", "[a] b [c]", "[source,java]")) {
+            for (final var marker : List.of("* ", "- ", ". ")) {
+                final var list = new Parser().parseBody(new Reader(List.of(marker + text)), null).children();
+                assertEquals(1, list.size(), marker + text);
+                final List<Element> items;
+                if (list.get(0) instanceof UnOrderedList l) {
+                    items = l.children();
+                } else if (list.get(0) instanceof OrderedList l) {
+                    items = l.children();
+                } else {
+                    throw new AssertionError(marker + text + " is " + list.get(0));
+                }
+                assertEquals(1, items.size(), marker + text);
+                final var item = items.get(0);
+                assertTrue(item instanceof Text || item instanceof Paragraph, () -> marker + text + " is " + item);
+                assertEquals(text, textOf(item).strip(), marker + text);
+            }
+        }
+
+        // the text goes on as a paragraph: a following line is read as usual, and a hard line break still is one
+        final var two = assertInstanceOf(UnOrderedList.class, new Parser().parseBody(new Reader(List.of("* ==== a +", "b")), null).children().get(0));
+        assertTrue(assertInstanceOf(Paragraph.class, two.children().get(0)).children().stream().anyMatch(LineBreak.class::isInstance),
+                () -> two.children().toString());
+
+        // a hard line break ends the first line too, after inline code as well, and the next line goes on as text
+        final var broken = assertInstanceOf(UnOrderedList.class, new Parser().parseBody(new Reader(List.of(
+                "* set `-D=false` on the command line. +", "As said below, this is ignored.")), null).children().get(0));
+        final var brokenText = broken.children().get(0).toString();
+        assertTrue(brokenText.contains("LineBreak") && brokenText.contains("As said below") && !brokenText.contains("+"), () -> brokenText);
+        final var brokenCallOut = assertInstanceOf(Code.class, new Parser().parseBody(new Reader(List.of(
+                "[source,java]", "----", "int a; // <1>", "----", "<1> Set `-D=false` on the command line. +", "As said below, this is ignored.")), null).children().get(0));
+        final var callOutText = brokenCallOut.callOuts().get(0).text().toString();
+        assertTrue(callOutText.contains("LineBreak") && callOutText.contains("As said below") && !callOutText.contains("+"), () -> callOutText);
+
+        // what the text of the item holds after its first line stays a block: a nested list, and a block attached with +
+        final var nested = assertInstanceOf(UnOrderedList.class, new Parser().parseBody(new Reader(List.of(
+                "* ==== first", "** nested", "* ---- second", "+", "[source,java]", "----", "int a;", "----")), null).children().get(0));
+        assertEquals(2, nested.children().size());
+        assertTrue(nested.children().get(0).toString().contains("UnOrderedList"), () -> nested.children().get(0).toString());
+        assertTrue(nested.children().get(1).toString().contains("Code"), () -> nested.children().get(1).toString());
+
+        // an item of a callout list, as the first line of its text
+        final var code = assertInstanceOf(Code.class, new Parser().parseBody(new Reader(List.of(
+                "[source,java]", "----", "int a; // <1>", "----", "<1> ==== a")), null).children().get(0));
+        assertEquals(1, code.callOuts().size());
+        assertTrue(textOf(code.callOuts().get(0).text()).contains("==== a"), () -> code.callOuts().toString());
+    }
+
+    @Test
     void blockAttributeLineAttachedToAListItemIsStillOne() { // only the text of the item is not an attribute line, a block attached with + keeps its attributes
         final var list = assertInstanceOf(UnOrderedList.class, new Parser().parseBody(new Reader(List.of(
                 "* item",

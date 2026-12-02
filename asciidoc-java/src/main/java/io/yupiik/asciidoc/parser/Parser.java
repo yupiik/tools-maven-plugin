@@ -597,6 +597,8 @@ public class Parser {
                                   final boolean skipTitle, final boolean keepParagraphs, final boolean verbatimContent) {
         final var elements = new ArrayList<Element>(8);
         String next;
+        // the first line of the text of a list item is text: it is read as it is, as a comment line is, and not as a block
+        boolean itemTextStart = reader instanceof ListItemReader itemReader && itemReader.takeTextStart();
 
         int lastOptions = -1;
         Map<String, String> options = null;
@@ -614,10 +616,12 @@ public class Parser {
                     spans.add(span);
                 }
             }
-            next = reader.skipCommentsAndEmptyLines();
+            next = itemTextStart ? reader.nextLine() : reader.skipCommentsAndEmptyLines();
             if (next == null) {
                 break;
             }
+            final boolean itemText = itemTextStart;
+            itemTextStart = false;
             final boolean continuesText = textAhead && !reader.skippedParagraphEnd();
             textAhead = false;
             spanStart = reader.getLineNumber() - 1;
@@ -637,9 +641,17 @@ public class Parser {
             final var stripped = next.trim();
             final var verbatim = sibling.verbatimDelimiter(next, reader, 0);
             final char verbatimKind = verbatim == null ? 0 : verbatim.charAt(0); // '-', '.', '+' or '`', as written four times or more
-            // as asciidoctor, the text of a list item or of a callout item is not a block attribute line, even when it starts with [ and ends with ]
-            // (`* [[[ref]]] https://example.com[Title]`), only the blocks attached to the item are
-            if (!isItemTextStart(reader) && stripped.startsWith("[") && stripped.endsWith("]")) {
+            if (itemText) { // text, whatever the line looks like
+                if (stripped.endsWith(" +")) { // a hard line break, as below
+                    elements.addAll(parseLine(enclosingDocument, reader, stripped.substring(0, stripped.length() - 2), resolver, includeState, attributes, supportComplexStructures, Map.of(), true));
+                    elements.add(new LineBreak());
+                    textAhead = true;
+                } else {
+                    reader.rewind();
+                    addParagraph(elements, parseParagraph(enclosingDocument, reader, options, resolver, includeState, attributes, supportComplexStructures, true), keepParagraphs);
+                }
+                options = null;
+            } else if (stripped.startsWith("[") && stripped.endsWith("]")) {
                 if ("[abstract]".equals(stripped)) { // not sure this was a great idea, just consider it a role for now
                     options = merge(options, Map.of("role", "abstract"));
                 } else {
@@ -1755,7 +1767,15 @@ public class Parser {
     private Paragraph parseParagraph(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
                                      final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                      final boolean supportComplexStructures /* title case for ex */) {
+        return parseParagraph(enclosingDocument, reader, options, resolver, includeState, currentAttributes, supportComplexStructures, false);
+    }
+
+    // with firstLineIsText, the first line is text even when it would end a paragraph or start a block, as the text of a list item
+    private Paragraph parseParagraph(final Path enclosingDocument, final Reader reader, final Map<String, String> options,
+                                     final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
+                                     final boolean supportComplexStructures /* title case for ex */, final boolean firstLineIsText) {
         final var elements = new ArrayList<Element>();
+        boolean firstLine = firstLineIsText;
         boolean onlyConditionalsSinceBreak = true; // all elements so far (paragraph start or last hard break) are conditional blocks
         String line;
         while ((line = reader.nextLine()) != null && !line.isBlank()) {
@@ -1763,12 +1783,14 @@ public class Parser {
             // paragraph here (''' followed by u3000 went back and forth for ever); a comment block opens at the first
             // column, as the reader skips it
             final var stripped = scanner.stripTrailingAscii(scanner.stripLeadingAscii(line));
-            if (line.startsWith("=") ||
-                    (line.startsWith("[") && line.endsWith("]") && !isItemTextStart(reader)) ||
+            final boolean textLine = firstLine;
+            firstLine = false;
+            if (!textLine && (line.startsWith("=") ||
+                    (line.startsWith("[") && line.endsWith("]")) ||
                     reader.isCommentBlockDelimiter(line) ||
                     isHorizontalRule(stripped) ||
                     sibling.attributeEntry(stripped) != null ||
-                    ("+".equals(stripped) && reader instanceof ListItemReader)) {
+                    ("+".equals(stripped) && reader instanceof ListItemReader))) {
                 reader.rewind();
                 break;
             }
@@ -1781,7 +1803,7 @@ public class Parser {
             // may open at the end of a wrapped line and close on a later one: pre-join such lines into one logical line
             // (the line breaks become the single spaces asciidoctor folds them to) while a code span is left open
             line = joinOpenCodeSpan(reader, line);
-            onlyConditionalsSinceBreak = addLine(elements, parseLine(enclosingDocument, reader, sibling.earlyAttributeReplacement(line, currentAttributes), resolver, includeState, currentAttributes, supportComplexStructures, options == null ? Map.of() : options), onlyConditionalsSinceBreak);
+            onlyConditionalsSinceBreak = addLine(elements, parseLine(enclosingDocument, reader, sibling.earlyAttributeReplacement(line, currentAttributes), resolver, includeState, currentAttributes, supportComplexStructures, options == null ? Map.of() : options, textLine), onlyConditionalsSinceBreak);
             if (hardBreak) {
                 unwrapFirst(elements);
                 elements.add(new LineBreak());
@@ -1995,10 +2017,18 @@ public class Parser {
                                     final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
                                     final boolean supportComplexStructures,
                                     final Map<String, String> pendingOptions) {
+        return parseLine(enclosingDocument, reader, line, resolver, includeState, currentAttributes, supportComplexStructures, pendingOptions, false);
+    }
+
+    // with textStart, the line is the text of a list item: an admonition or a list is not read at its start, a hard line break is
+    private List<Element> parseLine(final Path enclosingDocument, final Reader reader, final String line,
+                                    final ContentResolver resolver, final IncludeState includeState, final Map<String, String> currentAttributes,
+                                    final boolean supportComplexStructures,
+                                    final Map<String, String> pendingOptions, final boolean textStart) {
         final var elements = new ArrayList<Element>();
         // start-anchored block checks: only ever meaningful at the beginning of the line, hoisted out of the
         // per-character loop below (they used to run at every position, always with the same result)
-        if (supportComplexStructures && reader != null) {
+        if (supportComplexStructures && reader != null && !textStart) {
             final var admonition = parseAdmonition(enclosingDocument, reader, line, resolver, includeState, currentAttributes);
             if (admonition.isPresent()) {
                 elements.add(admonition.orElseThrow());
@@ -2975,7 +3005,7 @@ public class Parser {
                 final var elements = doParse(enclosingDocument, listItemTextReader(reader, List.of(buffer.toString().split("\n"))), l -> true, resolver, includeState, currentAttributes, true, true, keepsParagraphs(currentAttributes));
                 if (isCheckItem) {
                     children.add(new Paragraph(elements, isChecked ? Map.of("checkbox", "true", "checked", "true") : Map.of("checkbox", "true")));
-                } else {
+                } else if (!elements.isEmpty()) { // an item whose text is only an attribute reference with no value has nothing to keep
                     children.add(elements.size() == 1 ? elements.get(0) : new Paragraph(elements, Map.of()));
                 }
             } else { // nested
@@ -4049,15 +4079,9 @@ public class Parser {
     }
 
     /**
-     * @return true when the line just read is the first one of the text of a list item or of a callout item,
-     * see {@link #listItemTextReader}: it is text even when it starts with {@code [} and ends with {@code ]}.
-     */
-    private boolean isItemTextStart(final Reader reader) {
-        return reader instanceof ListItemReader itemReader && itemReader.textStart && reader.getLineNumber() == 2;
-    }
-
-    /**
-     * The reader of the text of a list item or of a callout item: its first line is text, not a block attribute line.
+     * The reader of the text of a list item or of a callout item. As asciidoctor, its first line is text whatever it looks
+     * like: {@code * ====}, {@code * # foo}, {@code * [a] b [c]}, {@code * * foo} or {@code * NOTE: foo} are an item with that
+     * text, not a block, a section, an attribute line, a list or an admonition. See {@link #doParse}.
      */
     private Reader listItemTextReader(final Reader parent, final List<String> lines) {
         return new ListItemReader(lines, parent.getFile(), parent.getSourceListener(), true);
@@ -4120,11 +4144,18 @@ public class Parser {
     }
 
     private static final class ListItemReader extends Reader {
-        private final boolean textStart; // the first line is the text of the item, see listItemTextReader()
+        private boolean textStart; // the first line is the text of the item, see listItemTextReader()
 
         private ListItemReader(final List<String> lines, final Path file, final SourceListener listener, final boolean textStart) {
             super(lines, file, listener);
             this.textStart = textStart;
+        }
+
+        // true once, for the first read of the reader: the line it starts with is text, see doParse()
+        private boolean takeTextStart() {
+            final boolean value = textStart;
+            textStart = false;
+            return value;
         }
     }
 }
