@@ -1708,7 +1708,7 @@ public class Parser {
             final var include = escaped || content.startsWith("include::", from) ?
                     includeDirective(content.substring(escaped ? from + 1 : from, lineEnd), includeState, currentAttributes) :
                     null;
-            if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+            if (include == null || (!escaped && !includes.isIncludeExtension(include.label(), currentAttributes))) {
                 literal.append(content, from, next);
             } else if (escaped) { // documenting the directive: asciidoctor drops the backslash
                 literal.append(content, from + 1, next);
@@ -2269,7 +2269,7 @@ public class Parser {
                                 // anywhere else it stays text with its backslash, which only goes for an escaped whole line
                                 final int lineStart = escaped ? 1 : 0;
                                 final var include = backward == lineStart ? includeDirective(line.substring(lineStart), includeState, currentAttributes) : null;
-                                if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+                                if (include == null || (!escaped && !includes.isIncludeExtension(include.label(), currentAttributes))) {
                                     // text, with the backslash the escaping case skipped put back
                                     flushText(elements, line.substring(escaped && start == backward ? backward - 1 : start, end + 1));
                                 } else {
@@ -2733,7 +2733,7 @@ public class Parser {
             content = adjustIndentation(content, indent.isEmpty() ? 0 : Integer.parseInt(indent)); // as asciidoctor, indent= is indent=0
         }
 
-        final var next = includes.next(includeState, macro.label());
+        final var next = includes.next(includeState, macro.label(), currentAttributes);
         if (parse) {
             final boolean inListItem = parent instanceof ListItemReader;
             final var included = inListItem ?
@@ -3441,7 +3441,7 @@ public class Parser {
                         Map.of(), false);
                 final var enclosed = stripped.substring(options + 1, stripped.length() - 1);
                 if ("include".equals(macro.name()) && !macro.label().isEmpty() && enclosed.isEmpty() &&
-                        includes.isIncludeExtension(macro.label())) {
+                        includes.isIncludeExtension(macro.label(), attributes)) {
                     doInclude(enclosingElement, macro, resolver, includeState, attributes, true);
                     continue;
                 }
