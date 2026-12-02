@@ -2981,6 +2981,44 @@ class ParserTest {
     }
 
     @Test
+    void calloutMarkerIsAtTheEndOfTheLine() { // as asciidoctor, a <n> elsewhere in a line is code text: `<1> item` was read as a marker with no callout list and failed the page
+        final var codeLines = List.of(
+                "<1> not a marker, the line starts with it",
+                "a <1> b is not either",
+                "List<1>x neither",
+                "this one is // <1>");
+        final var body = new Parser().parseBody(new Reader(List.of(
+                "[source,asciidoc]",
+                "----",
+                codeLines.get(0),
+                codeLines.get(1),
+                codeLines.get(2),
+                codeLines.get(3),
+                "----",
+                "",
+                "<1> The only marker.")), null);
+        final var code = assertInstanceOf(Code.class, body.children().get(0));
+        // the three lines are kept as they are, the marker at the end of the last one is removed
+        assertEquals(
+                codeLines.get(0) + "\n" + codeLines.get(1) + "\n" + codeLines.get(2) + "\nthis one is //\n",
+                code.value());
+        assertEquals(List.of(List.of(), List.of(), List.of(), List.of(new CallOut(1, new Text(List.of(), "The only marker.", Map.of())))),
+                code.lineCallOuts());
+
+        // no marker at the end of any line: the block has no callouts, so it needs no callout list
+        final var noMarker = new Parser().parseBody(new Reader(List.of("[source]", "----", "<1> item", "----")), null);
+        assertEquals(List.of(new Code("<1> item", Map.of("language", "source"), false, List.of())), noMarker.children().stream()
+                .map(c -> c instanceof Code k ? new Code(k.value().strip(), Map.of("language", "source"), false, k.lineCallOuts()) : c).toList());
+
+        // several markers at the end of a line, with or without a space between them, still count
+        final var several = assertInstanceOf(Code.class, new Parser().parseBody(new Reader(List.of(
+                "[source,properties]", "----", "a=b <1><2>", "c=d <3> <4>", "----", "",
+                "<1> one", "<2> two", "<3> three", "<4> four")), null).children().get(0));
+        assertEquals("a=b\nc=d\n", several.value());
+        assertEquals(List.of(2, 2), several.lineCallOuts().stream().map(List::size).toList());
+    }
+
+    @Test
     void codeWithCallout() {
         final var body = new Parser().parseBody(new Reader(List.of("""
                 [source,java,.hljs]

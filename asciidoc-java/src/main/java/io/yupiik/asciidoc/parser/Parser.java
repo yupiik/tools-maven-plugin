@@ -108,6 +108,8 @@ public class Parser {
     private static final Header NO_HEADER = new Header("", List.of(), NO_REVISION, Map.of("authorcount", "0"));
 
     private static final Pattern CALLOUT_REF = Pattern.compile("<(?<number>\\d+)>");
+    // as asciidoctor, the markers of a code line end it, `a=b <1><2>` or `a=b <1> <2>`: a <n> elsewhere is code text
+    private static final Pattern CALLOUT_REFS_AT_END = Pattern.compile("(?<markers><\\d+>(?: ?<\\d+>)*)\\s*$");
     private static final Pattern CALLOUT = Pattern.compile("^<(?<number>[\\d+.]+)> (?<description>.+)$");
     private static final Pattern DESCRIPTION_LIST_PREFIX = Pattern.compile("^(?<name>(?!::).*)(?<marker>(?:::+|;;))(?<content>.*)");
     private static final Pattern ORDERED_LIST_PREFIX = Pattern.compile("^(?<prefix>(?:[0-9]+|[a-zA-Z]|[ivxIVX]+)?)(?<dots>\\.+|\\)) .+");
@@ -1661,26 +1663,24 @@ public class Parser {
         final var lineReferences = new ArrayList<List<Integer>>(lines.length);
         boolean found = false;
         for (final var line : lines) {
-            final var matcher = CALLOUT_REF.matcher(line);
-            if (!matcher.find()) {
+            final var end = CALLOUT_REFS_AT_END.matcher(line);
+            if (!end.find()) {
                 lineReferences.add(List.of());
                 out.append(line).append('\n');
                 continue;
             }
             found = true;
             final var numbers = new ArrayList<Integer>(2); // a line can carry several markers, `a=b <1><2>`
-            final var stripped = new StringBuilder();
-            do {
+            final var matcher = CALLOUT_REF.matcher(end.group("markers"));
+            while (matcher.find()) {
                 try {
                     numbers.add(Integer.parseInt(matcher.group("number")));
                 } catch (final NumberFormatException nfe) {
                     throw new IllegalArgumentException("Can't parse a callout on line '" + line + "' in\n" + snippet);
                 }
-                matcher.appendReplacement(stripped, "");
-            } while (matcher.find());
-            matcher.appendTail(stripped);
+            }
             lineReferences.add(List.copyOf(numbers));
-            out.append(stripped.toString().stripTrailing()).append('\n');
+            out.append(line.substring(0, end.start("markers")).stripTrailing()).append('\n');
         }
         return found ?
                 new ContentWithCalloutIndices(out.toString(), lineReferences) :
