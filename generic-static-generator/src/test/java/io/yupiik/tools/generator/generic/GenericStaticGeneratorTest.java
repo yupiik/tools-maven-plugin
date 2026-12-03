@@ -43,6 +43,18 @@ class GenericStaticGeneratorTest {
         assertEquals("ENTRY", stdout.content());
     }
 
+    @FusionCLITest(args = {
+            "generic-static-generator",
+            "--template", "{{#with data}}Hello {{uppercase name}} {{lowercase missing}}|{{uppercase missing}}|{{truncate missing 8}}|{{truncate name 4}}|{{lowercase html}}|{{uppercase html}}|{{truncate html 8}}{{/with}}",
+            "--contributors-length", "1",
+            "--contributors-0-name", "test",
+            "--contributors-0-context-name", "data",
+            "--contributors-0-configuration", "name = world\nhtml = <b>HTML</b>",
+    })
+    void missingValuesAndRawHelpers(final Stdout stdout) {
+        assertEquals("Hello WORLD |||w...|<b>html</b>|<B>HTML</B>|<b>HT...", stdout.content());
+    }
+
     @ApplicationScoped
     public static class TestContributor implements ContextContributor {
         @Override

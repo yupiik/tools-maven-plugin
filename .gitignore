@@ -12,7 +12,3 @@ target
 generated
 .node
 node_modules
-
-# fusion 1.3 generated build artifacts
-.fusion-*/
-**/reachability-metadata.json

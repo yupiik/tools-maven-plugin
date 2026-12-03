@@ -15,23 +15,21 @@
  */
 package io.yupiik.tools.generator.generic.contributor;
 
-import io.yupiik.fusion.framework.api.ConfiguringContainer;
 import io.yupiik.fusion.framework.api.Instance;
 import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.framework.api.configuration.Configuration;
 import io.yupiik.fusion.framework.api.container.DefaultInstance;
 import io.yupiik.fusion.framework.api.container.DelegatingRuntimeContainer;
 import io.yupiik.fusion.framework.api.container.FusionBean;
-import io.yupiik.fusion.framework.api.container.bean.FunctionalBean;
 import io.yupiik.fusion.framework.api.exception.MissingContextException;
-import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
 
 import java.lang.reflect.Type;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static java.util.Comparator.comparing;
 import static java.util.Optional.ofNullable;
@@ -68,12 +66,27 @@ public interface ContextContributor {
     }
 
     /**
+     * Creates a model using a caller-provided configuration factory.
+     *
+     * @param configuration the configuration map to serve.
+     * @param factory the model factory.
+     * @param <T> the model type.
+     * @return the built model instance.
+     * @deprecated use {@link #configuration(RuntimeContainer, Class, Map)} with a registered configuration bean.
+     */
+    @Deprecated
+    default <T> T configuration(final Map<String, String> configuration, final Function<Configuration, Supplier<T>> factory) {
+        return factory.apply(configuration(configuration)).get();
+    }
+
+    /**
      * Creates a {@code @RootConfiguration} model from a map using the fusion-generated configuration
      * bean for {@code expectedType} (the {@code <Model>$RootConfiguration$FusionBean} registered by the
      * fusion processor). A temporary container serves the given map as in-memory
      * {@link Configuration} and the generated bean builds the model with the regular generated
      * configuration factory - no reference to generated classes from this helper.
      *
+     * @param container the container holding the generated configuration bean.
      * @param expectedType  the {@code @RootConfiguration} model type to build.
      * @param configuration the configuration map to serve.
      * @param <T>           the model type.

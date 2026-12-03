@@ -17,55 +17,22 @@ package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import io.yupiik.fusion.framework.api.Instance;
-import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.json.JsonMapper;
-import io.yupiik.fusion.testing.MonoFusionSupport;
-import io.yupiik.fusion.testing.impl.FusionParameterResolver;
-import io.yupiik.tools.generator.generic.junit.CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension;
+import io.yupiik.fusion.testing.Fusion;
+import io.yupiik.fusion.testing.FusionSupport;
+import io.yupiik.tools.generator.generic.contributor.impl.SharedHttpClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.AfterEachCallback;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-
-class CleanUpCacheBetweenTestsSinceServerChangesOfPort implements AfterEachCallback {
-    @Override
-    public void afterEach(final ExtensionContext context) throws Exception {
-        final var container = context
-                .getStore(ExtensionContext.Namespace.create(FusionParameterResolver.class))
-                .get(RuntimeContainer.class, RuntimeContainer.class);
-        try (final var apCtxInstance = requireNonNull(container).lookup(GitlabService.class)) {
-            final var lookup = MethodHandles.lookup();
-            final var real = MethodHandles.privateLookupIn(apCtxInstance.getClass(), lookup)
-                    .findVarHandle(apCtxInstance.getClass(), "real", Instance.class)
-                    .get(apCtxInstance);
-
-            if (real instanceof Instance<?> i && i.instance() instanceof GitlabService gs) {
-                ((Map<?, ?>) MethodHandles.privateLookupIn(GitlabService.class, lookup)
-                        .findVarHandle(GitlabService.class, "projects", ConcurrentHashMap.class)
-                        .get(gs))
-                        .clear();
-            }
-        }
-    }
-}
-
-@ExtendWith({CleanUpCacheBetweenTestsSinceServerChangesOfPort.class, CleanupSharedHttpClientSinceExecutorIsCommandScopedExtension.class})
-@MonoFusionSupport
+@FusionSupport
 abstract class BaseGitlabTest {
     private HttpServer server;
     protected int port;
@@ -84,9 +51,17 @@ abstract class BaseGitlabTest {
     }
 
     @AfterEach
-    void stopServer() {
-        server.stop(0);
-        executor.shutdownNow();
+    void stopServer(@Fusion final SharedHttpClient http) {
+        try {
+            // Close the client while its command-scoped executor is still running.
+            http.close();
+        } finally {
+            try {
+                server.stop(0);
+            } finally {
+                executor.shutdownNow();
+            }
+        }
     }
 
     protected void validateAndWrite(final HttpExchange exchange, final String body) throws IOException {

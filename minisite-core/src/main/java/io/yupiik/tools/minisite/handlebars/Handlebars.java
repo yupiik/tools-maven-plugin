@@ -43,8 +43,14 @@ import static java.util.Locale.ROOT;
  */
 public class Handlebars {
     private static final Map<String, Function<HelperContext, Object>> HELPERS = Map.of(
-            "lowercase", ctx -> new SafeString(single(ctx) == null ? "" : single(ctx).toString().toLowerCase(ROOT)),
-            "uppercase", ctx -> new SafeString(single(ctx) == null ? "" : single(ctx).toString().toUpperCase(ROOT)));
+            "lowercase", ctx -> {
+                final var value = single(ctx);
+                return new SafeString(value == null ? "" : value.toString().toLowerCase(ROOT));
+            },
+            "uppercase", ctx -> {
+                final var value = single(ctx);
+                return new SafeString(value == null ? "" : value.toString().toUpperCase(ROOT));
+            });
 
     private final Map<String, String> partials;
     private final Map<String, Function<HelperContext, Object>> helpers;
@@ -67,8 +73,12 @@ public class Handlebars {
      * Legacy single-argument view: the value itself when the template passed at most one argument
      * ({@code null} when none), or the whole argument list otherwise - mirroring the fusion-handlebars
      * 1.1.0 inline helper behavior.
+     * This adapter can be reused by custom helpers migrating from the legacy contract.
+     *
+     * @param ctx the helper context.
+     * @return the legacy argument representation.
      */
-    private static Object single(final HelperContext ctx) {
+    public static Object single(final HelperContext ctx) {
         final var args = ctx.args();
         return args.size() <= 1 ? (args.isEmpty() ? null : args.get(0)) : args;
     }

@@ -37,13 +37,13 @@ public class Truncate implements Helper {
     public Object apply(final HelperContext ctx) {
         final var o = single(ctx);
         if (o instanceof List<?> l && l.size() == 2 && l.get(1) instanceof Number ml) {
-            final var s = String.valueOf(l.get(0));
+            final var s = l.get(0) == null ? "" : l.get(0).toString();
             final var maxLength = ml.intValue();
             if (s.length() > maxLength && maxLength >= 3) {
                 return new SafeString(s.substring(0, maxLength - 3) + "...");
             }
             return new SafeString(s);
         }
-        return new SafeString(String.valueOf(o));
+        return new SafeString(o == null ? "" : o.toString());
     }
 }

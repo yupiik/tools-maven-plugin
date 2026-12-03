@@ -20,7 +20,7 @@ import io.yupiik.fusion.framework.handlebars.helper.SafeString;
 import io.yupiik.tools.generator.generic.helper.Helper;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.Arrays;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,8 +41,15 @@ class TruncateTest {
         assertEquals("to...", eval(new Truncate(), "too long", 5));
     }
 
+    @Test
+    void missing() {
+        assertEquals("", eval(new Truncate()));
+        assertEquals("", eval(new Truncate(), (Object) null));
+        assertEquals("", eval(new Truncate(), null, 8));
+    }
+
     private static String eval(final Helper helper, final Object... args) {
-        final var result = helper.apply(new HelperContext(List.of(args), Map.of()));
+        final var result = helper.apply(new HelperContext(Arrays.asList(args), Map.of()));
         return result instanceof SafeString s ? s.value() : String.valueOf(result);
     }
 }

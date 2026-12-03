@@ -26,7 +26,7 @@ import java.util.Locale;
 import static io.yupiik.tools.generator.generic.helper.Helper.single;
 
 @DefaultScoped
-@HelperDocumentation("Uppercase the passed parameter (stringified using `toString` or `null`).")
+@HelperDocumentation("Uppercase the passed parameter (stringified using `toString`, or empty for null).")
 public class Uppercase implements Helper {
     @Override
     public String name() {
@@ -35,6 +35,7 @@ public class Uppercase implements Helper {
 
     @Override
     public Object apply(final HelperContext ctx) {
-        return new SafeString(String.valueOf(single(ctx)).toUpperCase(Locale.ROOT));
+        final var value = single(ctx);
+        return new SafeString(value == null ? "" : value.toString().toUpperCase(Locale.ROOT));
     }
 }

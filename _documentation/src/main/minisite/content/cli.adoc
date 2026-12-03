@@ -9,3 +9,27 @@ Most xref:mojo/yupiik-tools-maven-plugin.adoc[Maven] goals are available as CLI 
 It is a plain Java application but you can also download the `fatjar` jar which is executable: `java -jar yupiik-tools-cli-$version-fatjar.jar <args>`.
 
 There is also a xref:cli/generic-site-generator/index.adoc[Generic Site Generator] CLI.
+
+== Fusion 1.3 migration notes
+
+The Fusion 1.3 upgrade changes Java extension APIs used by the Generic Site Generator and minisite.
+Recompile custom extensions against the new dependencies and update the following integration points.
+The CLI options themselves do not require these Java API changes.
+Custom contributors need recompilation, some built-in contributor constructors now require `RuntimeContainer`, and the old configuration-factory overload remains available as deprecated.
+
+=== Handlebars helpers
+
+`io.yupiik.tools.generator.generic.helper.Helper` now extends `Function<HelperContext, Object>` instead of the old single-value function contract.
+Implement `Object apply(HelperContext context)` and import `io.yupiik.fusion.framework.handlebars.helper.HelperContext`.
+Positional arguments are available through `context.args()` and named arguments through `context.hash()`.
+For a helper that keeps the old argument handling, use `Helper.single(context)`: it returns `null` for no arguments, the value for one argument, and the argument list for multiple arguments.
+
+Plain string results are HTML-escaped by normal `{{helper value}}` interpolation.
+Return `new SafeString(result)` (from `io.yupiik.fusion.framework.handlebars.helper.SafeString`) only when the result is intentionally raw, trusted output.
+The built-in Generic Site Generator text/JSON helpers preserve their previous raw-output behavior using `SafeString`; custom helpers must make that choice explicitly.
+Do not mark untrusted content as safe merely to suppress escaping.
+
+For direct Java use of minisite, the two-argument constructor is now `Handlebars(Map<String, String> partials, Map<String, Function<HelperContext, Object>> helpers)` on `io.yupiik.tools.minisite.handlebars.Handlebars`.
+Update helper maps and lambdas to accept `HelperContext` rather than the value directly.
+The one-argument `Handlebars(partials)` constructor is unchanged.
+See xref:minisite-theme.adoc[Minisite Theme] for template syntax and escaping rules.
