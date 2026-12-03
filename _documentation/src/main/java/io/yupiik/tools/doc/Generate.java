@@ -15,6 +15,7 @@
  */
 package io.yupiik.tools.doc;
 
+import io.yupiik.fusion.cli.internal.CliCommand;
 import io.yupiik.fusion.documentation.CliDocumentationGenerator;
 import io.yupiik.fusion.documentation.DocumentationGenerator;
 import io.yupiik.maven.service.git.Git;
@@ -75,7 +76,9 @@ public final class Generate {
         final var cliGenerator = new PreAction();
         cliGenerator.setType(CliDocumentationGenerator.class.getName());
         cliGenerator.setConfiguration(Map.of(
-                "package", GenericStaticGenerator.class.getPackageName(),
+                // Fusion 1.3 filters bean.type().getTypeName(), now CliCommand<CommandClass>.
+                // Keep the command package restriction: YEM commands are also on this classpath.
+                "package", CliCommand.class.getName() + "<" + GenericStaticGenerator.class.getPackageName() + ".",
                 "outputBase", doc.resolve("content/cli/generic-site-generator").toString()));
 
         final var configuration = new MiniSiteConfiguration();

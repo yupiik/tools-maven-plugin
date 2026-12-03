@@ -17,10 +17,9 @@ package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import io.yupiik.fusion.framework.api.configuration.Configuration;
 import io.yupiik.fusion.json.JsonMapper;
-import io.yupiik.fusion.json.internal.JsonMapperImpl;
-import io.yupiik.tools.generator.generic.contributor.ContextContributor;
+import io.yupiik.fusion.testing.Fusion;
+import io.yupiik.fusion.testing.FusionSupport;
 import io.yupiik.tools.generator.generic.contributor.impl.SharedHttpClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,46 +27,41 @@ import org.junit.jupiter.api.BeforeEach;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@FusionSupport
 abstract class BaseGitlabTest {
     private HttpServer server;
-    private SharedHttpClient httpClient;
-
     protected int port;
     protected ExecutorService executor;
-    protected JsonMapper mapper;
-    protected ContextContributor contributor;
-
-    protected abstract ContextContributor newGitlabContributor(GitlabService gitlabService);
 
     protected abstract void initServer(HttpServer server);
 
     @BeforeEach
     void startServer() throws Exception {
-        mapper = new JsonMapperImpl(List.of(), Configuration.of(Map.of()));
         server = HttpServer.create(new InetSocketAddress(0), 0);
         port = server.getAddress().getPort();
         initServer(server);
 
         server.start();
         executor = Executors.newFixedThreadPool(2);
-
-        httpClient = new SharedHttpClient(new SharedHttpClient.HttpConfiguration(true, -1));
-        contributor = newGitlabContributor(new GitlabService(httpClient, mapper));
     }
 
     @AfterEach
-    void stopServer() throws Exception {
-        server.stop(0);
-        executor.shutdownNow();
-        httpClient.close();
-        mapper.close();
+    void stopServer(@Fusion final SharedHttpClient http) {
+        try {
+            // Close the client while its command-scoped executor is still running.
+            http.close();
+        } finally {
+            try {
+                server.stop(0);
+            } finally {
+                executor.shutdownNow();
+            }
+        }
     }
 
     protected void validateAndWrite(final HttpExchange exchange, final String body) throws IOException {
@@ -82,7 +76,7 @@ abstract class BaseGitlabTest {
         }
     }
 
-    protected void assertMatchesJson(final String expected, final Object value) {
+    protected void assertMatchesJson(final JsonMapper mapper, final String expected, final Object value) {
         assertEquals(
                 mapper.fromString(Object.class, expected),
                 mapper.fromString(Object.class, mapper.toString(value)));

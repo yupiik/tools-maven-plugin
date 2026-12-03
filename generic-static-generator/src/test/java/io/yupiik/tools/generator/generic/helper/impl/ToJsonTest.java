@@ -15,7 +15,10 @@
  */
 package io.yupiik.tools.generator.generic.helper.impl;
 
+import io.yupiik.fusion.framework.handlebars.helper.HelperContext;
+import io.yupiik.fusion.framework.handlebars.helper.SafeString;
 import io.yupiik.fusion.json.internal.JsonMapperImpl;
+import io.yupiik.tools.generator.generic.helper.Helper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -28,7 +31,12 @@ class ToJsonTest {
     @Test
     void eval() {
         try (final var mapper = new JsonMapperImpl(List.of(), c -> empty())) {
-            assertEquals("{\"k\":\"v\"}", new ToJson(mapper).apply(Map.of("k", "v")));
+            assertEquals("{\"k\":\"v\"}", eval(new ToJson(mapper), Map.of("k", "v")));
         }
+    }
+
+    private static String eval(final Helper helper, final Object arg) {
+        final var result = helper.apply(new HelperContext(List.of(arg), Map.of()));
+        return result instanceof SafeString s ? s.value() : String.valueOf(result);
     }
 }

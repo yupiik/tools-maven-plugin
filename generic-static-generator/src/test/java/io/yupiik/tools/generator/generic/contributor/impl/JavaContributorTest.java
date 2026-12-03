@@ -15,7 +15,8 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl;
 
-import io.yupiik.fusion.framework.api.ConfiguringContainer;
+import io.yupiik.fusion.testing.Fusion;
+import io.yupiik.fusion.testing.MonoFusionSupport;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -23,49 +24,47 @@ import java.util.concurrent.ExecutionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@MonoFusionSupport
 class JavaContributorTest {
     @Test
-    void run() throws ExecutionException, InterruptedException {
-        try (final var container = ConfiguringContainer.of().disableAutoDiscovery(true).start()) {
-            final var data = new JavaContributor(container).contribute(
-                            Map.of(
-                                    "code",
-                                    """
-                                            return completedFuture(
-                                                Map.of(
-                                                    "result",
-                                                    new StringBuilder(configuration.get("test")).reverse().toString()));
-                                            """,
-                                    "test", "tinuj"),
-                            Runnable::run)
-                    .toCompletableFuture()
-                    .get();
-            assertEquals(Map.of("result", "junit"), data);
-        }
+    void run(@Fusion final JavaContributor contributor) throws ExecutionException, InterruptedException {
+        final var data = contributor.contribute(
+                        Map.of(
+                                "code",
+                                """
+                                        return completedFuture(
+                                            Map.of(
+                                                "result",
+                                                new StringBuilder(configuration.get("test")).reverse().toString()));
+                                        """,
+                                "test", "tinuj"),
+                        Runnable::run)
+                .toCompletableFuture()
+                .get();
+        assertEquals(Map.of("result", "junit"), data);
     }
+
     @Test
-    void runWithClasspathDependency() throws ExecutionException, InterruptedException {
-        try (final var container = ConfiguringContainer.of().disableAutoDiscovery(true).start()) {
-            final var data = new JavaContributor(container).contribute(
-                            Map.of(
-                                    "packageName", "io.yupiik.tools.generator.generic.contributor.impl",
-                                    "imports",
-                                    """
-                                            import io.yupiik.tools.generator.generic.contributor.impl.JavaContributorTest;
-                                            """,
-                                    "code",
-                                    """
-                                            return completedFuture(
-                                                Map.of(
-                                                    "result",
-                                                    new JavaContributorTest.MyDep().toString()));
-                                            """,
-                                    "test", "tinuj"),
-                            Runnable::run)
-                    .toCompletableFuture()
-                    .get();
-            assertEquals(Map.of("result", "Dependency"), data);
-        }
+    void runWithClasspathDependency(@Fusion final JavaContributor contributor) throws ExecutionException, InterruptedException {
+        final var data = contributor.contribute(
+                        Map.of(
+                                "packageName", "io.yupiik.tools.generator.generic.contributor.impl",
+                                "imports",
+                                """
+                                        import io.yupiik.tools.generator.generic.contributor.impl.JavaContributorTest;
+                                        """,
+                                "code",
+                                """
+                                        return completedFuture(
+                                            Map.of(
+                                                "result",
+                                                new JavaContributorTest.MyDep().toString()));
+                                        """,
+                                "test", "tinuj"),
+                        Runnable::run)
+                .toCompletableFuture()
+                .get();
+        assertEquals(Map.of("result", "Dependency"), data);
     }
 
     public static class MyDep {

@@ -15,6 +15,7 @@
  */
 package io.yupiik.tools.generator.generic.contributor.impl.gitlab;
 
+import io.yupiik.fusion.framework.api.RuntimeContainer;
 import io.yupiik.fusion.framework.api.scope.DefaultScoped;
 import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
@@ -42,9 +43,11 @@ import static java.util.stream.Collectors.toMap;
 )
 public class GitlabCommitContributor implements ContextContributor {
     private final GitlabService service;
+    private final RuntimeContainer container;
 
-    public GitlabCommitContributor(final GitlabService service) {
+    public GitlabCommitContributor(final GitlabService service, final RuntimeContainer container) {
         this.service = service;
+        this.container = container;
     }
 
     @Override
@@ -55,7 +58,7 @@ public class GitlabCommitContributor implements ContextContributor {
     @Override
     public CompletionStage<Map<String, Object>> contribute(final Map<String, String> configuration,
                                                            final Executor executor) {
-        final var conf = configuration(configuration, GitlabCommitContributor$GitlabCommitContributorConfiguration$FusionConfigurationFactory::new);
+        final var conf = configuration(container, GitlabCommitContributorConfiguration.class, configuration);
         return fetchFromProjects(executor, conf);
     }
 
@@ -106,7 +109,7 @@ public class GitlabCommitContributor implements ContextContributor {
 
             @Property(
                     documentation = """
-                            If set a starting date for commits to not fetch the while dataset (`YYYY-MM-DDTHH:MM:SSZ` format). 
+                            If set a starting date for commits to not fetch the while dataset (`YYYY-MM-DDTHH:MM:SSZ` format).
                             If starting with `now-` the end of the string is treated as a `Period` to parse and date is computed.""",
                     defaultValue = "\"now-P6M\"")
             String since,

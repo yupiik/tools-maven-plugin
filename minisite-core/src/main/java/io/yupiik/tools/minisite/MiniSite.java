@@ -15,6 +15,7 @@
  */
 package io.yupiik.tools.minisite;
 
+import io.yupiik.fusion.framework.handlebars.helper.SafeString;
 import io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator;
 import io.yupiik.tools.minisite.handlebars.Handlebars;
 import io.yupiik.tools.minisite.language.Asciidoc;
@@ -104,7 +105,9 @@ public class MiniSite implements Runnable {
         this.configuration = configuration;
         this.configuration.fixConfig();
         this.handlebars = new Handlebars(discoverPartials(), Map.of(
-                "gravatar", o -> ofNullable(o).map(String::valueOf).map(it -> gravatar.toUrl(configuration.getGravatar(), it)).orElse("")));
+                "gravatar", ctx -> ofNullable(Handlebars.single(ctx)).map(String::valueOf)
+                        .map(it -> gravatar.toUrl(configuration.getGravatar(), it))
+                        .<Object>map(SafeString::new).orElse("")));
     }
 
     private record PageRef(String location, String name) {

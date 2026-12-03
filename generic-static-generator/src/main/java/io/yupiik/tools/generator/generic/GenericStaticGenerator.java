@@ -21,6 +21,7 @@ import io.yupiik.fusion.framework.build.api.configuration.Property;
 import io.yupiik.fusion.framework.build.api.configuration.RootConfiguration;
 import io.yupiik.fusion.framework.handlebars.HandlebarsCompiler;
 import io.yupiik.fusion.framework.handlebars.compiler.accessor.MapAccessor;
+import io.yupiik.fusion.framework.handlebars.helper.HelperContext;
 import io.yupiik.tools.generator.generic.contributor.ContextContributor;
 import io.yupiik.tools.generator.generic.contributor.ContributorRegistry;
 import io.yupiik.tools.generator.generic.contributor.thread.LazyScheduledExecutor;
@@ -78,7 +79,7 @@ import static java.util.stream.Collectors.toMap;
 public class GenericStaticGenerator implements Runnable {
     private final GenericStaticGeneratorConfiguration configuration;
     private final List<ContextContributor> contributors;
-    private final Map<String, Function<Object, String>> helpers;
+    private final Map<String, Function<HelperContext, Object>> helpers;
 
     public GenericStaticGenerator(final GenericStaticGeneratorConfiguration configuration,
                                   final ContributorRegistry contributorRegistry,

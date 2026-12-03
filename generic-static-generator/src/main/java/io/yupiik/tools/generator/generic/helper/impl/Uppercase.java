@@ -16,13 +16,17 @@
 package io.yupiik.tools.generator.generic.helper.impl;
 
 import io.yupiik.fusion.framework.api.scope.DefaultScoped;
+import io.yupiik.fusion.framework.handlebars.helper.HelperContext;
+import io.yupiik.fusion.framework.handlebars.helper.SafeString;
 import io.yupiik.tools.generator.generic.helper.Helper;
 import io.yupiik.tools.generator.generic.helper.HelperDocumentation;
 
 import java.util.Locale;
 
+import static io.yupiik.tools.generator.generic.helper.Helper.single;
+
 @DefaultScoped
-@HelperDocumentation("Uppercase the passed parameter (stringified using `toString` or `null`).")
+@HelperDocumentation("Uppercase the passed parameter (stringified using `toString`, or empty for null).")
 public class Uppercase implements Helper {
     @Override
     public String name() {
@@ -30,7 +34,8 @@ public class Uppercase implements Helper {
     }
 
     @Override
-    public String apply(final Object o) {
-        return String.valueOf(o).toUpperCase(Locale.ROOT);
+    public Object apply(final HelperContext ctx) {
+        final var value = single(ctx);
+        return new SafeString(value == null ? "" : value.toString().toUpperCase(Locale.ROOT));
     }
 }
