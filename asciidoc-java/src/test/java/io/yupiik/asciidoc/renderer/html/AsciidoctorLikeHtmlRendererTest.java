@@ -3888,6 +3888,23 @@ class AsciidoctorLikeHtmlRendererTest {
     }
 
     @Test
+    void unknownMacroTextKeepsTheAttributeListAsWritten() { // a raw text macro, as asciidoctor, with its blanks, its quotes and each value in its place, escaped
+        final var rawTooltip = Map.of("raw-text-macros", "tooltip");
+        assertEquals(" <div class=\"paragraph\">\n" +
+                        " <p>See tooltip:x[Otherwise, fail the build.] and tooltip:y[&quot;a &lt;b&gt;&quot;, c].</p>\n" +
+                        " </div>\n",
+                render(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: text\n\n" +
+                        "See tooltip:x[Otherwise, fail the build.] and tooltip:y[\"a <b>\", c].", null, UnaryOperator.identity(), rawTooltip));
+        assertEquals(" <div class=\"paragraph\">\n <p>\ntooltip::z[a\\] b, c]\n </p>\n </div>\n",
+                render(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: text\n\ntooltip::z[a\\] b, c]\n", null, UnaryOperator.identity(), rawTooltip));
+        final var error = assertThrows(IllegalArgumentException.class,
+                () -> render(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: fail\n\nSee tooltip:x[a, b] here.", null, UnaryOperator.identity(), rawTooltip));
+        assertEquals("Unknown macro 'tooltip' in 'tooltip:x[a, b]', set the attribute " +
+                        "yupiik-renderer-asciidoctorlikehtml-unknownMacro or Configuration.setUnknownMacro() to 'text' or 'ignore' to render it",
+                error.getMessage());
+    }
+
+    @Test
     void unknownBlockMacroIsAParagraph() { // asciidoctor reads foo::bar[baz] as a paragraph, not as a block
         assertRenderingContent(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: text\n\nbefore\n\nfoo::bar[baz]\n\nafter\n",
                 " <div class=\"paragraph\">\n <p>\nbefore\n </p>\n </div>\n" +
@@ -6543,7 +6560,12 @@ class AsciidoctorLikeHtmlRendererTest {
     }
 
     private String render(final String adoc, final Path work, final UnaryOperator<AsciidoctorLikeHtmlRenderer.Configuration> customizer) {
-        final var doc = new Parser().parseBody(adoc, new Parser.ParserContext(ContentResolver.of(work != null ? work : Path.of("target/missing"))));
+        return render(adoc, work, customizer, Map.of());
+    }
+
+    private String render(final String adoc, final Path work, final UnaryOperator<AsciidoctorLikeHtmlRenderer.Configuration> customizer,
+                          final Map<String, String> parserAttributes) {
+        final var doc = new Parser(parserAttributes).parseBody(adoc, new Parser.ParserContext(ContentResolver.of(work != null ? work : Path.of("target/missing"))));
         final var attributes = new Parser().parseHeader(new Reader(List.of(adoc.split("\n")))).attributes();
         final var renderer = new AsciidoctorLikeHtmlRenderer(customizer.apply(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(new HashMap<>(attributes) {{

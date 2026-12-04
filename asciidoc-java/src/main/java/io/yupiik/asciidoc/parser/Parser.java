@@ -181,6 +181,7 @@ public class Parser {
     private final ParserSibling sibling;
     private final ConditionalParser conditionals;
     private final IncludeConfiguration includes;
+    private final Set<String> rawTextMacros;
 
     public Parser(final Configuration configuration) {
         this(configuration, new TextScanner());
@@ -197,6 +198,23 @@ public class Parser {
         this.sibling = new ParserSibling(globalAttributes, scanner);
         this.conditionals = newConditionalParser(scanner, sibling, globalAttributes, warning);
         this.includes = new IncludeConfiguration(globalAttributes);
+        this.rawTextMacros = readRawTextMacros(globalAttributes.get("raw-text-macros"));
+    }
+
+    // raw-text-macros names the macros, such as tooltip:, whose whole text between the brackets is their text; it is
+    // empty by default since such macros come from extensions, and no set is allocated when it is not set
+    private Set<String> readRawTextMacros(final String list) {
+        if (list == null || list.isBlank()) {
+            return Set.of();
+        }
+        final var macros = new HashSet<String>();
+        for (final var item : list.split(",")) {
+            final var macro = item.strip();
+            if (!macro.isEmpty()) {
+                macros.add(macro);
+            }
+        }
+        return macros;
     }
 
     /**
@@ -2306,13 +2324,14 @@ public class Parser {
                             if (linkText) { // a nested macro, link:url[image:a.png[alt]], keeps its brackets
                                 end = linkTextEnd(line, i, end, currentAttributes);
                             }
-                            // read after the escaped check, which needs no options, and after the __ strip, so the prefix is the real one
-                            final var options = parseMacroOptions(optionsPrefix, line.substring(i + 1, end).strip(), linkText);
-
                             final int macroMarker = optionsPrefix.indexOf(":");
-                            if (macroMarker > 0 && !directLink) {
+                            final boolean namedMacro = macroMarker > 0 && !directLink;
+                            final var type = namedMacro ? optionsPrefix.substring(0, macroMarker) : "";
+                            // read after the escaped check, which needs no options, and after the __ strip, so the prefix is the real one
+                            final var options = parseMacroOptions(type, optionsPrefix, line.substring(i + 1, end).strip(), linkText);
+
+                            if (namedMacro) {
                                 final boolean inlined = optionsPrefix.length() <= macroMarker + 1 || optionsPrefix.charAt(macroMarker + 1) != ':';
-                                final var type = optionsPrefix.substring(0, macroMarker);
                                 // as asciidoctor, these macros keep the brackets as written, the renderer reads them
                                 final var rawContent = "stem".equals(type) || "latexmath".equals(type) || "pass".equals(type) ||
                                         "asciimath".equals(type) || "kbd".equals(type);
@@ -3510,13 +3529,29 @@ public class Parser {
         return element;
     }
 
-    // as asciidoctor, the text of a link or a cross reference is an attribute list only when it holds a '=', and a
-    // mailto: text only when it holds a ',', a nested macro or a passthrough not counting: link:url[a, "b"] keeps its
-    // comma and its quotes, with a '=' the text is the first positional value, never a block style, so
-    // link:url[source,role=x] keeps "source", and mailto:a@b.c[Text, Subject, Body] reads the subject and the body
-    private Map<String, String> parseMacroOptions(final String prefix, final String text, final boolean linkText) {
+    /**
+     * Reads the text between the brackets of a macro into its options, the positional text under the key {@code ""}.
+     * A macro of the {@code raw-text-macros} attribute keeps its whole text there, commas, quotes and escapes included.
+     * As asciidoctor, the text of a link or
+     * a cross reference is an attribute list only when it holds a '=', and a mailto: text only when it holds a ',', a
+     * nested macro or a passthrough not counting: link:url[a, "b"] keeps its comma and its quotes, with a '=' the text
+     * is the first positional value, never a block style, so link:url[source,role=x] keeps "source", and
+     * mailto:a@b.c[Text, Subject, Body] reads the subject and the body. The other macros read an attribute list.
+     * An extension overrides it to read the text of its own macros another way.
+     *
+     * @param name     the macro name, the word before the colon, empty for a bare link such as
+     *                 {@code https://x.io[text]} and for {@code mailto:}.
+     * @param prefix   what comes before the {@code [}: the name, the colon and the target, or the bare link.
+     * @param text     the text between the brackets, without its outer blanks.
+     * @param linkText whether the text follows the link text rules: {@code link:}, {@code xref:}, {@code mailto:} or a bare link.
+     * @return the options of the macro.
+     */
+    protected Map<String, String> parseMacroOptions(final String name, final String prefix, final String text, final boolean linkText) {
         if (text.isEmpty()) {
             return Map.of();
+        }
+        if (rawTextMacros.contains(name)) {
+            return Map.of("", text);
         }
         if (!linkText) {
             return parseOptions(text);

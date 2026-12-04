@@ -2442,6 +2442,20 @@ class GithubFlavoredMarkdownRendererTest {
     }
 
     @Test
+    void unknownMacroTextKeepsTheAttributeListAsWritten() { // a raw text macro, as asciidoctor, with its blanks, its quotes and each value in its place
+        final var rawTooltip = Map.of("raw-text-macros", "tooltip");
+        assertEquals("See tooltip:x[Otherwise, fail the build.] and tooltip:y[\"a, b\", c].\n\ntooltip::z[a\\] b, c]\n",
+                md(":yupiik-renderer-githubflavoredmarkdown-unknownMacro: text\n\n" +
+                        "See tooltip:x[Otherwise, fail the build.] and tooltip:y[\"a, b\", c].\n\ntooltip::z[a\\] b, c]\n", rawTooltip));
+        final var error = assertThrows(IllegalArgumentException.class,
+                () -> md(":yupiik-renderer-githubflavoredmarkdown-unknownMacro: fail\n\nSee tooltip:x[a, b] here.\n", rawTooltip));
+        assertEquals("Unknown macro 'tooltip' in 'tooltip:x[a, b]', set the attribute " +
+                        "yupiik-renderer-githubflavoredmarkdown-unknownMacro or Configuration.setUnknownMacro() to 'text' or 'ignore' to render it",
+                error.getMessage());
+        assertEquals("See  here.\n", md(":yupiik-renderer-githubflavoredmarkdown-unknownMacro: ignore\n\nSee tooltip:x[a, b] here.\n"));
+    }
+
+    @Test
     void unknownBlockMacroIsAParagraph() { // asciidoctor reads foo::bar[baz] as a paragraph, not as a block
         assertEquals("before\n\nfoo::bar[baz]\n\nafter\n",
                 md(":yupiik-renderer-githubflavoredmarkdown-unknownMacro: text\n\nbefore\n\nfoo::bar[baz]\n\nafter\n"));

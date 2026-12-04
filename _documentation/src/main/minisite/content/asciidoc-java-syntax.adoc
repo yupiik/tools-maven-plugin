@@ -128,7 +128,7 @@ The parser also reads a subset of CommonMark, mixed freely with the AsciiDoc syn
 == Parser attributes
 
 These attributes change how the parser reads a document.
-Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document. The three `include-extension...` attributes are read once, from the `Parser` constructor only: set in the document, they change nothing.
+Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document. The three `include-extension...` attributes and `raw-text-macros` are read once, from the `Parser` constructor only: set in the document, they change nothing.
 
 [cols="1,1,4",options="header"]
 |===
@@ -157,6 +157,10 @@ Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser
 |`keep-paragraphs`
 |`true`
 |Each paragraph of the blocks of an admonition block, a list item, a callout item or an `a\|` table cell stays a `Paragraph`, also when it holds one text. `false` gives the model of the versions before this attribute: the parser replaces such a paragraph with its text, so `* **First**` followed by a `+` continuation paragraph `Second` gives the same model as `* **First**Second`.
+
+|`raw-text-macros`
+|unset
+|The macros whose whole text between the brackets is their text, under the key `""` of their options, for an extension registered with the raw content model of Asciidoctor. With `tooltip`, `tooltip:x[a, "b"]` has the text `a, "b"`, without its outer blanks; unset, it has the text `a` and the option `opts` with the value `b`, as any macro. Such macros come from extensions, so the list is empty by default.
 
 |`missing-include`
 |unset
