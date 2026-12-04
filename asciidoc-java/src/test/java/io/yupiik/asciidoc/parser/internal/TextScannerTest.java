@@ -235,4 +235,12 @@ class TextScannerTest {
         assertFalse(scanner.isVerbatimStyle("[square]"));
         assertFalse(scanner.isVerbatimStyle("[role=source]"));
     }
+
+    @Test
+    void blockTitles() {
+        assertTrue(scanner.isBlockTitle(".pom.xml"));
+        assertFalse(scanner.isBlockTitle(" .pom.xml"), "the dot sits in the first column, as in asciidoctor");
+        assertFalse(scanner.isBlockTitle("..."));
+        assertFalse(scanner.isBlockTitle(". item"), "an ordered list item");
+    }
 }
