@@ -2944,7 +2944,7 @@ public class Parser {
         Matcher matcher;
         boolean isChecklist = false;
         final int currentLevel = prefix.length() - 1 /*ending space*/;
-        while ((next = reader.nextLine()) != null && (matcher = regex.matcher((nextStripped = next.trim()))).matches() && !next.isBlank()) {
+        while ((next = nextListLine(reader, regex, captureName)) != null && (matcher = regex.matcher((nextStripped = next.trim()))).matches() && !next.isBlank()) {
             final var level = matcher.group(captureName).length();
             if (level < currentLevel) { // go back to parent
                 break;
@@ -2997,6 +2997,42 @@ public class Parser {
             listOptions = Map.copyOf(merged);
         }
         return factory.apply(children, listOptions);
+    }
+
+    // the next line of a list; as asciidoctor, blank lines between two items do not end the list: when the first line after them
+    // is an item of the same kind of list, at any level, it is returned and the list goes on (sibling, nested or parent item).
+    // Otherwise the reader is left right after the first blank line, which is returned, as for any line that ends a list.
+    // Over blank lines only the markers asciidoctor reads as items of this list count: `*`, `**`, `.`, `..` and a lone `-`.
+    // The patterns of the parser are wider (`-- text`, `1) text`, `A. text`, which asciidoctor reads as text or as a list of another style),
+    // and without the blank lines they keep their behavior.
+    private String nextListLine(final Reader reader, final Pattern regex, final String captureName) {
+        final var line = reader.nextLine();
+        if (line == null || !line.isBlank()) {
+            return line;
+        }
+        int blanks = 0;
+        String after;
+        while ((after = reader.nextLine()) != null && after.isBlank()) {
+            blanks++;
+        }
+        if (after != null) {
+            final var matcher = regex.matcher(after.trim());
+            if (matcher.matches() && isItemOverBlankLines(matcher, captureName)) {
+                return after;
+            }
+        }
+        for (int i = blanks + (after == null ? 0 : 1); i > 0; i--) { // back to right after the first blank line
+            reader.rewind();
+        }
+        return line;
+    }
+
+    private boolean isItemOverBlankLines(final Matcher matcher, final String captureName) {
+        if ("dots".equals(captureName)) {
+            return matcher.group("prefix").isEmpty() && matcher.group("dots").charAt(0) == '.';
+        }
+        final var wildcard = matcher.group(captureName);
+        return wildcard.charAt(0) != '-' || wildcard.length() == 1;
     }
 
     // reads the rest of a list item - text wrapping on the next lines, blocks attached with `+` - until a blank

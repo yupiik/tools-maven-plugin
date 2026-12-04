@@ -6571,4 +6571,13 @@ class AsciidoctorLikeHtmlRendererTest {
     private Text text(final String value) {
         return new Text(List.of(), value, Map.of());
     }
+
+    @Test
+    void blankLinesBetweenListItemsKeepOneList() { // as asciidoctor, the same HTML as without the blank lines: one list, the deeper items nested in the item above them
+        final var tight = renderBody("* parent\n** child one\n** child two\n* next\n");
+        assertEquals(tight, renderBody("* parent\n\n** child one\n** child two\n\n* next\n"));
+        assertEquals(tight, renderBody("* parent\n\n\n** child one\n\n** child two\n\n\n* next\n"));
+        assertEquals(2, tight.split("<ul>", -1).length - 1, tight); // the list and the nested one
+        assertEquals(renderBody("* parent\n** child one\n** child two\n* next\n\n. other kind\n"), renderBody("* parent\n\n** child one\n** child two\n\n* next\n\n. other kind\n")); // another kind of list stays a list of its own, as on master
+    }
 }
