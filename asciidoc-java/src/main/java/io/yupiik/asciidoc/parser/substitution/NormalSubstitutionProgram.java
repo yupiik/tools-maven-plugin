@@ -17,6 +17,7 @@ package io.yupiik.asciidoc.parser.substitution;
 
 import io.yupiik.asciidoc.parser.extension.MacroFields;
 
+import io.yupiik.asciidoc.model.Attribute;
 import io.yupiik.asciidoc.model.Code;
 import io.yupiik.asciidoc.parser.inline.InlineParser;
 import io.yupiik.asciidoc.model.Anchor;
@@ -736,7 +737,9 @@ public final class NormalSubstitutionProgram {
                                 final InlineParser.Production production, final boolean physicalLines) {
         final var output = new ArrayList<Event>();
         final var run = new ArrayList<Event>();
-        for (final var event : events) {
+        final var input = family == Family.MACROS && production != null && source.contains("{") ?
+                preserveLinkLabelReferences(events, production) : events;
+        for (final var event : input) {
             if (event instanceof Source || event instanceof Slot || event instanceof CharacterReference || event instanceof LineAnchor || family == Family.MACROS && event instanceof Edge) {
                 run.add(event);
             } else {
@@ -747,6 +750,28 @@ public final class NormalSubstitutionProgram {
         }
         grammarRun(run, family, output, resolver, dropLine, production, physicalLines);
         return output;
+    }
+
+    private List<Event> preserveLinkLabelReferences(final List<Event> events, final InlineParser.Production production) {
+        if (events.stream().noneMatch(it -> it instanceof Leaf leaf && leaf.element() instanceof Attribute)) {
+            return events;
+        }
+        // Inspect the same staged characters and quote/opaque boundaries that MACROS will see.
+        // Only references inside a link label become literal; prose keeps its lazy Attribute.
+        final var projected = projectRun(events);
+        final var labels = production.linkLabels(projected.source(), grammarAttributes());
+        if (labels.isEmpty()) {
+            return events;
+        }
+        final var preserved = new IdentityHashMap<Event, Source>();
+        for (int i = 0; i < projected.slots().size(); i++) {
+            final var slot = projected.slots().get(i);
+            if (slot instanceof Leaf leaf && leaf.element() instanceof Attribute attribute &&
+                    labels.get(projected.source().opaqueRanges().get(i).start())) {
+                preserved.put(slot, new Source('{' + attribute.attribute() + '}'));
+            }
+        }
+        return events.stream().map(it -> preserved.containsKey(it) ? preserved.get(it) : it).toList();
     }
 
     private void grammarRun(final List<Event> run, final Family family, final List<Event> output,
@@ -813,7 +838,12 @@ public final class NormalSubstitutionProgram {
                 input.append(reference.value());
                 ranges.add(new InlineSource.OpaqueRange(start, input.length(), 0));
                 slots.add(reference);
-            } else if (event instanceof Edge || event instanceof LineAnchor) {
+            } else if (event instanceof Leaf leaf && leaf.element() instanceof Attribute attribute) {
+                final int start = input.length();
+                input.append('{').append(attribute.attribute()).append('}');
+                ranges.add(new InlineSource.OpaqueRange(start, input.length(), 0));
+                slots.add(event);
+            } else if (event instanceof Edge || event instanceof LineAnchor || event instanceof Leaf || event instanceof LinkEdge) {
                 ranges.add(new InlineSource.OpaqueRange(input.length(), input.length(), 0));
                 slots.add(event);
             }
@@ -831,6 +861,12 @@ public final class NormalSubstitutionProgram {
      * Already phased sources instead arrive through the enclosing grammar's typed ranges. */
     public Map<String, String> produceOptions(final int from, final int to,
                                                final Function<InlineSource, Map<String, String>> parser) {
+        return produceOptions(from, to, parser, UnaryOperator.identity());
+    }
+
+    public Map<String, String> produceOptions(final int from, final int to,
+                                               final Function<InlineSource, Map<String, String>> parser,
+                                               final UnaryOperator<String> labelText) {
         final var resolver = (Function<String, String>) name -> attribute(name, InlineIntrinsicAttributes::value);
         final var quoted = grammar(extractRange(from, to), Family.QUOTES, resolver, false);
         final var projected = projectRun(quoted);
@@ -840,7 +876,16 @@ public final class NormalSubstitutionProgram {
             throw new IllegalStateException("Inline grammar lost an opaque option-list invocation");
         }
         originalOptions = true;
-        return options;
+        final var list = ParsingOptions.optionList(options);
+        final var label = list == null ? null : list.channels().get("");
+        if (label == null) {
+            return options;
+        }
+        // The ordinary link writer consumes these events directly, not the public AST label.
+        final var channels = new LinkedHashMap<>(list.channels());
+        channels.put("", new ParsingOptions.OptionChannel(label.source(), label.ordinals(), null,
+                map(label.events(), labelText), label.positional()));
+        return ParsingOptions.retainOptionList(options, new ParsingOptions.OptionList(list.source(), channels, this, list.events()));
     }
 
     private void lower(final Element element, final List<Event> slots, final int[] cursor, final List<Event> output,

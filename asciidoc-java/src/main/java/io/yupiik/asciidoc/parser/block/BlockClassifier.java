@@ -137,16 +137,17 @@ public final class BlockClassifier {
             return false;
         }
         if (marker != '\'' && line.contains(" ")) {
-            int count = 0;
-            for (int i = 0; i < line.length(); i++) {
-                final char current = line.charAt(i);
-                if (current == marker) {
-                    count++;
-                } else if (current != ' ') {
+            // Spaced Markdown-style breaks have exactly three markers with equal gaps.
+            final int last = line.length() - 1;
+            if (last % 2 != 0 || line.charAt(last) != marker || line.charAt(last / 2) != marker) {
+                return false;
+            }
+            for (int i = 1; i < last / 2; i++) {
+                if (line.charAt(i) != ' ' || line.charAt(last - i) != ' ') {
                     return false;
                 }
             }
-            return count == 3;
+            return true;
         }
         for (int i = 1; i < line.length(); i++) {
             if (line.charAt(i) != marker) {

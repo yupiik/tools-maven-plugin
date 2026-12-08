@@ -34,6 +34,52 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RendererFollowupsTest {
     @ParameterizedTest
     @EnumSource(Parser.SyntaxProfile.class)
+    void listMarkersInsideJoinedParagraphsRemainInline(final Parser.SyntaxProfile profile) {
+        for (final var marker : List.of("::", ";;")) {
+            final var source = "The *main* options:\n`--in`" + marker + " the input\n`--out`" + marker + " the output";
+            final var html = html(profile, source, Map.of("noheader", "true"));
+            assertTrue(html.contains("<p>The <strong>main</strong> options:\n<code>--in</code>" + marker +
+                    " the input\n<code>--out</code>" + marker + " the output</p>"), html);
+            final var markdown = markdown(profile, source, Map.of());
+            assertTrue(markdown.contains("The **main** options:\n`--in`" + marker +
+                    " the input\n`--out`" + marker + " the output"), markdown);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Parser.SyntaxProfile.class)
+    void ordinaryLinkLabelsEscapeMarkupAndPreserveAuthoredEntities(final Parser.SyntaxProfile profile) {
+        final var html = html(profile, ":v: 1\n\nlink:u.html[`List<String>` & co] {v}\n\nlink:u[R&amp;D &lt;b&gt;]",
+                Map.of("noheader", "true"));
+        assertTrue(html.contains("<a href=\"u.html\"><code>List&lt;String&gt;</code> &amp; co</a> 1"), html);
+        assertTrue(html.contains("<a href=\"u\">R&amp;D &lt;b&gt;</a>"), html);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Parser.SyntaxProfile.class)
+    void inlineCodeDoesNotParseDollarMath(final Parser.SyntaxProfile profile) {
+        final var source = "Use `${file:parent}/.done/${file:onlyname}`.";
+        final var html = html(profile, source, Map.of());
+        assertTrue(html.contains("Use <code>${file:parent}/.done/${file:onlyname}</code>."), html);
+        assertFalse(html.contains("MathJax"), html);
+        final var markdown = markdown(profile, source, Map.of());
+        assertTrue(markdown.contains(source), markdown);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Parser.SyntaxProfile.class)
+    void spacedThematicBreaksRequireEqualGaps(final Parser.SyntaxProfile profile) {
+        for (final var source : List.of("- --", "* **", "-  - -")) {
+            final var html = html(profile, source, Map.of("noheader", "true"));
+            assertTrue(html.contains("<ul>"), html);
+            assertFalse(html.contains("<hr"), html);
+        }
+        final var html = html(profile, "-  -  -\n\n* * *", Map.of("noheader", "true"));
+        assertEquals(2, html.split("<hr", -1).length - 1, html);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Parser.SyntaxProfile.class)
     void cancelledLineCancelsItsAnchorWithoutReplayingCounters(final Parser.SyntaxProfile profile) {
         final var source = ":attribute-missing: drop-line\n\n" + block("+attributes",
                 "{counter:seq} {missing} <1>\nkeep {counter:seq} <2>") + "\n\nAfter {counter:seq}.";

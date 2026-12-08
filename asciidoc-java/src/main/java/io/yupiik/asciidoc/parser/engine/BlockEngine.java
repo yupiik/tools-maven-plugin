@@ -207,7 +207,11 @@ public final class BlockEngine {
                 }
                 break;
             }
-            final var probe = classifier.probe(raw, context);
+            final var classified = classifier.probe(raw, context);
+            // An ordinary heading stays text in a list item, but a floating heading is an attached block.
+            final var probe = context.listItem() && classified.kind() == BlockClassifier.Kind.PARAGRAPH &&
+                    delimited.isFloatingTitle(state.options) && isListItemFloatingHeading(raw, classified.stripped()) ?
+                    new BlockClassifier.Probe(BlockClassifier.Kind.SECTION, classified.stripped(), null) : classified;
             final boolean rawLeaf = StyledLeaf.of(state.options).accepts(probe.kind()) &&
                     sibling.attributeEntry(probe.stripped()) == null;
             final var replaced = rawLeaf || probe.kind() == BlockClassifier.Kind.PARAGRAPH ? raw : sibling.earlyAttributeReplacement(raw, context.attributes());
@@ -544,7 +548,7 @@ public final class BlockEngine {
         } else if (context.complex() && (raw.charAt(0) == ' ' || raw.charAt(0) == '\t') && !verbatimStyle &&
                 (!broad || !stripped.startsWith("> "))) {
             // BROAD retains its historical quote-like paragraph extension; native indentation is literal.
-            return List.of(delimited.parseIndentedLiteral(reader, raw, opts, attributes));
+            return List.of(delimited.parseIndentedLiteral(context, raw, opts));
         }
         final var after = deferredBuiltinLine(stripped) ? null : registry.block(this, context, raw, opts, Precedence.AFTER_BUILTINS);
         if (after != null) {
@@ -553,6 +557,16 @@ public final class BlockEngine {
         reader.rewind();
         final var paragraph = parseParagraph(context, options);
         return paragraph.children().isEmpty() ? List.of() : List.of(paragraphElement(paragraph, context.keepParagraphs()));
+    }
+
+    private boolean isListItemFloatingHeading(final String raw, final String stripped) {
+        final var value = broad ? stripped : raw;
+        final char marker = value.charAt(0);
+        if (marker != '=' && marker != '#') {
+            return false;
+        }
+        final int level = scanner.runLength(value, 0, marker);
+        return level <= 6 && level < value.length() && value.charAt(level) == ' ';
     }
 
     private TableParser.Context tableContext(final Path document, final Reader reader, final ContentResolver resolver,
@@ -649,7 +663,10 @@ public final class BlockEngine {
                 }
             }
 
-            int doubleColons = line.indexOf("::");
+            // A joined quote span may include a description marker on a later physical
+            // line. Rewinding from there would lose the already consumed paragraph text.
+            final boolean physicalLine = !line.contains("\n");
+            final int doubleColons = physicalLine ? line.indexOf("::") : -1;
             if (doubleColons > 0 &&
                     // and is not a macro
                     (line.endsWith("::") || line.substring(doubleColons + "::".length()).startsWith(" "))) {
@@ -660,7 +677,7 @@ public final class BlockEngine {
                             currentAttributes, pendingOptions));
                 }
             }
-            int doubleSemicolons = line.indexOf(";;");
+            final int doubleSemicolons = physicalLine ? line.indexOf(";;") : -1;
             if (doubleSemicolons > 0 &&
                     (line.endsWith(";;") || line.substring(doubleSemicolons + ";;".length()).startsWith(" "))) {
                 final var matcher = ListMarkers.description(line);

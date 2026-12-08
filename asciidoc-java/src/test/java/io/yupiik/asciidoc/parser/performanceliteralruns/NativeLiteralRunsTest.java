@@ -167,7 +167,7 @@ public class NativeLiteralRunsTest {
         assertAll(
                 () -> assertEquals("93e68fdb731d3fe87748388ee7b5fc975135911a57e664cc72edc7ccb30d4a6e",
                         HexFormat.of().formatHex(models.digest()), "Frozen random models, excluding observer traces"),
-                () -> assertEquals("2d5135e4d43c13db23f656e2a1ba8138efa16f386da4223109e50aae9d5cb5fa",
+                () -> assertEquals("1e1f91bd6707b51b8f704be00eef5e93f4fc861e7db82cc6fa3abf79778e5d17",
                         HexFormat.of().formatHex(digest.digest()), "Frozen seed 0x71a1b0a7 output and hook trace"));
     }
 
@@ -184,6 +184,7 @@ public class NativeLiteralRunsTest {
      * differences. Reversing ONLY I3 in an isolated source copy restores both original full hashes exactly.
      * The expectations above incorporate that reviewed dispatch fix and the PR #291 inline compatibility fixes
      * (including backslash handling for bare URLs and shorthand references). Both corpora still check models and full traces.
+     * The link label reference probe adds scanner observations in random case 3426 only, with no model changes.
      * Canonical model maps are sorted by the probe. No external classpath is needed by these tests.
      * Full per-case historical baseline/current-stage control/candidate records and provenance are retained externally
      * in .yca/outputs/literal-run-test-integration; see HANDOFF.md for reproduction and failure diagnostics.

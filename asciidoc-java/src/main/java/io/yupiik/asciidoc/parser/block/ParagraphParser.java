@@ -162,6 +162,8 @@ public final class ParagraphParser {
             // The list parser must see the untouched physical marker line. Inline folding and hard breaks
             // belong to its first logical item text, not the outer paragraph which dispatches that list.
             final boolean delegatesList = !textStart && supportComplexStructures && elements.isEmpty() && isListMarker(line);
+            final boolean blockImage = !textStart && supportComplexStructures && elements.isEmpty() &&
+                    stripped.startsWith("image::") && stripped.endsWith("]");
             final int sourceStart = reader.getLineOffset() - 1;
             // Staged callbacks receive the untouched suffix. It is grammar input until replacements
             // have either consumed its physical LF or left it eligible for post_replacements.
@@ -176,7 +178,7 @@ public final class ParagraphParser {
             // asciidoctor runs its inline substitution on the paragraph with its lines joined, so an inline code span
             // may open at the end of a wrapped line and close on a later one: pre-join such lines into one logical line
             // while a code span is left open. Physical line feeds remain significant in serialized HTML.
-            if (supportComplexStructures && !delegatesList && !hardBreak && !hardbreaks && !line.endsWith(" +") && !line.endsWith("  ")) {
+            if (supportComplexStructures && !delegatesList && !blockImage && !hardBreak && !hardbreaks && !line.endsWith(" +") && !line.endsWith("  ")) {
                 line = joinOpenSpan(context, line);
             }
             if (!staged && hardbreaks && previousLine && !elements.isEmpty() && !(elements.get(elements.size() - 1) instanceof LineBreak)) {
@@ -205,6 +207,11 @@ public final class ParagraphParser {
             // dot title is metadata, without making titles interrupt ordinary paragraph text.
             if (parsedLine.size() == 1 && parsedLine.get(0) instanceof Admonition admonition &&
                     "simple".equals(admonition.options().get("content-model"))) {
+                break;
+            }
+            // A standalone image owns its block metadata, even without a blank after it.
+            if (blockImage && parsedLine.size() == 1 && parsedLine.get(0) instanceof Macro macro &&
+                    !macro.inline() && "image".equals(macro.name())) {
                 break;
             }
         }
