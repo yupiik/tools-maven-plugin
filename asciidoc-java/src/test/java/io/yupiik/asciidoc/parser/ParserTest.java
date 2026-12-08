@@ -3772,13 +3772,13 @@ class ParserTest {
     }
 
     @Test
-    void dotLineAfterALineCommentAtTheStartOfAListItemIsText() { // no exception; the comment is dropped as before, where asciidoctor keeps it as text
+    void dotLineAfterALineCommentAtTheStartOfAListItemIsText() { // no exception; as asciidoctor, the comment is the text of the item, and the dot line goes on that text
         final var body = new Parser().parseBody(new Reader(List.of("""
                 * // comment
                 .gitignore
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new UnOrderedList(List.of(new Text(List.of(), ".gitignore", Map.of())), Map.of())),
+                        new UnOrderedList(List.of(new Text(List.of(), "// comment .gitignore", Map.of())), Map.of())),
                 body.children());
     }
 
