@@ -50,6 +50,7 @@ import io.yupiik.regex.api.Matcher;
 import io.yupiik.regex.api.Regex;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
@@ -60,6 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import io.yupiik.asciidoc.parser.extension.Precedence;
 import io.yupiik.asciidoc.parser.extension.ParserRegistry;
@@ -292,6 +294,43 @@ public final class InlineParser {
                     source, context.broad(), family == Family.MACROS, false,
                     family == Family.QUOTES && families.indexOf(Family.SPECIAL_CHARACTERS) >= 0 &&
                             families.indexOf(Family.SPECIAL_CHARACTERS) < families.indexOf(Family.QUOTES)).parse();
+        }
+
+        /** Probe native bracket bounds without invoking inline extensions or producing model nodes. */
+        public BitSet linkLabels(final InlineSource source, final Map<String, String> attributes) {
+            final var line = source.text();
+            final var labels = new BitSet();
+            if (!line.contains("[") || !(line.contains("link:") || line.contains(MAILTO) ||
+                    Arrays.stream(LINK_SCHEMES).anyMatch(line::contains))) {
+                return labels;
+            }
+            final var session = new Session(context.lexicalValue(line, attributes),
+                    new Selection(false, Set.of(Family.MACROS)), PassthroughPolicy.LITERAL, source);
+            int start = 0;
+            for (int open = line.indexOf('['); open >= 0; open = line.indexOf('[', open + 1)) {
+                if (session.protectedIndices.get(open) || scanner.isEscaped(line, open)) {
+                    continue;
+                }
+                final int from = session.macroStart(line, start, open, attributes);
+                if (from < 0 || scanner.isEscaped(line, from)) {
+                    continue;
+                }
+                final var prefix = line.substring(from, open);
+                if (!prefix.startsWith("link:") && !session.isDirectLink(prefix)) {
+                    continue;
+                }
+                final int close = session.macroClose(line, open);
+                if (close < 0) {
+                    break;
+                }
+                if (close + 1 == line.length() || !session.isInlineOptionContentMarker(line.charAt(close + 1))) {
+                    final int labelStart = open + 1;
+                    open = session.linkTextEnd(line, open, close, attributes);
+                    labels.set(labelStart, open);
+                    start = open + 1;
+                }
+            }
+            return labels;
         }
     }
 
@@ -1089,7 +1128,7 @@ private List<Element> parse() {
 
         private boolean math() {
             final var line = context.line();
-            if (!context.broad()) {
+            if (!context.broad() || codeContent) {
                 return false;
             }
             if (line.length() > position + 1 && line.charAt(position + 1) == '$') {
@@ -1256,12 +1295,7 @@ private List<Element> parse() {
             if (bibliographyAnchor() || inlineAnchor() || markdownLink()) {
                 return false;
             }
-            int end = scanner.nextUnescaped(line, ']', position + 1);
-            // A pass payload can contain a literal closing bracket. Only the
-            // surrounding source can close this macro's bracket window.
-            while (end >= 0 && origins != null && protectedIndices.get(end)) {
-                end = scanner.nextUnescaped(line, ']', protectedIndices.nextClearBit(end));
-            }
+            int end = macroClose(line, position);
 
             if (end > 0 && (end == (line.length() - 1) || !isInlineOptionContentMarker(line.charAt(end + 1)))) { // check it is maybe a link
                 final int backward = macros ? macroStart(line, start, position, currentAttributes) : -1;
@@ -1351,7 +1385,8 @@ private List<Element> parse() {
                             to--;
                         }
                         options = program.produceOptions(from, to, source -> bindOptionChannels(linkWindowOptions(
-                                optionParser.parseMacroFields(prefix, source, true).options()), currentAttributes, supportComplexStructures));
+                                optionParser.parseMacroFields(prefix, source, true).options()), currentAttributes, supportComplexStructures),
+                                prefix.startsWith("xref:") ? UnaryOperator.identity() : sibling::unescapeAttributeReferences);
                     } else if (nativeOptions && (origins != null || hasNativeFields(line) ||
                             content.contains("title=") || content.contains("link="))) {
                         final var prefix = optionsPrefix;
@@ -1429,7 +1464,7 @@ private List<Element> parse() {
                             }
                             fieldSource = fieldSource.mapOutside(value -> value.replace("\\]", "]"));
                             var fieldLabel = "xref".equals(type) ? parseOptionLabel(fieldSource.text(), Map.of(), options, currentAttributes,
-                                    supportComplexStructures) : parseLabel(fieldSource.text(), Map.of(), currentAttributes,
+                                    supportComplexStructures, true) : parseLabel(fieldSource.text(), Map.of(), currentAttributes,
                                     supportComplexStructures, fieldSource);
                             if (ordinaryProjection && origins == null) {
                                 fieldLabel = new Paragraph(InlineReplacementStage.finish(fieldLabel.children(), false), fieldLabel.options());
@@ -1453,7 +1488,7 @@ private List<Element> parse() {
                                     final var text = options.get("");
                                     final var linkOptions = merge(options, NOWRAP); // the macro's options are these options
                                     var linkLabel = unwrap(parseOptionLabel(text == null || text.isEmpty() ? label : text,
-                                            linkOptions, options, currentAttributes, supportComplexStructures));
+                                            linkOptions, options, currentAttributes, supportComplexStructures, false));
                                     if (linkLabel.type() == LINK) {
                                         final var l = (Link) linkLabel;
                                         linkLabel = l.label();
@@ -1468,7 +1503,7 @@ private List<Element> parse() {
                         final var label = text == null || text.isEmpty() ?
                                 (optionsPrefix.startsWith(MAILTO) ? optionsPrefix.substring(MAILTO.length()) : optionsPrefix) :
                                 text;
-                        var linkLabel = unwrap(parseOptionLabel(label, merge(options, NOWRAP), options, currentAttributes, supportComplexStructures));
+                        var linkLabel = unwrap(parseOptionLabel(label, merge(options, NOWRAP), options, currentAttributes, supportComplexStructures, false));
                         if (linkLabel.type() == LINK) {
                             final var l = (Link) linkLabel;
                             linkLabel = l.label();
@@ -2129,11 +2164,14 @@ private List<Element> parse() {
 
         private Paragraph parseOptionLabel(final String label, final Map<String, String> labelOptions,
                                            final Map<String, String> options, final Map<String, String> attributes,
-                                           final boolean complex) {
+                                           final boolean complex, final boolean unescapeModeledLabel) {
             final var list = ParsingOptions.optionList(options);
             final var channel = list == null ? null : list.channels().get("");
             if (channel != null && channel.events() != null) {
                 final var modeled = model(channel.events(), new int[1], context);
+                if (!unescapeModeledLabel) {
+                    return new Paragraph(Collections.unmodifiableList(modeled), labelOptions);
+                }
                 final var children = new ArrayList<Element>(modeled.size());
                 for (final var element : modeled) {
                     children.add(element instanceof Text text ?
@@ -2193,6 +2231,16 @@ private List<Element> parse() {
                         new ParsingOptions.OptionList(list.source(), channels, null, null));
             }
             return retained;
+        }
+
+        private int macroClose(final String line, final int open) {
+            int close = scanner.nextUnescaped(line, ']', open + 1);
+            // A pass payload can contain a literal closing bracket. Only the
+            // surrounding source can close this macro's bracket window.
+            while (close >= 0 && origins != null && protectedIndices.get(close)) {
+                close = scanner.nextUnescaped(line, ']', protectedIndices.nextClearBit(close));
+            }
+            return close;
         }
 
         private int linkTextEnd(final String line, final int open, final int firstClose, final Map<String, String> currentAttributes) {

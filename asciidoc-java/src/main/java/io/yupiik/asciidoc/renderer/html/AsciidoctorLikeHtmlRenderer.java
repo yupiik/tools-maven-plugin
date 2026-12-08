@@ -919,7 +919,7 @@ public class AsciidoctorLikeHtmlRenderer implements Visitor<String> {
         final var list = ParsingOptions.optionList(element.options());
         final var channel = list == null ? null : list.channels().get("");
         if (channel != null && channel.events() != null) {
-            writeRetainedEvents(list.program(), channel.events());
+            writeRetainedEvents(list.program(), channel.events(), true);
             builder.append(block ? "</a>\n" : "</a>");
             if (code) {
                 builder.append("</code>");
@@ -3087,7 +3087,8 @@ public class AsciidoctorLikeHtmlRenderer implements Visitor<String> {
             if (event instanceof NormalSubstitutionProgram.Source text) {
                 builder.append(program.originalOptions() ?
                         (capturingOptionValue ? InlineSubstitutionPlan.specialCharacters(text.value()) :
-                                InlineSubstitutionPlan.specialCharacters(text.value()).replace("\"", "&quot;")) :
+                                InlineReplacements.characterReferences(InlineSubstitutionPlan.specialCharacters(text.value()))
+                                        .replace("\"", "&quot;")) :
                         ordinaryText && fieldDepth == 0 ?
                                 (codeDepth > 0 ? parsedCodeText(text.value()) : escape(text.value())) : text.value());
                 if (!text.value().isEmpty()) {

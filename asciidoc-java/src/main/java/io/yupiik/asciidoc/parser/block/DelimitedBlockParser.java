@@ -84,6 +84,7 @@ public final class DelimitedBlockParser {
     private final InlineParser inlineParser;
     private final ParagraphParser paragraphParser;
     private final ListParser listParser;
+    private final BlockClassifier classifier;
     private final CalloutParser calloutParser = new CalloutParser();
     private final ConditionalParser conditionals;
     private final Function<ParsingContext, List<Element>> listItems;
@@ -120,6 +121,7 @@ public final class DelimitedBlockParser {
         this.inlineParser = inlineParser;
         this.paragraphParser = paragraphParser;
         this.listParser = listParser;
+        this.classifier = new BlockClassifier(scanner, sibling);
         this.conditionals = conditionals;
         this.globalAttributes = globals;
         this.broad = broad;
@@ -128,14 +130,15 @@ public final class DelimitedBlockParser {
         this.warning = warning == null ? message -> { } : warning;
     }
 
-    public Listing parseIndentedLiteral(final Reader reader, final String first, final Map<String, String> options,
-                                         final Map<String, String> attributes) {
+    public Listing parseIndentedLiteral(final ParsingContext context, final String first, final Map<String, String> options) {
+        final var reader = context.reader();
+        final var attributes = context.attributes();
         final var lines = new ArrayList<String>();
         lines.add(first);
         String next;
         while ((next = reader.nextLine()) != null && !next.isBlank()) {
-            if (reader.isCommentBlockDelimiter(next)) {
-                // A block comment ends an indented literal paragraph. Let block dispatch skip it.
+            if (reader.isCommentBlockDelimiter(next) || !scanner.isBlank(next.charAt(0)) && endsIndentedLiteral(next, context)) {
+                // Leave column-one block attributes and delimiters for block dispatch.
                 reader.rewind();
                 break;
             }
@@ -154,6 +157,13 @@ public final class DelimitedBlockParser {
         final var value = lines.stream().map(line -> scanner.stripTrailingAscii(line.substring(strip))).collect(joining("\n"));
         return new Listing(subs(value, attributes, SubstitutionParser.resolveBlock(options.get("subs"), VERBATIM_SUBS)),
                 retainVerbatim(value, options, attributes));
+    }
+
+    private boolean endsIndentedLiteral(final String line, final ParsingContext context) {
+        return switch (classifier.probe(line, context).kind()) {
+            case ATTRIBUTES, LITERAL, EXAMPLE, CODE, OPEN, TABLE, PASSTHROUGH, SIDEBAR, QUOTE -> true;
+            default -> false;
+        };
     }
 
     public PassthroughBlock parsePassthrough(final Path enclosingDocument,
@@ -434,7 +444,6 @@ public final class DelimitedBlockParser {
                 .map(level -> {
                     final var buffer = new ArrayList<String>();
                     buffer.add(line.substring(level.name().length() + 1).stripLeading());
-                    final var classifier = new BlockClassifier(scanner, sibling);
                     final var context = ParsingContext.blocks(enclosingDocument, reader, l -> true, resolver,
                             includeState, currentAttributes, true, false, false, false,
                             isListItemReader(reader), broad, false, grammar, grammar.sourceProjector());
