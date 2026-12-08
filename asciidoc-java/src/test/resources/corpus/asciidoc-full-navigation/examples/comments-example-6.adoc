@@ -1,0 +1,9 @@
+* first item
++
+////
+A comment block in a list.
+
+Notice it's attached to the preceding list item.
+////
+
+* second item

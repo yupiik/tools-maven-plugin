@@ -1,0 +1,4 @@
+Quarkus documentation is structured into four distinct content types: concepts, how-tos, tutorials, and references.
+The composition and structure of Quarkus docs follow the Diátaxis systematic documentation framework for technical documentation authoring.
+Each content type resolves a different user need, fulfills a different purpose, and requires a different approach to its creation.
+

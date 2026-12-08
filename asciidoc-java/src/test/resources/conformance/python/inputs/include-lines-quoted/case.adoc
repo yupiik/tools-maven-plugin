@@ -1,0 +1,4 @@
+[listing]
+----
+include::snippet.txt[lines="2..3;5"]
+----

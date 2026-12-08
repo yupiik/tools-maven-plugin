@@ -1,0 +1,41 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">// A single-line comment.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">* first list
+
+//
+
+* second list</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">////
+A comment block.
+
+Notice it's a delimited block.
+////</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[comment]
+--
+A comment block.
+
+Notice it's a delimited block.
+--</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[comment]
+A paragraph comment.
+Like all paragraphs, the lines must be contiguous.
+
+Not a comment.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">* first item
++
+////
+A comment block in a list.
+
+Notice it's attached to the preceding list item.
+////
+
+* second item</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+a|
+cell text
+
+////
+A comment block in a table.
+
+Notice the cell has the "a" (AsciiDoc) style.
+////
+|===</code></pre>

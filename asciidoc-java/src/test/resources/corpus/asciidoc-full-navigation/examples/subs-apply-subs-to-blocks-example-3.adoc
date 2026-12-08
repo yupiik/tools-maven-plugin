@@ -1,0 +1,4 @@
+[source,xml,subs="attributes+"]
+----
+<version>{version}</version>
+----

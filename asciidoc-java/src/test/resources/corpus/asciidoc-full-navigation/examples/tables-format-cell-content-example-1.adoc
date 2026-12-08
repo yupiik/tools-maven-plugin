@@ -1,0 +1,15 @@
+|===
+|Column 1 |Column 2
+
+2*>m|This content is duplicated across two columns (2*) and aligned to the right side of the cell (>).
+
+It's rendered using a monospace font (m).
+
+.3+^.>s|This cell spans 3 rows (`3+`).
+The content is centered horizontally (`+^+`), vertically aligned to the bottom of the cell (`.>`), and styled as strong (`s`).
+e|This content is italicized (`e`).
+
+m|This content is rendered using a monospace font (m).
+
+s|This content is bold (`s`).
+|===

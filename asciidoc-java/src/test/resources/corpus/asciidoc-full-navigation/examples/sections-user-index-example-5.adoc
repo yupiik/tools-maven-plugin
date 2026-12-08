@@ -1,0 +1,5 @@
+=== Create a new Git repository
+
+(((Repository, create)))
+(((Create Git repository)))
+To create a new git repository,

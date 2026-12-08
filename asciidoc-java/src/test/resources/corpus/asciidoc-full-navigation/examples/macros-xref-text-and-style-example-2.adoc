@@ -1,0 +1,4 @@
+== Installation
+
+.Big Cats
+image::big-cats.png[]

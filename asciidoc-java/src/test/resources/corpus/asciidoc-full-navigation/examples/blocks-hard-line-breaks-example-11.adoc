@@ -1,0 +1,5 @@
+= Line Break Doc Title
+:hardbreaks-option:
+
+Rubies are red,
+Topazes are blue.

@@ -1,0 +1,1 @@
+link:{site-url}/assets/mydoc.pdf[get the PDF]

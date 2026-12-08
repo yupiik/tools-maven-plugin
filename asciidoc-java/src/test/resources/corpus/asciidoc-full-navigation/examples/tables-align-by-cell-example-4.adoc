@@ -1,0 +1,8 @@
+[cols="2,1"]
+|===
+|Column Name |Column Name
+
+.>|This content is aligned to the bottom of the cell because the cell specifier includes the `.>` operator.
+|There isn't a vertical alignment operator on this cell specifier, so the cell falls back to the alignment assigned via the column specifier or the default vertical alignment.
+Content is aligned to the top of the cell by default.
+|===

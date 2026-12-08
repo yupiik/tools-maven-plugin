@@ -1,0 +1,1016 @@
+# Baseline tools-maven-plugin 2ea33a5d89d7f73ad8e3f7edea3050a9c185288d
+# Generated with javap -protected against the unmodified baseline library.
+# Only public/protected types are included; private parser implementation types are not API.
+
+# class io.yupiik.asciidoc.model.Admonition
+Compiled from "Admonition.java"
+public final class io.yupiik.asciidoc.model.Admonition extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Admonition(io.yupiik.asciidoc.model.Admonition$Level, io.yupiik.asciidoc.model.Element, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public io.yupiik.asciidoc.model.Admonition$Level level();
+  public io.yupiik.asciidoc.model.Element content();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Admonition$Level
+Compiled from "Admonition.java"
+public final class io.yupiik.asciidoc.model.Admonition$Level extends java.lang.Enum<io.yupiik.asciidoc.model.Admonition$Level> {
+  public static final io.yupiik.asciidoc.model.Admonition$Level NOTE;
+  public static final io.yupiik.asciidoc.model.Admonition$Level TIP;
+  public static final io.yupiik.asciidoc.model.Admonition$Level IMPORTANT;
+  public static final io.yupiik.asciidoc.model.Admonition$Level CAUTION;
+  public static final io.yupiik.asciidoc.model.Admonition$Level WARNING;
+  public static io.yupiik.asciidoc.model.Admonition$Level[] values();
+  public static io.yupiik.asciidoc.model.Admonition$Level valueOf(java.lang.String);
+  public static io.yupiik.asciidoc.model.Admonition$Level byName(java.lang.String);
+}
+
+# class io.yupiik.asciidoc.model.Anchor
+Compiled from "Anchor.java"
+public final class io.yupiik.asciidoc.model.Anchor extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Anchor(java.lang.String, java.lang.String);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String value();
+  public java.lang.String label();
+}
+
+# class io.yupiik.asciidoc.model.Attribute
+Compiled from "Attribute.java"
+public final class io.yupiik.asciidoc.model.Attribute extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Attribute(java.lang.String, java.util.function.Function<java.lang.String, java.util.List<io.yupiik.asciidoc.model.Element>>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String attribute();
+  public java.util.function.Function<java.lang.String, java.util.List<io.yupiik.asciidoc.model.Element>> evaluator();
+}
+
+# class io.yupiik.asciidoc.model.Author
+Compiled from "Author.java"
+public final class io.yupiik.asciidoc.model.Author extends java.lang.Record {
+  public io.yupiik.asciidoc.model.Author(java.lang.String, java.lang.String);
+  public io.yupiik.asciidoc.model.Author(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String name();
+  public java.lang.String mail();
+  public java.lang.String firstname();
+  public java.lang.String middlename();
+  public java.lang.String lastname();
+  public java.lang.String initials();
+}
+
+# class io.yupiik.asciidoc.model.Body
+Compiled from "Body.java"
+public final class io.yupiik.asciidoc.model.Body extends java.lang.Record {
+  public io.yupiik.asciidoc.model.Body(java.util.List<io.yupiik.asciidoc.model.Element>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+}
+
+# class io.yupiik.asciidoc.model.CallOut
+Compiled from "CallOut.java"
+public final class io.yupiik.asciidoc.model.CallOut extends java.lang.Record {
+  public io.yupiik.asciidoc.model.CallOut(int, io.yupiik.asciidoc.model.Element);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int number();
+  public io.yupiik.asciidoc.model.Element text();
+}
+
+# class io.yupiik.asciidoc.model.Code
+Compiled from "Code.java"
+public final class io.yupiik.asciidoc.model.Code extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Code(java.lang.String, java.util.Map<java.lang.String, java.lang.String>, boolean, java.util.List<java.util.List<io.yupiik.asciidoc.model.CallOut>>);
+  public java.util.List<io.yupiik.asciidoc.model.CallOut> callOuts();
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String value();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+  public boolean inline();
+  public java.util.List<java.util.List<io.yupiik.asciidoc.model.CallOut>> lineCallOuts();
+}
+
+# class io.yupiik.asciidoc.model.ConditionalBlock
+Compiled from "ConditionalBlock.java"
+public final class io.yupiik.asciidoc.model.ConditionalBlock extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.ConditionalBlock(java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context>, java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.ConditionalBlock(java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context>, java.util.List<io.yupiik.asciidoc.model.Element>, java.util.List<io.yupiik.asciidoc.model.ConditionalBlock>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context> evaluator();
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.List<io.yupiik.asciidoc.model.ConditionalBlock> elseBranches();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.ConditionalBlock$Context
+Compiled from "ConditionalBlock.java"
+public interface io.yupiik.asciidoc.model.ConditionalBlock$Context {
+  public abstract java.lang.String attribute(java.lang.String);
+}
+
+# class io.yupiik.asciidoc.model.ConditionalBlock$Ifdef
+Compiled from "ConditionalBlock.java"
+public final class io.yupiik.asciidoc.model.ConditionalBlock$Ifdef extends java.lang.Record implements java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context> {
+  public io.yupiik.asciidoc.model.ConditionalBlock$Ifdef(java.lang.String);
+  public boolean test(io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String attribute();
+  public boolean test(java.lang.Object);
+}
+
+# class io.yupiik.asciidoc.model.ConditionalBlock$Ifeval
+Compiled from "ConditionalBlock.java"
+public final class io.yupiik.asciidoc.model.ConditionalBlock$Ifeval extends java.lang.Record implements java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context> {
+  public io.yupiik.asciidoc.model.ConditionalBlock$Ifeval(java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context>);
+  public boolean test(io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context> evaluator();
+  public boolean test(java.lang.Object);
+}
+
+# class io.yupiik.asciidoc.model.ConditionalBlock$Ifndef
+Compiled from "ConditionalBlock.java"
+public final class io.yupiik.asciidoc.model.ConditionalBlock$Ifndef extends java.lang.Record implements java.util.function.Predicate<io.yupiik.asciidoc.model.ConditionalBlock$Context> {
+  public io.yupiik.asciidoc.model.ConditionalBlock$Ifndef(java.lang.String);
+  public boolean test(io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String attribute();
+  public boolean test(java.lang.Object);
+}
+
+# class io.yupiik.asciidoc.model.DescriptionList
+Compiled from "DescriptionList.java"
+public final class io.yupiik.asciidoc.model.DescriptionList extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.DescriptionList(java.util.Map<io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Map<io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Document
+Compiled from "Document.java"
+public final class io.yupiik.asciidoc.model.Document extends java.lang.Record {
+  public io.yupiik.asciidoc.model.Document(io.yupiik.asciidoc.model.Header, io.yupiik.asciidoc.model.Body);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public io.yupiik.asciidoc.model.Header header();
+  public io.yupiik.asciidoc.model.Body body();
+}
+
+# class io.yupiik.asciidoc.model.Element
+Compiled from "Element.java"
+public interface io.yupiik.asciidoc.model.Element {
+  public abstract io.yupiik.asciidoc.model.Element$ElementType type();
+}
+
+# class io.yupiik.asciidoc.model.Element$ElementType
+Compiled from "Element.java"
+public final class io.yupiik.asciidoc.model.Element$ElementType extends java.lang.Enum<io.yupiik.asciidoc.model.Element$ElementType> {
+  public static final io.yupiik.asciidoc.model.Element$ElementType ATTRIBUTE;
+  public static final io.yupiik.asciidoc.model.Element$ElementType PARAGRAPH;
+  public static final io.yupiik.asciidoc.model.Element$ElementType SECTION;
+  public static final io.yupiik.asciidoc.model.Element$ElementType LINE_BREAK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType PAGE_BREAK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType CODE;
+  public static final io.yupiik.asciidoc.model.Element$ElementType UNORDERED_LIST;
+  public static final io.yupiik.asciidoc.model.Element$ElementType ORDERED_LIST;
+  public static final io.yupiik.asciidoc.model.Element$ElementType DESCRIPTION_LIST;
+  public static final io.yupiik.asciidoc.model.Element$ElementType LINK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType TEXT;
+  public static final io.yupiik.asciidoc.model.Element$ElementType LISTING;
+  public static final io.yupiik.asciidoc.model.Element$ElementType MACRO;
+  public static final io.yupiik.asciidoc.model.Element$ElementType ADMONITION;
+  public static final io.yupiik.asciidoc.model.Element$ElementType ANCHOR;
+  public static final io.yupiik.asciidoc.model.Element$ElementType TABLE;
+  public static final io.yupiik.asciidoc.model.Element$ElementType OPEN_BLOCK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType QUOTE;
+  public static final io.yupiik.asciidoc.model.Element$ElementType PASS_BLOCK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType CONDITIONAL_BLOCK;
+  public static final io.yupiik.asciidoc.model.Element$ElementType HORIZONTAL_RULE;
+  public static final io.yupiik.asciidoc.model.Element$ElementType FLOATING_TITLE;
+  public static io.yupiik.asciidoc.model.Element$ElementType[] values();
+  public static io.yupiik.asciidoc.model.Element$ElementType valueOf(java.lang.String);
+}
+
+# class io.yupiik.asciidoc.model.FloatingTitle
+Compiled from "FloatingTitle.java"
+public final class io.yupiik.asciidoc.model.FloatingTitle extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.FloatingTitle(int, io.yupiik.asciidoc.model.Element, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int level();
+  public io.yupiik.asciidoc.model.Element title();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Header
+Compiled from "Header.java"
+public final class io.yupiik.asciidoc.model.Header extends java.lang.Record {
+  public io.yupiik.asciidoc.model.Header(java.lang.String, java.util.List<io.yupiik.asciidoc.model.Author>, io.yupiik.asciidoc.model.Revision, java.util.Map<java.lang.String, java.lang.String>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String title();
+  public java.util.List<io.yupiik.asciidoc.model.Author> author();
+  public io.yupiik.asciidoc.model.Revision revision();
+  public java.util.Map<java.lang.String, java.lang.String> attributes();
+}
+
+# class io.yupiik.asciidoc.model.HorizontalRule
+Compiled from "HorizontalRule.java"
+public final class io.yupiik.asciidoc.model.HorizontalRule extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.HorizontalRule(java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.LineBreak
+Compiled from "LineBreak.java"
+public final class io.yupiik.asciidoc.model.LineBreak extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.LineBreak();
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+}
+
+# class io.yupiik.asciidoc.model.Link
+Compiled from "Link.java"
+public final class io.yupiik.asciidoc.model.Link extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Link(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Link(java.lang.String, io.yupiik.asciidoc.model.Element, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String url();
+  public io.yupiik.asciidoc.model.Element label();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Listing
+Compiled from "Listing.java"
+public final class io.yupiik.asciidoc.model.Listing extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Listing(java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String value();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Macro
+Compiled from "Macro.java"
+public final class io.yupiik.asciidoc.model.Macro extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Macro(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, boolean);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String name();
+  public java.lang.String label();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+  public boolean inline();
+}
+
+# class io.yupiik.asciidoc.model.OpenBlock
+Compiled from "OpenBlock.java"
+public final class io.yupiik.asciidoc.model.OpenBlock extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.OpenBlock(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.OrderedList
+Compiled from "OrderedList.java"
+public final class io.yupiik.asciidoc.model.OrderedList extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.OrderedList(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.PageBreak
+Compiled from "PageBreak.java"
+public final class io.yupiik.asciidoc.model.PageBreak extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.PageBreak(java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Paragraph
+Compiled from "Paragraph.java"
+public final class io.yupiik.asciidoc.model.Paragraph extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Paragraph(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.PassthroughBlock
+Compiled from "PassthroughBlock.java"
+public final class io.yupiik.asciidoc.model.PassthroughBlock extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.PassthroughBlock(java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String value();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Quote
+Compiled from "Quote.java"
+public final class io.yupiik.asciidoc.model.Quote extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Quote(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Revision
+Compiled from "Revision.java"
+public final class io.yupiik.asciidoc.model.Revision extends java.lang.Record {
+  public io.yupiik.asciidoc.model.Revision(java.lang.String, java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String number();
+  public java.lang.String date();
+  public java.lang.String revmark();
+}
+
+# class io.yupiik.asciidoc.model.Section
+Compiled from "Section.java"
+public final class io.yupiik.asciidoc.model.Section extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Section(int, io.yupiik.asciidoc.model.Element, java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int level();
+  public io.yupiik.asciidoc.model.Element title();
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Table
+Compiled from "Table.java"
+public final class io.yupiik.asciidoc.model.Table extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Table(java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>>, java.util.Map<java.lang.String, java.lang.String>, java.util.List<io.yupiik.asciidoc.model.Table$ColumnSpec>);
+  public io.yupiik.asciidoc.model.Table(java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public io.yupiik.asciidoc.model.Table$ColumnSpec column(int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>> elements();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+  public java.util.List<io.yupiik.asciidoc.model.Table$ColumnSpec> columns();
+}
+
+# class io.yupiik.asciidoc.model.Table$ColumnSpec
+Compiled from "Table.java"
+public final class io.yupiik.asciidoc.model.Table$ColumnSpec extends java.lang.Record {
+  public static final int AUTOWIDTH;
+  public io.yupiik.asciidoc.model.Table$ColumnSpec(int, java.lang.String, java.lang.String, int, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int multiplier();
+  public java.lang.String halign();
+  public java.lang.String valign();
+  public int width();
+  public java.lang.String style();
+}
+
+# class io.yupiik.asciidoc.model.Text
+Compiled from "Text.java"
+public final class io.yupiik.asciidoc.model.Text extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.Text(java.util.List<io.yupiik.asciidoc.model.Text$Style>, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Text$Style> style();
+  public java.lang.String value();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.model.Text$Style
+Compiled from "Text.java"
+public final class io.yupiik.asciidoc.model.Text$Style extends java.lang.Enum<io.yupiik.asciidoc.model.Text$Style> {
+  public static final io.yupiik.asciidoc.model.Text$Style BOLD;
+  public static final io.yupiik.asciidoc.model.Text$Style ITALIC;
+  public static final io.yupiik.asciidoc.model.Text$Style EMPHASIS;
+  public static final io.yupiik.asciidoc.model.Text$Style MARK;
+  public static final io.yupiik.asciidoc.model.Text$Style SUB;
+  public static final io.yupiik.asciidoc.model.Text$Style SUP;
+  public static final io.yupiik.asciidoc.model.Text$Style STRIKETHROUGH;
+  public static final java.util.List<io.yupiik.asciidoc.model.Text$Style> VALUES;
+  public static io.yupiik.asciidoc.model.Text$Style[] values();
+  public static io.yupiik.asciidoc.model.Text$Style valueOf(java.lang.String);
+}
+
+# class io.yupiik.asciidoc.model.UnOrderedList
+Compiled from "UnOrderedList.java"
+public final class io.yupiik.asciidoc.model.UnOrderedList extends java.lang.Record implements io.yupiik.asciidoc.model.Element {
+  public io.yupiik.asciidoc.model.UnOrderedList(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.model.Element$ElementType type();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<io.yupiik.asciidoc.model.Element> children();
+  public java.util.Map<java.lang.String, java.lang.String> options();
+}
+
+# class io.yupiik.asciidoc.parser.Parser
+Compiled from "Parser.java"
+public class io.yupiik.asciidoc.parser.Parser {
+  public static final java.lang.String PASS_SUBS_OPTION;
+  public io.yupiik.asciidoc.parser.Parser(io.yupiik.asciidoc.parser.Parser$Configuration);
+  protected io.yupiik.asciidoc.parser.Parser(io.yupiik.asciidoc.parser.Parser$Configuration, io.yupiik.asciidoc.parser.internal.TextScanner);
+  protected io.yupiik.asciidoc.parser.ConditionalParser newConditionalParser(io.yupiik.asciidoc.parser.internal.TextScanner, io.yupiik.asciidoc.parser.internal.ParserSibling, java.util.Map<java.lang.String, java.lang.String>, java.util.function.Consumer<java.lang.String>);
+  public io.yupiik.asciidoc.parser.Parser(java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.parser.Parser();
+  public io.yupiik.asciidoc.model.Document parse(java.lang.String, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Document parse(java.nio.file.Path, java.io.BufferedReader, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Document parse(java.io.BufferedReader, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Document parse(java.nio.file.Path, java.util.List<java.lang.String>, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Document parse(java.util.List<java.lang.String>, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Header parseHeader(io.yupiik.asciidoc.parser.internal.Reader);
+  public io.yupiik.asciidoc.model.Header parseHeader(io.yupiik.asciidoc.parser.internal.Reader, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Header parseHeader(java.nio.file.Path, io.yupiik.asciidoc.parser.internal.Reader, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Body parseBody(java.lang.String, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Body parseBody(java.io.BufferedReader, io.yupiik.asciidoc.parser.Parser$ParserContext);
+  public io.yupiik.asciidoc.model.Body parseBody(io.yupiik.asciidoc.parser.internal.Reader, io.yupiik.asciidoc.parser.resolver.ContentResolver);
+  public io.yupiik.asciidoc.model.Body parseBody(io.yupiik.asciidoc.parser.internal.Reader, io.yupiik.asciidoc.parser.resolver.ContentResolver, java.util.Map<java.lang.String, java.lang.String>);
+  protected java.util.List<io.yupiik.asciidoc.model.Table$ColumnSpec> parseColumnSpecs(java.lang.String);
+  protected java.util.List<io.yupiik.asciidoc.model.Element> doInclude(java.nio.file.Path, io.yupiik.asciidoc.model.Macro, io.yupiik.asciidoc.parser.resolver.ContentResolver, io.yupiik.asciidoc.parser.internal.IncludeState, java.util.Map<java.lang.String, java.lang.String>, boolean);
+  protected java.util.List<io.yupiik.asciidoc.model.Element> doInclude(java.nio.file.Path, io.yupiik.asciidoc.model.Macro, io.yupiik.asciidoc.parser.resolver.ContentResolver, io.yupiik.asciidoc.parser.internal.IncludeState, java.util.Map<java.lang.String, java.lang.String>, boolean, io.yupiik.asciidoc.parser.internal.Reader);
+  protected boolean isAnchor(io.yupiik.asciidoc.model.Text);
+  protected io.yupiik.asciidoc.parser.internal.Reader subReader(io.yupiik.asciidoc.parser.internal.Reader, java.nio.file.Path, java.util.List<java.lang.String>);
+  protected void reportSource(io.yupiik.asciidoc.parser.SourceListener, java.util.List<io.yupiik.asciidoc.model.Element>, java.util.List<io.yupiik.asciidoc.parser.SourceSpan>);
+  protected io.yupiik.asciidoc.parser.SourceSpan sourceSpan(io.yupiik.asciidoc.parser.internal.Reader, int, int);
+}
+
+# class io.yupiik.asciidoc.parser.Parser$Configuration
+Compiled from "Parser.java"
+public class io.yupiik.asciidoc.parser.Parser$Configuration {
+  public io.yupiik.asciidoc.parser.Parser$Configuration();
+  public io.yupiik.asciidoc.parser.Parser$Configuration setGlobalAttributes(java.util.Map<java.lang.String, java.lang.String>);
+  public io.yupiik.asciidoc.parser.Parser$Configuration setWarning(java.util.function.Consumer<java.lang.String>);
+  public java.util.Map<java.lang.String, java.lang.String> getGlobalAttributes();
+  public java.util.function.Consumer<java.lang.String> getWarning();
+}
+
+# class io.yupiik.asciidoc.parser.Parser$ParserContext
+Compiled from "Parser.java"
+public final class io.yupiik.asciidoc.parser.Parser$ParserContext extends java.lang.Record {
+  public io.yupiik.asciidoc.parser.Parser$ParserContext(io.yupiik.asciidoc.parser.resolver.ContentResolver);
+  public io.yupiik.asciidoc.parser.Parser$ParserContext(io.yupiik.asciidoc.parser.resolver.ContentResolver, io.yupiik.asciidoc.parser.SourceListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public io.yupiik.asciidoc.parser.resolver.ContentResolver resolver();
+  public io.yupiik.asciidoc.parser.SourceListener sourceListener();
+}
+
+# class io.yupiik.asciidoc.parser.resolver.ContentResolver
+Compiled from "ContentResolver.java"
+public interface io.yupiik.asciidoc.parser.resolver.ContentResolver {
+  public abstract java.util.Optional<java.util.List<java.lang.String>> resolve(java.lang.String, java.nio.charset.Charset);
+  public static io.yupiik.asciidoc.parser.resolver.ContentResolver of(java.nio.file.Path);
+}
+
+# class io.yupiik.asciidoc.parser.resolver.RelativeContentResolver
+Compiled from "RelativeContentResolver.java"
+public interface io.yupiik.asciidoc.parser.resolver.RelativeContentResolver extends io.yupiik.asciidoc.parser.resolver.ContentResolver {
+  public default java.util.Optional<java.util.List<java.lang.String>> resolve(java.lang.String, java.nio.charset.Charset);
+  public abstract java.util.Optional<io.yupiik.asciidoc.parser.resolver.RelativeContentResolver$Resolved> resolve(java.nio.file.Path, java.lang.String, java.nio.charset.Charset);
+  public static io.yupiik.asciidoc.parser.resolver.RelativeContentResolver of(java.nio.file.Path);
+}
+
+# class io.yupiik.asciidoc.parser.resolver.RelativeContentResolver$Resolved
+Compiled from "RelativeContentResolver.java"
+public final class io.yupiik.asciidoc.parser.resolver.RelativeContentResolver$Resolved extends java.lang.Record {
+  public io.yupiik.asciidoc.parser.resolver.RelativeContentResolver$Resolved(java.nio.file.Path, java.util.List<java.lang.String>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.nio.file.Path path();
+  public java.util.List<java.lang.String> content();
+}
+
+# class io.yupiik.asciidoc.parser.SourceListener
+Compiled from "SourceListener.java"
+public interface io.yupiik.asciidoc.parser.SourceListener {
+  public abstract void onElement(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.parser.SourceSpan);
+}
+
+# class io.yupiik.asciidoc.parser.SourceSpan
+Compiled from "SourceSpan.java"
+public final class io.yupiik.asciidoc.parser.SourceSpan extends java.lang.Record {
+  public io.yupiik.asciidoc.parser.SourceSpan(java.nio.file.Path, int, int, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.nio.file.Path file();
+  public int startLine();
+  public int endLine();
+  public java.lang.String source();
+}
+
+# class io.yupiik.asciidoc.renderer.DelegatingVisitor
+Compiled from "DelegatingVisitor.java"
+public class io.yupiik.asciidoc.renderer.DelegatingVisitor<T> implements io.yupiik.asciidoc.renderer.Visitor<T> {
+  protected final io.yupiik.asciidoc.renderer.Visitor<T> delegate;
+  public io.yupiik.asciidoc.renderer.DelegatingVisitor(io.yupiik.asciidoc.renderer.Visitor<T>);
+  public void visit(io.yupiik.asciidoc.model.Document);
+  public void visitHeader(io.yupiik.asciidoc.model.Header);
+  public void visitBody(io.yupiik.asciidoc.model.Body);
+  public void visitElement(io.yupiik.asciidoc.model.Element);
+  public void visitConditionalBlock(io.yupiik.asciidoc.model.ConditionalBlock);
+  public io.yupiik.asciidoc.model.ConditionalBlock$Context context();
+  public void visitSection(io.yupiik.asciidoc.model.Section);
+  public void visitParagraph(io.yupiik.asciidoc.model.Paragraph);
+  public void visitLineBreak(io.yupiik.asciidoc.model.LineBreak);
+  public void visitText(io.yupiik.asciidoc.model.Text);
+  public void visitCode(io.yupiik.asciidoc.model.Code);
+  public void visitLink(io.yupiik.asciidoc.model.Link);
+  public void visitUnOrderedList(io.yupiik.asciidoc.model.UnOrderedList);
+  public void visitOrderedList(io.yupiik.asciidoc.model.OrderedList);
+  public void visitDescriptionList(io.yupiik.asciidoc.model.DescriptionList);
+  public void visitMacro(io.yupiik.asciidoc.model.Macro);
+  public void visitAdmonition(io.yupiik.asciidoc.model.Admonition);
+  public void visitAnchor(io.yupiik.asciidoc.model.Anchor);
+  public void visitTable(io.yupiik.asciidoc.model.Table);
+  public void visitQuote(io.yupiik.asciidoc.model.Quote);
+  public void visitOpenBlock(io.yupiik.asciidoc.model.OpenBlock);
+  public void visitPassthroughBlock(io.yupiik.asciidoc.model.PassthroughBlock);
+  public void visitRevision(java.lang.String, java.lang.String, java.lang.String);
+  public void visitAuthor(java.lang.String, java.lang.String);
+  public void visitAttribute(io.yupiik.asciidoc.model.Attribute);
+  public void visitTitle(java.lang.String);
+  public T result();
+}
+
+# class io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer
+Compiled from "AsciidoctorLikeHtmlRenderer.java"
+public class io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer implements io.yupiik.asciidoc.renderer.Visitor<java.lang.String> {
+  protected final java.lang.StringBuilder builder;
+  protected final io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration configuration;
+  protected final io.yupiik.asciidoc.renderer.VisitorSibling sibling;
+  protected final boolean dataUri;
+  protected final io.yupiik.asciidoc.renderer.uri.DataResolver resolver;
+  protected final io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$State state;
+  protected final io.yupiik.asciidoc.parser.Parser subParser;
+  protected final io.yupiik.asciidoc.parser.resolver.ContentResolver subResolver;
+  protected boolean usesMermaid;
+  public static final java.lang.String UNKNOWN_MACRO_ATTRIBUTE;
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer();
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer(io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer(io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration, io.yupiik.asciidoc.renderer.VisitorSibling);
+  public void visitBody(io.yupiik.asciidoc.model.Body);
+  public void visitConditionalBlock(io.yupiik.asciidoc.model.ConditionalBlock);
+  public io.yupiik.asciidoc.model.ConditionalBlock$Context context();
+  public void visitElement(io.yupiik.asciidoc.model.Element);
+  public void visit(io.yupiik.asciidoc.model.Document);
+  public void visitAdmonition(io.yupiik.asciidoc.model.Admonition);
+  public void visitParagraph(io.yupiik.asciidoc.model.Paragraph);
+  public void visitHeader(io.yupiik.asciidoc.model.Header);
+  public void visitSection(io.yupiik.asciidoc.model.Section);
+  public void visitFloatingTitle(io.yupiik.asciidoc.model.FloatingTitle);
+  public void visitHorizontalRule(io.yupiik.asciidoc.model.HorizontalRule);
+  public void visitLineBreak(io.yupiik.asciidoc.model.LineBreak);
+  public void visitPageBreak(io.yupiik.asciidoc.model.PageBreak);
+  public void visitLink(io.yupiik.asciidoc.model.Link);
+  public void visitDescriptionList(io.yupiik.asciidoc.model.DescriptionList);
+  public void visitUnOrderedList(io.yupiik.asciidoc.model.UnOrderedList);
+  public void visitOrderedList(io.yupiik.asciidoc.model.OrderedList);
+  protected void stackChain(java.util.List<io.yupiik.asciidoc.model.Element>, java.lang.Runnable);
+  protected void visitListElements(java.util.List<io.yupiik.asciidoc.model.Element>, java.util.Map<java.lang.String, java.lang.String>);
+  public void visitText(io.yupiik.asciidoc.model.Text);
+  protected void writeStyledText(io.yupiik.asciidoc.model.Text, boolean);
+  protected void visitStyledSpan(io.yupiik.asciidoc.model.Paragraph, java.util.List<io.yupiik.asciidoc.model.Text$Style>);
+  protected java.util.Map<java.lang.String, java.lang.String> withoutStyles(java.util.Map<java.lang.String, java.lang.String>, java.util.List<io.yupiik.asciidoc.model.Text$Style>);
+  protected boolean isSpan(java.util.List<io.yupiik.asciidoc.model.Text$Style>, java.util.Map<java.lang.String, java.lang.String>);
+  protected void writeStyleStart(java.util.List<io.yupiik.asciidoc.model.Text$Style>, java.util.Map<java.lang.String, java.lang.String>, boolean);
+  protected void writeStyleEnd(java.util.List<io.yupiik.asciidoc.model.Text$Style>, java.util.Map<java.lang.String, java.lang.String>);
+  public void visitCode(io.yupiik.asciidoc.model.Code);
+  protected void visitCallOutText(io.yupiik.asciidoc.model.CallOut);
+  public void visitTable(io.yupiik.asciidoc.model.Table);
+  public void visitQuote(io.yupiik.asciidoc.model.Quote);
+  public void visitAnchor(io.yupiik.asciidoc.model.Anchor);
+  public void visitPassthroughBlock(io.yupiik.asciidoc.model.PassthroughBlock);
+  public void visitOpenBlock(io.yupiik.asciidoc.model.OpenBlock);
+  public void visitAttribute(io.yupiik.asciidoc.model.Attribute);
+  public void visitListing(io.yupiik.asciidoc.model.Listing);
+  public java.lang.String result();
+  public void visitMacro(io.yupiik.asciidoc.model.Macro);
+  protected void visitPreprocessorDirective(io.yupiik.asciidoc.model.Macro);
+  protected void visitLinkMacro(io.yupiik.asciidoc.model.Macro);
+  protected void visitMermaid(io.yupiik.asciidoc.model.Listing);
+  protected void afterBodyStart();
+  protected void beforeBodyEnd();
+  protected void beforeHeadEnd();
+  protected void visitToc(io.yupiik.asciidoc.model.Body);
+  protected java.lang.String crossReferenceTarget(io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference);
+  protected void visitXref(io.yupiik.asciidoc.model.Macro);
+  protected boolean isBlockLink();
+  protected java.lang.String crossReferenceText(io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference, java.lang.String);
+  protected io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer nested();
+  protected void visitImage(io.yupiik.asciidoc.model.Macro);
+  protected void visitAudio(io.yupiik.asciidoc.model.Macro);
+  protected void visitVideo(io.yupiik.asciidoc.model.Macro);
+  protected void visitPassthroughInline(io.yupiik.asciidoc.model.Macro);
+  protected void visitBtn(io.yupiik.asciidoc.model.Macro);
+  protected void visitKbd(io.yupiik.asciidoc.model.Macro);
+  protected void visitMenu(io.yupiik.asciidoc.model.Macro);
+  protected void visitFootnote(io.yupiik.asciidoc.model.Macro);
+  protected void visitIcon(io.yupiik.asciidoc.model.Macro);
+  protected void visitStem(io.yupiik.asciidoc.model.Macro);
+  protected void writeCommonAttributes(java.util.Map<java.lang.String, java.lang.String>, java.util.function.Function<java.lang.String, java.lang.String>);
+  protected void handlePreamble(boolean, io.yupiik.asciidoc.model.Element, java.lang.Runnable);
+  protected void writeBlockTitle(java.util.Map<java.lang.String, java.lang.String>);
+  protected void writeTableCell(java.lang.String, io.yupiik.asciidoc.model.Element, java.lang.String, java.lang.String);
+  protected boolean isInline(io.yupiik.asciidoc.model.Element);
+  protected java.lang.String cellHalign(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.Table$ColumnSpec);
+  protected java.lang.String cellValign(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.Table$ColumnSpec);
+  protected java.lang.String alignmentClasses(java.lang.String, java.lang.String);
+  protected void onMissingMacro(io.yupiik.asciidoc.model.Macro);
+  protected io.yupiik.asciidoc.renderer.UnknownMacro unknownMacro();
+  protected java.lang.String highlightCallOuts(java.util.List<io.yupiik.asciidoc.model.CallOut>, java.lang.String);
+  protected java.lang.String callOutMarker(java.lang.String, int, boolean);
+  protected io.yupiik.asciidoc.renderer.html.FontHandler fontHandler();
+  protected io.yupiik.asciidoc.renderer.html.FontHandlers fontHandlers();
+  protected java.lang.String icons();
+  protected java.lang.String escape(java.lang.String);
+  protected java.lang.String attr(java.lang.String, java.lang.String);
+  protected java.lang.String attr(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  protected java.lang.String attr(java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  protected io.yupiik.asciidoc.model.Element unwrapKeptParagraph(io.yupiik.asciidoc.model.Element);
+  protected boolean isList(io.yupiik.asciidoc.model.Element$ElementType);
+  protected java.lang.String extractPlainText(io.yupiik.asciidoc.model.Element);
+  protected java.util.Map<java.lang.String, java.lang.String> buildXrefCatalog(java.util.List<io.yupiik.asciidoc.model.Element>);
+  protected void ensureXrefCatalog();
+  public java.lang.Object result();
+}
+
+# class io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration
+Compiled from "AsciidoctorLikeHtmlRenderer.java"
+public class io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration {
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration();
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setFontHandler(io.yupiik.asciidoc.renderer.html.FontHandler);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setUnknownMacro(io.yupiik.asciidoc.renderer.UnknownMacro);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setDataUriForAscii2Svg(boolean);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setSectionTag(java.lang.String);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setSectionIdOnTitle(boolean);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setSkipGlobalContentWrapper(boolean);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setSkipSectionBody(boolean);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setSupportDataAttributes(boolean);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setResolver(io.yupiik.asciidoc.renderer.uri.DataResolver);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setAssetsBase(java.nio.file.Path);
+  public io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer$Configuration setAttributes(java.util.Map<java.lang.String, java.lang.String>);
+  public java.lang.String getSectionTag();
+  public boolean isSectionIdOnTitle();
+  public boolean isDataUriForAscii2Svg();
+  public boolean isSkipSectionBody();
+  public boolean isSkipGlobalContentWrapper();
+  public boolean isSupportDataAttributes();
+  public io.yupiik.asciidoc.renderer.uri.DataResolver getResolver();
+  public java.nio.file.Path getAssetsBase();
+  public java.util.Map<java.lang.String, java.lang.String> getAttributes();
+  public io.yupiik.asciidoc.renderer.UnknownMacro getUnknownMacro();
+  public io.yupiik.asciidoc.renderer.html.FontHandler getFontHandler();
+}
+
+# class io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer
+Compiled from "GithubFlavoredMarkdownRenderer.java"
+public class io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer implements io.yupiik.asciidoc.renderer.Visitor<java.lang.String> {
+  protected static final java.lang.String MARKUP_CHARACTERS;
+  protected final io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration configuration;
+  protected final io.yupiik.asciidoc.renderer.VisitorSibling sibling;
+  protected final io.yupiik.asciidoc.parser.internal.TextScanner scanner;
+  protected final io.yupiik.asciidoc.renderer.VisitorState state;
+  protected java.lang.StringBuilder builder;
+  public static final java.lang.String UNKNOWN_MACRO_ATTRIBUTE;
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer();
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer(io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration);
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer(io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration, io.yupiik.asciidoc.renderer.VisitorSibling);
+  protected io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer(io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration, io.yupiik.asciidoc.renderer.VisitorSibling, io.yupiik.asciidoc.parser.internal.TextScanner);
+  public void visit(io.yupiik.asciidoc.model.Document);
+  public void visitTitle(java.lang.String);
+  public void visitBody(io.yupiik.asciidoc.model.Body);
+  protected void toc(java.lang.String, java.lang.String);
+  protected void renderChildren(java.util.List<io.yupiik.asciidoc.model.Element>);
+  protected void renderSegments(java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>>);
+  protected java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>> segments(java.util.List<io.yupiik.asciidoc.model.Element>, boolean);
+  protected java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>> splitParagraphRun(java.util.List<io.yupiik.asciidoc.model.Element>);
+  protected java.util.List<java.util.List<io.yupiik.asciidoc.model.Element>> splitBlockRun(java.util.List<io.yupiik.asciidoc.model.Element>);
+  protected boolean endsWithWhitespace(io.yupiik.asciidoc.model.Text);
+  protected boolean startsWithWhitespaceOrPunctuation(io.yupiik.asciidoc.model.Text);
+  protected void paragraph(java.lang.String);
+  public io.yupiik.asciidoc.model.ConditionalBlock$Context context();
+  public java.lang.String result();
+  public void visitSection(io.yupiik.asciidoc.model.Section);
+  public void visitFloatingTitle(io.yupiik.asciidoc.model.FloatingTitle);
+  protected void heading(int, io.yupiik.asciidoc.model.Element, java.util.Map<java.lang.String, java.lang.String>);
+  protected void anchor(java.lang.String);
+  protected void blockAnchor(java.util.Map<java.lang.String, java.lang.String>);
+  public void visitParagraph(io.yupiik.asciidoc.model.Paragraph);
+  public void visitText(io.yupiik.asciidoc.model.Text);
+  public void visitLink(io.yupiik.asciidoc.model.Link);
+  public void visitAnchor(io.yupiik.asciidoc.model.Anchor);
+  public void visitLineBreak(io.yupiik.asciidoc.model.LineBreak);
+  public void visitAttribute(io.yupiik.asciidoc.model.Attribute);
+  public void visitCode(io.yupiik.asciidoc.model.Code);
+  protected java.lang.String withCallOutMarkers(io.yupiik.asciidoc.model.Code);
+  public void visitListing(io.yupiik.asciidoc.model.Listing);
+  protected java.lang.String fenceInfo(java.util.Map<java.lang.String, java.lang.String>);
+  protected void fence(java.lang.String, java.lang.String);
+  protected int longestBacktickRun(java.lang.String);
+  protected void blockTitle(java.util.Map<java.lang.String, java.lang.String>);
+  public void visitUnOrderedList(io.yupiik.asciidoc.model.UnOrderedList);
+  public void visitOrderedList(io.yupiik.asciidoc.model.OrderedList);
+  protected void renderList(java.util.List<io.yupiik.asciidoc.model.Element>, boolean, java.util.Map<java.lang.String, java.lang.String>);
+  protected void listItem(java.lang.String, io.yupiik.asciidoc.model.Element);
+  protected java.lang.String checkbox(io.yupiik.asciidoc.model.Element);
+  public void visitDescriptionList(io.yupiik.asciidoc.model.DescriptionList);
+  public void visitAdmonition(io.yupiik.asciidoc.model.Admonition);
+  protected void alert(io.yupiik.asciidoc.model.Admonition$Level, java.util.Map<java.lang.String, java.lang.String>, java.util.List<io.yupiik.asciidoc.model.Element>);
+  public void visitOpenBlock(io.yupiik.asciidoc.model.OpenBlock);
+  public void visitQuote(io.yupiik.asciidoc.model.Quote);
+  public void visitTable(io.yupiik.asciidoc.model.Table);
+  protected java.lang.String cell(io.yupiik.asciidoc.model.Element);
+  public void visitPassthroughBlock(io.yupiik.asciidoc.model.PassthroughBlock);
+  public void visitHorizontalRule(io.yupiik.asciidoc.model.HorizontalRule);
+  public void visitPageBreak(io.yupiik.asciidoc.model.PageBreak);
+  public void visitConditionalBlock(io.yupiik.asciidoc.model.ConditionalBlock);
+  public void visitMacro(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String inline(io.yupiik.asciidoc.model.Element);
+  protected void appendInline(java.util.List<io.yupiik.asciidoc.model.Element>, io.yupiik.asciidoc.model.Element, java.lang.StringBuilder);
+  protected java.lang.String text(io.yupiik.asciidoc.model.Text);
+  protected java.lang.String styledSpan(io.yupiik.asciidoc.model.Paragraph, java.util.List<io.yupiik.asciidoc.model.Text$Style>, java.lang.CharSequence, io.yupiik.asciidoc.model.Element);
+  protected boolean endsGlued(java.lang.CharSequence);
+  protected boolean startsGlued(io.yupiik.asciidoc.model.Element);
+  protected boolean startsWithMarker(java.util.List<io.yupiik.asciidoc.model.Text$Style>);
+  protected java.lang.String styled(java.lang.String, java.util.List<io.yupiik.asciidoc.model.Text$Style>);
+  protected java.lang.String htmlStyled(java.lang.String, java.util.List<io.yupiik.asciidoc.model.Text$Style>);
+  protected java.lang.String idAnchor(java.util.Map<java.lang.String, java.lang.String>);
+  protected java.lang.String inlineCode(java.lang.String);
+  protected java.lang.String link(io.yupiik.asciidoc.model.Link);
+  protected java.lang.String escapeText(java.lang.String);
+  protected boolean isEmphasisUnderscore(java.lang.String, int);
+  protected java.lang.String escapeLineStarts(java.lang.String);
+  protected java.lang.String escapeBlockStart(java.lang.String);
+  protected boolean isRepeated(java.lang.String, char);
+  protected java.lang.String destination(java.lang.String);
+  protected java.lang.String anchorLink(io.yupiik.asciidoc.model.Anchor);
+  protected java.lang.String referenceLinkText(java.lang.String);
+  protected java.util.List<io.yupiik.asciidoc.model.Element> attributeElements(io.yupiik.asciidoc.model.Attribute);
+  protected java.lang.String inlineMacro(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String pass(java.lang.String, io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String icon(io.yupiik.asciidoc.model.Macro, java.util.Map<java.lang.String, java.lang.String>);
+  protected java.lang.IllegalArgumentException unresolvedInclude(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String preprocessorDirective(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String onMissingMacro(io.yupiik.asciidoc.model.Macro);
+  protected io.yupiik.asciidoc.renderer.UnknownMacro unknownMacro();
+  protected java.lang.String kbd(java.util.List<java.lang.String>);
+  protected java.lang.String footnote(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String xref(io.yupiik.asciidoc.model.Macro, java.util.Map<java.lang.String, java.lang.String>);
+  protected java.lang.String crossReferenceLink(io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference, java.lang.String);
+  protected java.lang.String image(io.yupiik.asciidoc.model.Macro);
+  protected java.lang.String block(java.util.List<io.yupiik.asciidoc.model.Element>);
+  protected java.lang.String quote(java.lang.String);
+  protected java.lang.String indent(java.lang.String, java.lang.String);
+  public java.lang.Object result();
+}
+
+# class io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration
+Compiled from "GithubFlavoredMarkdownRenderer.java"
+public class io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration {
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration();
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration setUnknownMacro(io.yupiik.asciidoc.renderer.UnknownMacro);
+  public io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer$Configuration setAttributes(java.util.Map<java.lang.String, java.lang.String>);
+  public java.util.Map<java.lang.String, java.lang.String> getAttributes();
+  public io.yupiik.asciidoc.renderer.UnknownMacro getUnknownMacro();
+}
+
+# class io.yupiik.asciidoc.renderer.Visitor
+Compiled from "Visitor.java"
+public interface io.yupiik.asciidoc.renderer.Visitor<R> {
+  public default void visit(io.yupiik.asciidoc.model.Document);
+  public default void visitHeader(io.yupiik.asciidoc.model.Header);
+  public default void visitBody(io.yupiik.asciidoc.model.Body);
+  public default void visitElement(io.yupiik.asciidoc.model.Element);
+  public default void visitListing(io.yupiik.asciidoc.model.Listing);
+  public default void visitPageBreak(io.yupiik.asciidoc.model.PageBreak);
+  public default void visitAttribute(io.yupiik.asciidoc.model.Attribute);
+  public default void visitConditionalBlock(io.yupiik.asciidoc.model.ConditionalBlock);
+  public default io.yupiik.asciidoc.model.ConditionalBlock$Context context();
+  public default void visitSection(io.yupiik.asciidoc.model.Section);
+  public default void visitParagraph(io.yupiik.asciidoc.model.Paragraph);
+  public default void visitLineBreak(io.yupiik.asciidoc.model.LineBreak);
+  public default void visitText(io.yupiik.asciidoc.model.Text);
+  public default void visitCode(io.yupiik.asciidoc.model.Code);
+  public default void visitLink(io.yupiik.asciidoc.model.Link);
+  public default void visitUnOrderedList(io.yupiik.asciidoc.model.UnOrderedList);
+  public default void visitOrderedList(io.yupiik.asciidoc.model.OrderedList);
+  public default void visitDescriptionList(io.yupiik.asciidoc.model.DescriptionList);
+  public default void visitMacro(io.yupiik.asciidoc.model.Macro);
+  public default void visitAdmonition(io.yupiik.asciidoc.model.Admonition);
+  public default void visitAnchor(io.yupiik.asciidoc.model.Anchor);
+  public default void visitTable(io.yupiik.asciidoc.model.Table);
+  public default void visitQuote(io.yupiik.asciidoc.model.Quote);
+  public default void visitOpenBlock(io.yupiik.asciidoc.model.OpenBlock);
+  public default void visitPassthroughBlock(io.yupiik.asciidoc.model.PassthroughBlock);
+  public default void visitHorizontalRule(io.yupiik.asciidoc.model.HorizontalRule);
+  public default void visitFloatingTitle(io.yupiik.asciidoc.model.FloatingTitle);
+  public default void visitRevision(java.lang.String, java.lang.String, java.lang.String);
+  public default void visitAuthor(java.lang.String, java.lang.String);
+  public default void visitTitle(java.lang.String);
+  public default R result();
+}
+
+# class io.yupiik.asciidoc.renderer.VisitorSibling
+Compiled from "VisitorSibling.java"
+public class io.yupiik.asciidoc.renderer.VisitorSibling {
+  public io.yupiik.asciidoc.renderer.VisitorSibling();
+  public java.util.Map<java.lang.String, java.lang.String> blockOptions(io.yupiik.asciidoc.model.Element);
+  public java.lang.String id(java.util.Map<java.lang.String, java.lang.String>);
+  public java.lang.String styleName(java.util.Map<java.lang.String, java.lang.String>);
+  public java.lang.String language(java.util.Map<java.lang.String, java.lang.String>);
+  public boolean hasOption(java.util.Map<java.lang.String, java.lang.String>, java.lang.String);
+  public io.yupiik.asciidoc.model.Admonition$Level admonitionLevel(java.lang.String);
+  public java.lang.Integer listStart(java.util.Map<java.lang.String, java.lang.String>);
+  public boolean isChecklistItem(io.yupiik.asciidoc.model.Element);
+  public boolean isChecked(io.yupiik.asciidoc.model.Element);
+  public boolean isInline(io.yupiik.asciidoc.model.Element);
+  public java.util.List<io.yupiik.asciidoc.model.Text$Style> spanStyles(io.yupiik.asciidoc.model.Element);
+  public boolean isStyledSpan(io.yupiik.asciidoc.model.Element);
+  public boolean isInline(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.util.List<io.yupiik.asciidoc.model.Element> expandConditionals(java.util.List<io.yupiik.asciidoc.model.Element>, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.util.List<io.yupiik.asciidoc.model.Element> renderedChildren(io.yupiik.asciidoc.model.ConditionalBlock, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String plainText(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String titleText(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String generatedId(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String numberedId(java.lang.String, int, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String idText(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String intrinsicAttribute(java.lang.String);
+  protected java.lang.String withCharacterReferences(java.lang.String);
+  public java.lang.String sectionId(java.util.Map<java.lang.String, java.lang.String>, io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.util.Map<io.yupiik.asciidoc.model.Element, java.lang.String> sectionIds(io.yupiik.asciidoc.model.Body, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  protected void recordSectionIds(java.util.List<io.yupiik.asciidoc.model.Element>, io.yupiik.asciidoc.model.ConditionalBlock$Context, java.util.Map<io.yupiik.asciidoc.model.Element, java.lang.String>, java.util.Map<java.lang.String, java.lang.Integer>);
+  protected void recordSectionIds(io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context, java.util.Map<io.yupiik.asciidoc.model.Element, java.lang.String>, java.util.Map<java.lang.String, java.lang.Integer>);
+  protected void recordSectionId(java.util.Map<java.lang.String, java.lang.String>, io.yupiik.asciidoc.model.Element, io.yupiik.asciidoc.model.ConditionalBlock$Context, java.util.Map<io.yupiik.asciidoc.model.Element, java.lang.String>, java.util.Map<java.lang.String, java.lang.Integer>);
+  protected java.lang.String uniqueId(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context, java.util.Map<java.lang.String, java.lang.Integer>);
+  public java.lang.String referenceText(io.yupiik.asciidoc.model.Element);
+  public java.lang.String substitute(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public boolean isWordCharacter(char);
+  public java.lang.String mailtoQuery(io.yupiik.asciidoc.model.Link);
+  protected java.lang.String encodeUriComponent(java.lang.String);
+  public java.lang.String tocPlacement(io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public int tocLevels(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.util.List<java.lang.String> asciidocExtensions(io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String content(io.yupiik.asciidoc.model.Macro);
+  public java.lang.String macroSource(io.yupiik.asciidoc.model.Macro);
+  public io.yupiik.asciidoc.renderer.UnknownMacro unknownMacro(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context, io.yupiik.asciidoc.renderer.UnknownMacro);
+  public java.util.List<java.lang.String> kbdKeys(io.yupiik.asciidoc.model.Macro);
+  public java.lang.String footnoteId(io.yupiik.asciidoc.model.Macro);
+  public java.lang.String footnoteText(io.yupiik.asciidoc.model.Macro);
+  public io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference crossReference(java.lang.String, java.util.List<java.lang.String>);
+  public io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference shorthandCrossReference(java.lang.String, java.util.List<java.lang.String>);
+  public java.lang.String crossReferenceId(java.lang.String);
+  protected java.lang.String documentName(java.lang.String, java.util.List<java.lang.String>);
+  public boolean hasExtension(java.lang.String);
+  public java.lang.String relativeFile(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String documentPath(java.lang.String, io.yupiik.asciidoc.model.ConditionalBlock$Context, java.lang.String);
+  public java.lang.String imageTarget(io.yupiik.asciidoc.model.Macro, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public java.lang.String imageAlt(io.yupiik.asciidoc.model.Macro, java.lang.String);
+  public java.lang.String iconText(io.yupiik.asciidoc.model.Macro);
+  public java.lang.String defaultAlt(java.lang.String);
+  public boolean isUri(java.lang.String);
+}
+
+# class io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference
+Compiled from "VisitorSibling.java"
+public final class io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference extends java.lang.Record {
+  public io.yupiik.asciidoc.renderer.VisitorSibling$CrossReference(java.lang.String, java.lang.String, java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String id();
+  public java.lang.String file();
+  public java.lang.String document();
+  public java.lang.String fragment();
+}
+
+# class io.yupiik.asciidoc.renderer.VisitorState
+Compiled from "VisitorState.java"
+public class io.yupiik.asciidoc.renderer.VisitorState implements io.yupiik.asciidoc.renderer.Visitor<java.lang.Void> {
+  protected static final io.yupiik.asciidoc.model.Document EMPTY_DOCUMENT;
+  protected final io.yupiik.asciidoc.renderer.VisitorSibling sibling;
+  protected final io.yupiik.asciidoc.model.ConditionalBlock$Context attributes;
+  protected io.yupiik.asciidoc.model.Document document;
+  protected final java.util.Map<java.lang.String, java.lang.String> referenceTexts;
+  protected final java.util.Set<java.lang.String> referencedIds;
+  protected final java.util.List<io.yupiik.asciidoc.renderer.VisitorState$TocSection> tocSections;
+  protected java.util.Map<io.yupiik.asciidoc.model.Element, java.lang.String> sectionIds;
+  protected io.yupiik.asciidoc.model.Body sectionIdsBody;
+  protected java.util.List<java.lang.String> asciidocExtensions;
+  protected final java.util.List<io.yupiik.asciidoc.renderer.VisitorState$Footnote> footnotes;
+  protected final java.util.Map<java.lang.String, io.yupiik.asciidoc.renderer.VisitorState$Footnote> footnotesById;
+  protected final java.util.Set<java.lang.String> footnoteLabels;
+  protected int anonymousFootnotes;
+  protected boolean indexed;
+  protected io.yupiik.asciidoc.model.Body indexedBody;
+  public io.yupiik.asciidoc.renderer.VisitorState(io.yupiik.asciidoc.renderer.VisitorSibling, io.yupiik.asciidoc.model.ConditionalBlock$Context);
+  public void visit(io.yupiik.asciidoc.model.Document);
+  protected void resetFootnotes();
+  protected void ensureIndexed(io.yupiik.asciidoc.model.Body);
+  public void visitBody(io.yupiik.asciidoc.model.Body);
+  public io.yupiik.asciidoc.model.ConditionalBlock$Context attributes();
+  public io.yupiik.asciidoc.model.ConditionalBlock$Context context();
+  public io.yupiik.asciidoc.model.Document document();
+  public java.lang.String attribute(java.lang.String, java.lang.String);
+  public java.lang.String referenceText(java.lang.String);
+  public boolean isReferenced(java.lang.String);
+  public java.lang.String sectionId(java.util.Map<java.lang.String, java.lang.String>, io.yupiik.asciidoc.model.Element);
+  public java.util.List<io.yupiik.asciidoc.renderer.VisitorState$TocSection> tocSections();
+  public java.util.List<java.lang.String> asciidocExtensions();
+  public io.yupiik.asciidoc.renderer.VisitorState$Footnote footnote(java.lang.String, java.lang.String);
+  public io.yupiik.asciidoc.renderer.VisitorState$Footnote footnote(java.lang.String);
+  public java.util.List<io.yupiik.asciidoc.renderer.VisitorState$Footnote> footnotes();
+}
+
+# class io.yupiik.asciidoc.renderer.VisitorState$Footnote
+Compiled from "VisitorState.java"
+public class io.yupiik.asciidoc.renderer.VisitorState$Footnote {
+  protected io.yupiik.asciidoc.renderer.VisitorState$Footnote(java.lang.String, java.lang.String, java.lang.String);
+  public int index();
+  public java.lang.String id();
+  public java.lang.String label();
+  public java.lang.String text();
+}
+
+# class io.yupiik.asciidoc.renderer.VisitorState$TocSection
+Compiled from "VisitorState.java"
+public final class io.yupiik.asciidoc.renderer.VisitorState$TocSection extends java.lang.Record {
+  public io.yupiik.asciidoc.renderer.VisitorState$TocSection(int, java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int level();
+  public java.lang.String id();
+  public java.lang.String title();
+}

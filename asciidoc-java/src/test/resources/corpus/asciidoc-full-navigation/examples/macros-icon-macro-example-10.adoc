@@ -1,0 +1,1 @@
+icon:shield[rotate=90, flip=vertical]

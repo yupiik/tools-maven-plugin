@@ -1,0 +1,2 @@
+asciidoc: DEPRECATED: old qanda list syntax
+asciidoc: DEPRECATED: case.adoc: line 3: old glossary list syntax

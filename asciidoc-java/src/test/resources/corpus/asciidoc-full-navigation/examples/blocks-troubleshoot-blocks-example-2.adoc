@@ -1,0 +1,3 @@
+********
+This is an invalid sidebar block because the delimiter lines are different lengths.
+****

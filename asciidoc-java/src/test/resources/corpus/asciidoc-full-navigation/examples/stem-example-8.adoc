@@ -1,0 +1,10 @@
+= Document Title
+:stem: latexmath
+:eqnums:
+
+[stem]
+++++
+\begin{equation}
+x = y^2
+\end{equation}
+++++

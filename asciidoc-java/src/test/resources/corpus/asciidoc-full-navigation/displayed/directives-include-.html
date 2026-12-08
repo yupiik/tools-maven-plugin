@@ -1,0 +1,27 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::partial.adoc[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::chapter01.adoc[]
+
+include::chapter02.adoc[]
+
+include::chapter03.adoc[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+Author Name
+include::attributes-settings.adoc[]
+include::attributes-urls.adoc[]
+:url-example: https://example.org
+
+Document body.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">\include::just-an-example.ext[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:includedir: _includes
+:sourcedir: ../src/main/java
+
+include::{includedir}/fragment1.adoc[]
+
+[source,java]
+----
+include::{sourcedir}/org/asciidoctor/Asciidoctor.java[]
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">.2016 Sales Results
+,===
+include::sales/2016/results.csv[]
+,===</code></pre>

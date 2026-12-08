@@ -1,0 +1,7 @@
+= My book
+
+include::chapter01.adoc[]
+
+include::chapter02.adoc[]
+
+include::chapter03.adoc[]

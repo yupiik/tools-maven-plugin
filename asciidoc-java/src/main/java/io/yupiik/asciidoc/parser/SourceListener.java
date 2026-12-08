@@ -21,8 +21,9 @@ import io.yupiik.asciidoc.model.Element;
  * Called by the parser for each block-level element it builds, with the source the element was read from.
  * Register it with {@link Parser.ParserContext#ParserContext(io.yupiik.asciidoc.parser.resolver.ContentResolver, SourceListener)}.
  * Elements are records and compare by value, so a listener that keeps them keys its map by identity.
- * A table cell is reported after its content; a plain text cell is its own content, so it is reported twice,
- * the lines of the cell first, then the lines of the table, and a map keeps the last.
+ * A table cell is reported after its content; a plain text cell is its own content, so the legacy notification
+ * policy reports it twice and an identity-keyed map keeps the last. Origin-mapped cell readers install physical
+ * table coordinates before either notification rather than correcting synthetic coordinates only at the end.
  */
 @FunctionalInterface
 public interface SourceListener {

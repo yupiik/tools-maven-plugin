@@ -1,0 +1,198 @@
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Quarkus documentation is structured into four distinct content types: concepts, how-tos, tutorials, and references.
+The composition and structure of Quarkus docs follow the Diátaxis systematic documentation framework for technical documentation authoring.
+Each content type resolves a different user need, fulfills a different purpose, and requires a different approach to its creation.</p>
+</div>
+</div>
+<div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#diátaxis-documentation-framework">Diátaxis documentation framework</a></li>
+<li><a href="#concept">Concept guides (Explanation)</a></li>
+<li><a href="#howto-guide">How-to guides</a></li>
+<li><a href="#reference">Reference guides</a></li>
+<li><a href="#tutorial">Tutorials</a></li>
+</ul>
+</div>
+</div>
+<div class="sect1">
+<h2 id="diátaxis-documentation-framework">Diátaxis documentation framework</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>We chose to align Quarkus docs with the Diátaxis documentation framework<sup class="footnote" id="_footnote_diataxis">[<a id="_footnoteref_1" class="footnote" href="#_footnotedef_1" title="View footnote.">1</a>]</sup>, which defines a core content structure that addresses the different needs users have when consulting docs.</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="./images/diataxis-framework.png" alt="The content types in the Diátaxis documentation frameworkfootnote:diataxis[Procida" width="40%">
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Image credit: <a href="https://diataxis.fr/" class="bare">https://diataxis.fr/</a></strong></p>
+</div>
+<div class="paragraph">
+<p>What follows is a brief summary of the different document types, but their site is worth a read if you want to understand more of the reasoning behind this classification.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="concept">Concept guides (Explanation)</h2>
+<div class="sectionbody">
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Explanation is <em>discussion</em> that clarifies and illuminates a particular topic. Explanation is <em>understanding-oriented</em>.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Good concept guides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>focus on explaining a topic.
+Their goal is to help the reader understand the concept.</p>
+</li>
+<li>
+<p>do not teach, instruct or include reference information.
+If you need to refer to a tutorial, how-to, or reference guide, point the reader to where they can find it, but do not replicate that information directly in your concept guide.</p>
+</li>
+<li>
+<p>provide background information and context to explain <em>why</em> things work the way they do, or why they are built the way they are.
+You can cite design decisions, historical reasons, and technical constraints to reaffirm your points.</p>
+</li>
+<li>
+<p>include specific examples to illustrate the explanation, but avoid making the explanation itself overly dependent on a specific technology or pattern of implementation.</p>
+</li>
+<li>
+<p>analyze the concept from multiple perspectives and draw comparisons with alternative concepts discuss if it is relevant and useful for the reader&#8217;s understanding.</p>
+</li>
+<li>
+<p>may express opinions about advantages and drawbacks of the concept that you are explaining relative to different potential use cases or applications.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="howto-guide">How-to guides</h2>
+<div class="sectionbody">
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>How-to guides are <em>directions</em> that take the reader through the steps required to solve a real-world problem. How-to guides are <em>goal-oriented</em>.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Good how-to guides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>guide (walk-through) or demonstrate how to complete a task.</p>
+</li>
+<li>
+<p>assume you have enough context to begin the task.</p>
+</li>
+<li>
+<p>describes the concrete steps necessary to complete a task, but these steps
+could be in the middle of a larger task.</p>
+</li>
+<li>
+<p>do not explain concepts, they rely on other documents (like concepts) to do that.</p>
+</li>
+<li>
+<p>are adaptable to real-world use cases.</p>
+</li>
+<li>
+<p>are practical (rather than complete).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="reference">Reference guides</h2>
+<div class="sectionbody">
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Reference guides are <em>technical descriptions</em> of the machinery and how to operate it. Reference material is <em>information-oriented</em>.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Good reference guides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>are concise and to the point. They state, describe, and inform.</p>
+</li>
+<li>
+<p>are consistent (to the extent possible) with other reference guides.
+Following the template helps here.</p>
+</li>
+<li>
+<p>remain focused on describing their topic.
+They don&#8217;t explain or provide additional context from other sources.</p>
+</li>
+<li>
+<p>provide examples or illustrations that help readers understand what is being described.</p>
+</li>
+<li>
+<p>are kept up to date. While configuration reference material is generated,
+extension references that describe how configuration should be applied must be accurate to be useful.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tutorial">Tutorials</h2>
+<div class="sectionbody">
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Tutorials are <em>lessons</em> that take the reader by the hand through a series of steps to complete a project of some kind. Tutorials are <em>learning-oriented</em>.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Good tutorials:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>provide a learning experience, giving the reader something they can do.</p>
+</li>
+<li>
+<p>get the reader started (they do not create an expert).</p>
+</li>
+<li>
+<p>provide the reader with concrete steps to follow that each have a comprehensible result.</p>
+</li>
+<li>
+<p>are reliable and consistent (they work for all users, every time).</p>
+</li>
+<li>
+<p>include only enough information to complete the task.
+They delegate to other documentation types (concepts or reference) to provide additional context.</p>
+</li>
+<li>
+<p>focus on one way of doing the task. Alternative approaches are explored in other document types
+(a how-to guide, for example).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="footnotes">
+<hr>
+<div class="footnote" id="_footnotedef_1">
+<a href="#_footnoteref_1">1</a>. Procida, D. Diátaxis documentation framework. <a href="https://diataxis.fr/" class="bare">https://diataxis.fr/</a>
+</div>
+</div>

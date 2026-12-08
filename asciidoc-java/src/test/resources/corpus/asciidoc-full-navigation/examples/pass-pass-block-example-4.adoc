@@ -1,0 +1,4 @@
+[subs=normal]
+++++
+Normal content which is not enclosed in a paragraph.
+++++

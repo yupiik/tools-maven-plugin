@@ -1,0 +1,6 @@
+:markup-in-source: +quotes
+
+[source,java,subs="{markup-in-source}"]
+----
+System.out.println("Hello *bold* text").
+----

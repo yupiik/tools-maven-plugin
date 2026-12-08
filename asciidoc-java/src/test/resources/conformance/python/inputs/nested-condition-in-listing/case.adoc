@@ -1,0 +1,12 @@
+:a:
+
+----
+ifdef::a[]
+ifndef::b[]
+kept
+endif::[]
+endif::[]
+\ifdef::a[]
+shown
+\endif::[]
+----

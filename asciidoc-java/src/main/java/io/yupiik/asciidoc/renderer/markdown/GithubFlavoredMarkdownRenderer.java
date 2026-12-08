@@ -15,6 +15,9 @@
  */
 package io.yupiik.asciidoc.renderer.markdown;
 
+import io.yupiik.asciidoc.parser.engine.ParsingOptions;
+import io.yupiik.asciidoc.parser.block.CalloutParser;
+import io.yupiik.asciidoc.parser.block.DescriptionEntries;
 import io.yupiik.asciidoc.model.Admonition;
 import io.yupiik.asciidoc.model.Anchor;
 import io.yupiik.asciidoc.model.Attribute;
@@ -41,14 +44,27 @@ import io.yupiik.asciidoc.model.Table;
 import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.UnOrderedList;
 import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.parser.inline.InlineLeafParser;
+import io.yupiik.asciidoc.parser.inline.PassAttributeContext;
 import io.yupiik.asciidoc.parser.internal.TextScanner;
+import io.yupiik.asciidoc.parser.substitution.InlineSource;
+import io.yupiik.asciidoc.parser.substitution.InlineIntrinsicAttributes;
+import io.yupiik.asciidoc.parser.substitution.InlineReplacements;
+import io.yupiik.asciidoc.parser.substitution.InlineSubstitutionPlan;
+import io.yupiik.asciidoc.parser.substitution.InlineSubstitutionPlan.Family;
+import io.yupiik.asciidoc.parser.substitution.NormalSubstitutionProgram;
+import io.yupiik.asciidoc.parser.substitution.SelectiveAttributes;
 import io.yupiik.asciidoc.renderer.UnknownMacro;
 import io.yupiik.asciidoc.renderer.Visitor;
 import io.yupiik.asciidoc.renderer.VisitorSibling;
 import io.yupiik.asciidoc.renderer.VisitorState;
 import lombok.Getter;
-
+import java.math.BigInteger;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
@@ -81,8 +97,17 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     protected final Configuration configuration;
     protected final VisitorSibling sibling;
     protected final TextScanner scanner;
+    private final InlineLeafParser inlineLeafParser;
     protected final VisitorState state; // this is why we are not thread safe
     protected StringBuilder builder = new StringBuilder(); // replaced while a nested block renders, see block()
+    // Only inline counters live here. Reading context (including the index) never advances them.
+    private final Map<String, String> counters = new HashMap<>();
+    private boolean bibliographyList;
+    private boolean bibliographySection;
+    private List<Element> bibliographySectionChildren;
+    private int bibliographyListDepth;
+    private int quotedCodeDepth;
+    private int executedNormalDepth;
 
     public GithubFlavoredMarkdownRenderer() {
         this(new Configuration());
@@ -108,6 +133,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         this.configuration = configuration;
         this.sibling = sibling;
         this.scanner = scanner;
+        this.inlineLeafParser = new InlineLeafParser(scanner);
         this.state = new VisitorState(sibling, key -> configuration.getAttributes().get(key)) {
             @Override
             public ConditionalBlock.Context context() { // a subclass overriding context() changes the index too
@@ -121,6 +147,8 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     @Override
     public void visit(final Document document) {
         builder = new StringBuilder();
+        counters.clear();
+        renderedBlockFields.clear();
         state.visit(document);
         final var header = document.header();
         final var noheader = state.attribute("noheader", null); // asciidoctor: set means true, whatever the value but "false"
@@ -191,7 +219,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         for (final var section : state.tocSections()) {
             if (section.level() <= levels) {
                 builder.append("  ".repeat(section.level() - top))
-                        .append("- [").append(escapeText(section.title())).append("](#").append(section.id()).append(")\n");
+                        .append("- [").append(escapeText(section.title())).append("](#").append(section.id() == null ? "" : section.id()).append(")\n");
             }
         }
         builder.append('\n');
@@ -202,7 +230,13 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
      * paragraph of its own unless a line break ties it to its neighbours, see {@link #segments(List, boolean)}.
      */
     protected void renderChildren(final List<Element> children) {
-        renderSegments(segments(children, false));
+        final boolean previous = bibliographySection;
+        bibliographySection = children == bibliographySectionChildren;
+        try {
+            renderSegments(segments(children, false));
+        } finally {
+            bibliographySection = previous;
+        }
     }
 
     protected void renderSegments(final List<List<Element>> segments) {
@@ -319,7 +353,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     @Override
     public ConditionalBlock.Context context() {
-        return state.attributes();
+        return name -> counters.containsKey(name) ? counters.get(name) : state.attributes().attribute(name);
     }
 
     /**
@@ -347,7 +381,15 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     @Override
     public void visitSection(final Section section) {
         heading(section.level(), section.title(), section.options());
-        renderChildren(section.children());
+        final boolean previous = bibliographySection;
+        final var previousChildren = bibliographySectionChildren;
+        bibliographySectionChildren = "bibliography".equals(section.options().get("")) ? section.children() : null;
+        try {
+            renderChildren(section.children());
+        } finally {
+            bibliographySection = previous;
+            bibliographySectionChildren = previousChildren;
+        }
     }
 
     @Override
@@ -357,7 +399,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     protected void heading(final int level, final Element title, final Map<String, String> options) {
         final var id = state.sectionId(options, title);
-        if (sibling.id(options) != null || state.isReferenced(id)) { // asciidoctor gives every section an id, written when the document links to it
+        if (id != null && (sibling.id(options) != null || state.isReferenced(id))) {
             anchor(id);
         }
         builder.append("#".repeat(Math.max(1, Math.min(level, 6)))).append(' ').append(inline(title).strip()).append("\n\n");
@@ -394,6 +436,11 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             anchor(id);
         }
         blockTitle(paragraph.options());
+        final var program = normalProgram(paragraph);
+        if (program != null) {
+            paragraph(normalCell(program, paragraph.options()));
+            return;
+        }
         renderSegments(segments(paragraph.children(), true));
     }
 
@@ -421,6 +468,10 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     @Override
     public void visitAttribute(final Attribute attribute) {
+        if (isCounter(attribute.attribute())) {
+            builder.append(counterText(attribute.attribute(), true));
+            return;
+        }
         final var value = context().attribute(attribute.attribute());
         if (value == null) {
             builder.append('{').append(attribute.attribute()).append("}\n\n");
@@ -438,7 +489,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         blockAnchor(code.options());
         blockTitle(code.options());
         fence(fenceInfo(options(code.options())), withCallOutMarkers(code));
-        final var callOuts = code.callOuts(); // derived from the lines, so materialized once
+        final var callOuts = CalloutParser.descriptions(code); // retain parsed description identities
         if (!callOuts.isEmpty()) {
             for (final var callOut : callOuts) { // a callout can carry blocks, attached with +
                 listItem(callOut.number() + ". ", callOut.text());
@@ -452,7 +503,11 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
      * ({@link Code#lineCallOuts()}), this puts the markers back in their source form, {@code a=b <1><2>}.
      */
     protected String withCallOutMarkers(final Code code) {
-        final var value = code.value() == null ? "" : code.value();
+        final var program = normalProgram(code.options());
+        if (program != null && program.verbatim() && !code.lineCallOuts().isEmpty()) {
+            return fencedVerbatim(program, code);
+        }
+        final var value = program != null && program.verbatim() ? fencedVerbatim(program) : code.value() == null ? "" : code.value();
         if (code.lineCallOuts().isEmpty()) {
             return value;
         }
@@ -462,8 +517,11 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             out.append(lines[i]);
             if (i < code.lineCallOuts().size() && !code.lineCallOuts().get(i).isEmpty()) {
                 out.append(' ');
-                for (final var callOut : code.lineCallOuts().get(i)) {
-                    out.append('<').append(callOut.number()).append('>');
+                final var references = code.lineCallOuts().get(i);
+                for (int index = 0; index < references.size(); index++) {
+                    if (CalloutParser.marker(references, index)) {
+                        out.append('<').append(references.get(index).number()).append('>');
+                    }
                 }
             }
             if (i < lines.length - 1) {
@@ -478,7 +536,9 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         final var options = options(listing.options());
         blockAnchor(options);
         blockTitle(options);
-        fence(fenceInfo(options), listing.value() == null ? "" : listing.value());
+        final var program = normalProgram(listing.options());
+        fence(fenceInfo(options), program != null && program.verbatim() && listing.options().containsKey("subs") ?
+                fencedVerbatim(program) : listing.value() == null ? "" : listing.value());
     }
 
     /**
@@ -531,21 +591,45 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         return longest;
     }
 
+    private final Map<NormalSubstitutionProgram, String> renderedBlockFields = new IdentityHashMap<>();
+
     protected void blockTitle(final Map<String, String> options) {
         final var title = options == null ? null : options.get("title");
         if (title != null && !title.isBlank()) {
-            builder.append("**").append(title.strip()).append("**\n\n");
+            builder.append("**");
+            final var field = NormalSubstitutionProgram.fieldFrom(options, "title");
+            // Caller-created AST fields have no pending lexical invocation: their strings are terminal.
+            builder.append(field != null && field.program() != null ?
+                    renderedBlockFields.computeIfAbsent(field.program(), this::normal) : escapeText(title.strip()));
+            builder.append("**\n\n");
         }
     }
 
     @Override
     public void visitUnOrderedList(final UnOrderedList list) {
-        renderList(list.children(), false, options(list.options()));
+        final boolean previous = bibliographyList;
+        final var style = list.options().get("");
+        bibliographyList = "bibliography".equals(style) || (style == null && bibliographySection && bibliographyListDepth == 0);
+        bibliographyListDepth++;
+        try {
+            renderList(list.children(), false, options(list.options()));
+        } finally {
+            bibliographyListDepth--;
+            bibliographyList = previous;
+        }
     }
 
     @Override
     public void visitOrderedList(final OrderedList list) {
-        renderList(list.children(), true, options(list.options()));
+        final boolean previous = bibliographyList;
+        bibliographyList = "bibliography".equals(list.options().get(""));
+        bibliographyListDepth++;
+        try {
+            renderList(list.children(), true, options(list.options()));
+        } finally {
+            bibliographyListDepth--;
+            bibliographyList = previous;
+        }
     }
 
     protected void renderList(final List<Element> items, final boolean ordered, final Map<String, String> options) {
@@ -567,33 +651,42 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
      * code blocks, nested lists) in source order, indented under the marker.
      */
     protected void listItem(final String marker, final Element item) {
-        final var segments = new ArrayList<>(segments(item instanceof Paragraph paragraph && !sibling.isStyledSpan(paragraph) ? paragraph.children() : List.of(item), true));
+        final var program = item instanceof Paragraph paragraph ? normalProgram(paragraph) : null;
+        final var segments = new ArrayList<>(segments(item instanceof Paragraph paragraph && !sibling.isStyledSpan(paragraph) && program == null ? paragraph.children() : List.of(item), true));
         if (!segments.isEmpty() && segments.get(0).size() == 1 && segments.get(0).get(0) instanceof Paragraph wrapped && !sibling.isStyledSpan(wrapped)) {
             final var lines = sibling.expandConditionals(wrapped.children(), context());
-            if (isOneParagraph(lines)) { // first paragraph of an item carrying blocks
+            if (normalProgram(wrapped) == null && isOneParagraph(lines)) { // first paragraph of an item carrying blocks
                 segments.set(0, lines);
             }
         }
-        final var first = segments.isEmpty() || !sibling.isInline(segments.get(0).get(0)) ? List.<Element>of() : segments.remove(0);
+        final var first = segments.isEmpty() || !(sibling.isInline(segments.get(0).get(0)) ||
+                segments.get(0).get(0) instanceof Paragraph paragraph && normalProgram(paragraph) != null) ? List.<Element>of() : segments.remove(0);
         builder.append(marker).append(checkbox(item)).append(escapeLineStarts(inlineChildren(first).strip())).append('\n');
         final var indent = " ".repeat(marker.length());
-        // the rest of the item, in source order: continuation paragraphs, code blocks, nested lists
-        for (final var segment : segments) {
-            final var rendered = segment.size() == 1 && !sibling.isInline(segment.get(0)) ?
-                    block(segment) : escapeLineStarts(inlineChildren(segment).strip());
-            if (rendered.isEmpty()) {
-                continue;
+        // The bibliography macro belongs to the item head, not attached blocks.
+        final boolean previous = bibliographyList;
+        bibliographyList = false;
+        try {
+            // the rest of the item, in source order: continuation paragraphs, code blocks, nested lists
+            for (final var segment : segments) {
+                final var rendered = segment.size() == 1 && !sibling.isInline(segment.get(0)) ?
+                        block(segment) : escapeLineStarts(inlineChildren(segment).strip());
+                if (rendered.isEmpty()) {
+                    continue;
+                }
+                final var nestedList = segment.size() == 1 && (segment.get(0).type() == Element.ElementType.UNORDERED_LIST
+                        || segment.get(0).type() == Element.ElementType.ORDERED_LIST);
+                if (!nestedList && !(builder.length() >= 2 && builder.charAt(builder.length() - 2) == '\n'
+                        && builder.charAt(builder.length() - 1) == '\n')) {
+                    builder.append('\n');
+                }
+                builder.append(indent(rendered, indent)).append('\n');
+                if (!nestedList) {
+                    builder.append('\n');
+                }
             }
-            final var nestedList = segment.size() == 1 && (segment.get(0).type() == Element.ElementType.UNORDERED_LIST
-                    || segment.get(0).type() == Element.ElementType.ORDERED_LIST);
-            if (!nestedList && !(builder.length() >= 2 && builder.charAt(builder.length() - 2) == '\n'
-                    && builder.charAt(builder.length() - 1) == '\n')) {
-                builder.append('\n');
-            }
-            builder.append(indent(rendered, indent)).append('\n');
-            if (!nestedList) {
-                builder.append('\n');
-            }
+        } finally {
+            bibliographyList = previous;
         }
     }
 
@@ -609,9 +702,14 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         blockAnchor(list.options());
         blockTitle(list.options());
         // GFM has no description list, a bold term followed by a hard line break and the description.
-        for (final var entry : list.children().entrySet()) {
-            builder.append("**").append(inline(entry.getKey()).strip()).append("**");
-            final var description = entry.getValue();
+        for (final var entry : DescriptionEntries.groups(list.children())) {
+            for (int i = 0; i < entry.terms().size(); i++) {
+                if (i > 0) {
+                    builder.append("\\\n");
+                }
+                builder.append("**").append(inline(entry.terms().get(i)).strip()).append("**");
+            }
+            final var description = entry.description();
             if (description == null) {
                 builder.append("\n\n");
             } else if (isOneParagraph(sibling.expandConditionals(
@@ -727,10 +825,60 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     /**
      * Cells are single-line in GFM: block content is flattened and pipes are escaped.
      */
+    private boolean tableCell;
+
     protected String cell(final Element element) {
+        final var previous = tableCell;
+        tableCell = true;
+        try {
+            return renderCell(element);
+        } finally {
+            tableCell = previous;
+        }
+    }
+
+    private String renderCell(final Element element) {
+        if (element instanceof Paragraph paragraph) {
+            if (ParsingOptions.cellStyle(paragraph.options()) == ParsingOptions.CellStyle.MONOSPACE) {
+                final var program = normalProgram(paragraph);
+                final var content = program == null ? inlineCode(inlineChildren(paragraph.children())) : normalCell(program, paragraph.options());
+                return content.strip().replace("|", "\\|").replace("\n", "<br>");
+            }
+            final var styles = sibling.spanStyles(paragraph);
+            if (!styles.isEmpty() && styles.stream().allMatch(style -> style == Text.Style.BOLD ||
+                    style == Text.Style.ITALIC || style == Text.Style.EMPHASIS)) {
+                final var program = normalProgram(paragraph);
+                final var cellStyle = ParsingOptions.cellStyle(paragraph.options());
+                if (program != null && cellStyle != null && normalDropLine(program)) {
+                    // Dropping a physical line belongs to the whole BODY, before the cell's presentation.
+                    return normalCell(program, paragraph.options())
+                            .strip().replace("|", "\\|").replace("\n", "<br>");
+                }
+                // GFM cannot nest identical emphasis delimiters. Distribute the cell style over
+                // its intact inline runs, merging with (rather than wrapping) each run's style.
+                final var children = paragraph.children().stream().map(child -> styledCellChild(child, styles)).toList();
+                return inlineChildren(children).strip().replace("|", "\\|").replace("\n", "<br>");
+            }
+        }
         final var titled = element instanceof Text single && options(single.options()).get("title") != null; // a titled paragraph, see renderSegments
         final var text = sibling.isInline(element) && !titled ? inline(element) : block(List.of(element));
         return text.strip().replace("|", "\\|").replace("\n\n", "<br><br>").replace("\n", "<br>");
+    }
+
+    private Element styledCellChild(final Element child, final List<Text.Style> styles) {
+        if (child instanceof Text text) {
+            final var merged = new ArrayList<>(text.style());
+            styles.stream().filter(style -> !merged.contains(style)).forEach(merged::add);
+            return new Text(merged, text.value(), text.options());
+        }
+        final var options = new HashMap<>(child instanceof Paragraph p ? p.options() : Map.<String, String>of());
+        if (styles.contains(Text.Style.EMPHASIS)) {
+            options.remove(Text.Style.ITALIC.name());
+        } else if (styles.contains(Text.Style.ITALIC)) {
+            options.remove(Text.Style.EMPHASIS.name());
+        }
+        styles.forEach(style -> options.put(style.name(), ""));
+        return new Paragraph(child instanceof Paragraph p ? p.children() : List.of(child), options);
     }
 
     @Override
@@ -800,6 +948,15 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         if (element == null) {
             return "";
         }
+        final var retained = element instanceof Paragraph paragraph ? paragraph.options() :
+                element instanceof Text text ? text.options() :
+                element instanceof Link link ? link.options() :
+                element instanceof Code code && code.inline() ? code.options() :
+                element instanceof Macro macro && macro.inline() ? macro.options() : null;
+        final var program = retained == null ? null : normalProgram(retained);
+        if (program != null) {
+            return normalCell(program, retained);
+        }
         return switch (element.type()) {
             case TEXT -> text((Text) element);
             case CODE -> {
@@ -816,6 +973,9 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             case LINE_BREAK -> "\\\n";
             case PARAGRAPH -> {
                 final var paragraph = (Paragraph) element;
+                if (paragraph.options().containsKey(InlineSource.QUOTED_CODE)) {
+                    yield quotedCode(paragraph);
+                }
                 final var styles = sibling.spanStyles(paragraph);
                 yield styles.isEmpty() ?
                         inlineChildren(sibling.expandConditionals(paragraph.children(), context())) :
@@ -845,12 +1005,30 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         return text.toString();
     }
 
+    private String quotedCode(final Paragraph paragraph) {
+        quotedCodeDepth++;
+        try {
+            return idAnchor(paragraph.options()) + inlineCode(inlineChildren(paragraph.children()));
+        } finally {
+            quotedCodeDepth--;
+        }
+    }
+
     // an attribute value is written in place, so a styled span inside it sees the text around the attribute
     protected void appendInline(final List<Element> children, final Element after, final StringBuilder text) {
         for (int i = 0; i < children.size(); i++) {
             final var child = children.get(i);
             final var next = i + 1 < children.size() ? children.get(i + 1) : after;
             if (child instanceof Paragraph paragraph) {
+                if (paragraph.options().containsKey(InlineSource.QUOTED_CODE) && normalProgram(paragraph) == null) {
+                    text.append(quotedCode(paragraph));
+                    continue;
+                }
+                final var program = normalProgram(paragraph);
+                if (program != null) {
+                    text.append(normalCell(program, paragraph.options()));
+                    continue;
+                }
                 final var styles = sibling.spanStyles(paragraph);
                 if (!styles.isEmpty()) {
                     text.append(styledSpan(paragraph, styles, text, next));
@@ -868,7 +1046,19 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     protected String text(final Text text) {
         final var value = text.value() == null ? "" : text.value();
+        if (quotedCodeDepth > 0 && !text.options().containsKey("anchor") && !text.options().containsKey("bibliography")) {
+            return styled(value, text.style());
+        }
         final var prefix = idAnchor(text.options());
+        if (text.options().containsKey("bibliography")) {
+            if (ParsingOptions.anchorSyntax(text.options()) == ParsingOptions.AnchorSyntax.BIBLIOGRAPHY &&
+                    (!bibliographyList || !text.style().isEmpty())) {
+                return styled(escapeText("[") + prefix + escapeText("]"), text.style());
+            }
+            final var field = ParsingOptions.anchorField(text.options());
+            return prefix + escapeText("[") + (field != null && field.nativeReftext() && field.reftext() != null && text.options().containsKey("reftext") ?
+                    normalEvents(field.program(), field.reftext()) : escapeText(text.options().getOrDefault("reftext", text.options().get("id")))) + escapeText("]");
+        }
         if (text.style() == null || text.style().isEmpty() || value.isBlank()) {
             return prefix + escapeText(value);
         }
@@ -886,7 +1076,14 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
      */
     protected String styledSpan(final Paragraph span, final List<Text.Style> styles, final CharSequence before, final Element next) {
         final var prefix = idAnchor(span.options());
-        final var content = inlineChildren(span.children());
+        final boolean previousBibliography = bibliographyList;
+        final String content;
+        bibliographyList = false; // quote substitution precedes bibliography macro recognition
+        try {
+            content = inlineChildren(span.children());
+        } finally {
+            bibliographyList = previousBibliography;
+        }
         if (content.isBlank()) {
             return prefix + content;
         }
@@ -897,7 +1094,9 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         // stays as written, so a span starting or ending with punctuation next to a word gets HTML tags
         final boolean glued = (start == 0 && !Character.isLetterOrDigit(inner.charAt(0)) && endsGlued(before)) ||
                 (end == content.length() && !Character.isLetterOrDigit(inner.charAt(inner.length() - 1)) && startsGlued(next));
-        return prefix + content.substring(0, start) + (glued ? htmlStyled(inner, styles) : styled(inner, styles)) + content.substring(end);
+        final var renderedStyles = tableCell && (span.options().containsKey("role") || span.options().containsKey("id")) ?
+                styles.stream().filter(style -> style != Text.Style.MARK).toList() : styles;
+        return prefix + content.substring(0, start) + (glued ? htmlStyled(inner, renderedStyles) : styled(inner, renderedStyles)) + content.substring(end);
     }
 
     // the Markdown written before a span ends with a letter or a digit, maybe followed by * or ~ markers
@@ -926,6 +1125,10 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             }
         }
         if (element instanceof Attribute attribute) {
+            if (isCounter(attribute.attribute())) {
+                final var value = counterText(attribute.attribute(), false);
+                return !value.isEmpty() && Character.isLetterOrDigit(value.charAt(0));
+            }
             final var value = attributeElements(attribute);
             return value != null && !value.isEmpty() && startsGlued(value.get(0));
         }
@@ -995,9 +1198,10 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     }
 
     protected String link(final Link link) {
+        consumeLinkOptions(link.options(), true);
         // the parser already substituted the url of a link and dropped the backslash of an escaped reference,
         // so substituting again would replace a \{name} the author asked to keep, as the HTML renderer does not
-        final var query = sibling.mailtoQuery(link); // empty for every link but a mailto: with a subject
+        final var query = sibling.mailtoQuery(NormalSubstitutionProgram.queryLink(link)); // empty for every link but a mailto: with a subject
         final var url = link.url() == null ? "" : query.isEmpty() ? link.url().strip() : link.url().strip() + query; // no new string for the common link
         if (link.options() != null && "inline-code".equals(link.options().get("role"))) {
             // written in backticks: a bare URL stays code (Markdown cannot link inside a code span),
@@ -1005,8 +1209,21 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             final var text = link.label() == null ? "" : sibling.plainText(link.label(), context()).strip();
             return text.isEmpty() || text.equals(url) ? inlineCode(url) : "[" + inlineCode(text) + "](" + destination(url) + ")";
         }
-        final var label = link.label() == null ? "" : inline(link.label()).strip();
+        if (quotedCodeDepth > 0 && bareCodeUrl(link)) {
+            return url;
+        }
+        final var list = ParsingOptions.optionList(link.options());
+        final var channel = list == null ? null : list.channels().get("");
+        final var label = channel != null && channel.events() != null ? normalEvents(list.program(), channel.events()).strip() :
+                link.label() == null ? "" : inline(link.label()).strip();
+        return link(url, label);
+    }
+
+    private String link(final String url, final String label) {
         if (label.isEmpty() || label.equals(url)) {
+            if (quotedCodeDepth > 0) {
+                return "[" + label + "](" + destination(url) + ")";
+            }
             // an autolink needs a scheme and no space, other targets become a link showing the target,
             // escaped so a <name> placeholder in it is not read as an HTML tag
             return sibling.isUri(url) && url.equals(destination(url)) ?
@@ -1014,6 +1231,16 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
                     "[" + escapeText(url) + "](" + destination(url) + ")";
         }
         return "[" + label + "](" + destination(url) + ")";
+    }
+
+    private boolean bareLink(final Link link) {
+        return ParsingOptions.optionList(link.options()) == null && link.label() instanceof Text label &&
+                label.style().isEmpty() && link.url() != null && link.url().equals(label.value());
+    }
+
+    private boolean bareCodeUrl(final Link link) {
+        // A label explicitly written to match the URL is still a link, not an autolink.
+        return link.label() instanceof Text label && !label.options().containsKey("") && bareLink(link);
     }
 
     /**
@@ -1054,14 +1281,16 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     /**
      * @return the value with the first character of each line escaped when a Markdown parser would read it as the
-     * start of a block, at the value and after each hard line break.
+     * start of a block, at every physical line boundary (soft or hard).
      */
     protected String escapeLineStarts(final String value) {
-        var escaped = escapeBlockStart(value);
-        for (int i = escaped.indexOf("\\\n"); i >= 0; i = escaped.indexOf("\\\n", i + 2)) {
-            escaped = escaped.substring(0, i + 2) + escapeBlockStart(escaped.substring(i + 2));
+        final var escaped = new StringBuilder(value.length());
+        int start = 0;
+        for (int end = value.indexOf('\n'); end >= 0; end = value.indexOf('\n', start)) {
+            escaped.append(escapeBlockStart(value.substring(start, end))).append('\n');
+            start = end + 1;
         }
-        return escaped;
+        return escaped.append(escapeBlockStart(value.substring(start))).toString();
     }
 
     /**
@@ -1071,6 +1300,16 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     protected String escapeBlockStart(final String line) {
         if (line.isEmpty()) {
             return line;
+        }
+        int indentation = 0;
+        while (indentation < line.length() && indentation < 4 && line.charAt(indentation) == ' ') {
+            indentation++;
+        }
+        if (indentation == 4 || indentation == line.length()) {
+            return line;
+        }
+        if (indentation > 0) {
+            return line.substring(0, indentation) + escapeBlockStart(line.substring(indentation));
         }
         final char first = line.charAt(0);
         if (first == '>') {
@@ -1167,8 +1406,532 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     // the elements of the value of an attribute, null when the attribute is not set
     protected List<Element> attributeElements(final Attribute attribute) {
+        if (isCounter(attribute.attribute())) {
+            // Capture the virtual hook once, without stripping whitespace or reparsing its output.
+            return List.of(new Macro("pass", captureAttribute(attribute), Map.of(), true));
+        }
         final var value = context().attribute(attribute.attribute());
         return value == null ? null : sibling.expandConditionals(attribute.evaluator().apply(value), context());
+    }
+
+    private boolean isCounter(final String name) {
+        return name.startsWith("counter:") || name.startsWith("counter2:");
+    }
+
+    private String captureAttribute(final Attribute attribute) {
+        final var enclosing = builder;
+        builder = new StringBuilder();
+        try {
+            visitAttribute(attribute);
+            return builder.toString();
+        } finally {
+            builder = enclosing;
+        }
+    }
+
+    // Selection is effect-free: only the real visit/append paths execute the retained invocation.
+    private NormalSubstitutionProgram normalProgram(final Paragraph paragraph) {
+        return normalProgram(paragraph.options());
+    }
+
+    private NormalSubstitutionProgram normalProgram(final Map<String, String> options) {
+        final var program = NormalSubstitutionProgram.from(options);
+        return program != null && program.requiresExecution(normalDropLine(program)) ? program : null;
+    }
+
+    private boolean normalDropLine(final NormalSubstitutionProgram program) {
+        return "drop-line".equals(program.attribute("attribute-missing", key -> context().attribute(key)));
+    }
+
+    /**
+     * Source events are already substituted text, not AsciiDoc or HTML to parse. Default code removes
+     * generated stage escaping; authored references travel separately as typed events. Explicitly
+     * selected invocations keep their ordered stage results. Ordinary pre-stage field tapes must not
+     * be mistaken for executed text, including when a link label is rendered inside code.
+     */
+    private String normalCell(final NormalSubstitutionProgram program, final Map<String, String> options) {
+        final var style = ParsingOptions.cellStyle(options);
+        if (style != null && style != ParsingOptions.CellStyle.MONOSPACE && normalDropLine(program)) {
+            return normal(program, style == ParsingOptions.CellStyle.EMPHASIS ? Text.Style.EMPHASIS : Text.Style.BOLD);
+        }
+        final var content = normal(program);
+        return style == null ? content : switch (style) {
+            case EMPHASIS -> styled(content, List.of(Text.Style.EMPHASIS));
+            case STRONG -> styled(content, List.of(Text.Style.BOLD));
+            case MONOSPACE -> inlineCode(content);
+        };
+    }
+
+    private String normal(final NormalSubstitutionProgram program) {
+        return normal(program, null);
+    }
+
+    private String fencedVerbatim(final NormalSubstitutionProgram program) {
+        return fencedVerbatim(program, null);
+    }
+
+    private String fencedVerbatim(final NormalSubstitutionProgram program, final Code code) {
+        final var previous = phaseFootnotes;
+        executedNormalDepth++;
+        try {
+            final var execution = new RetainedExecution(program, true, code != null);
+            final var events = program.execute(execution, normalDropLine(program));
+            phaseFootnotes = execution.notes;
+            if (code == null) {
+                return normalEvents(program, events);
+            }
+            final var anchored = new ArrayList<NormalSubstitutionProgram.Event>();
+            for (final var event : events) {
+                if (event instanceof NormalSubstitutionProgram.LineAnchor anchor) {
+                    final var markers = new StringBuilder();
+                    if (anchor.line() < code.lineCallOuts().size()) {
+                        final var references = code.lineCallOuts().get(anchor.line());
+                        for (int i = 0; i < references.size(); i++) {
+                            if (CalloutParser.marker(references, i)) {
+                                if (markers.isEmpty()) {
+                                    markers.append(' ');
+                                }
+                                markers.append('<').append(references.get(i).number()).append('>');
+                            }
+                        }
+                    }
+                    anchored.add(new NormalSubstitutionProgram.Source(markers.toString()));
+                } else {
+                    anchored.add(event);
+                }
+            }
+            return normalEvents(program, anchored);
+        } finally {
+            phaseFootnotes = previous;
+            executedNormalDepth--;
+        }
+    }
+
+    private String normal(final NormalSubstitutionProgram program, final Text.Style cellStyle) {
+        final var previous = phaseFootnotes;
+        executedNormalDepth++;
+        try {
+            final var execution = new RetainedExecution(program);
+            final var events = program.execute(execution, normalDropLine(program));
+            phaseFootnotes = execution.notes;
+            final boolean ordinaryText = !program.requiresStageExecution(normalDropLine(program));
+            return cellStyle == null ? normalEvents(program, events, ordinaryText) :
+                    normalCellEvents(program, events, cellStyle, ordinaryText);
+        } finally {
+            phaseFootnotes = previous;
+            executedNormalDepth--;
+        }
+    }
+
+    // Match the ordinary cell writer's distributed emphasis, but only after whole-BODY cancellation.
+    // Native quote styles merge; code, links and pass slots are serialized once as intact runs.
+    private String normalCellEvents(final NormalSubstitutionProgram program,
+                                    final List<NormalSubstitutionProgram.Event> events,
+                                    final Text.Style style, final boolean ordinaryText) {
+        final var output = new StringBuilder();
+        for (int start = 0; start < events.size();) {
+            int end = start;
+            int depth = 0;
+            do {
+                final var event = events.get(end++);
+                if (event instanceof NormalSubstitutionProgram.Edge edge) {
+                    depth += edge.start() ? 1 : -1;
+                } else if (event instanceof NormalSubstitutionProgram.LinkEdge edge) {
+                    depth += edge.start() ? 1 : -1;
+                }
+            } while (depth > 0 && end < events.size());
+            final var run = new ArrayList<>(events.subList(start, end));
+            final var first = run.get(0);
+            boolean merged = false;
+            if (first instanceof NormalSubstitutionProgram.Edge opening && opening.start() && !opening.code() &&
+                    run.get(run.size() - 1) instanceof NormalSubstitutionProgram.Edge closing && !closing.start() &&
+                    !closing.code() && opening.styles().equals(closing.styles()) && opening.options().equals(closing.options())) {
+                final var styles = new ArrayList<>(opening.styles());
+                if (!styles.contains(style) && !(style == Text.Style.EMPHASIS && styles.contains(Text.Style.ITALIC))) {
+                    styles.add(style);
+                }
+                run.set(0, new NormalSubstitutionProgram.Edge(styles, opening.options(), false, true));
+                run.set(run.size() - 1, new NormalSubstitutionProgram.Edge(styles, closing.options(), false, false));
+                merged = true;
+            } else if (first instanceof NormalSubstitutionProgram.Leaf leaf) {
+                run.set(0, new NormalSubstitutionProgram.Leaf(styledCellChild(leaf.element(), List.of(style))));
+                merged = true;
+            }
+            final var content = normalEvents(program, run, ordinaryText);
+            if (merged || content.isBlank()) {
+                output.append(content);
+            } else if (first instanceof NormalSubstitutionProgram.Edge && depth != 0) {
+                // Keep the independent native edge bytes; only the external cell boundary is balanced.
+                output.append(htmlStyled(content, List.of(style)));
+            } else {
+                final int from = scanner.skipWhitespace(content, 0);
+                final int to = scanner.trailingWhitespaceStart(content, content.length());
+                output.append(content, 0, from).append(styled(content.substring(from, to), List.of(style)))
+                        .append(content, to, content.length());
+            }
+            start = end;
+        }
+        return output.toString();
+    }
+
+    private final class RetainedExecution extends NormalSubstitutionProgram.Session {
+        private final NormalSubstitutionProgram program;
+        private final boolean fence;
+        private final boolean anchors;
+        private final Map<Macro, VisitorState.Footnote> notes = new IdentityHashMap<>();
+
+        private RetainedExecution(final NormalSubstitutionProgram program) {
+            this(program, false);
+        }
+
+        private RetainedExecution(final NormalSubstitutionProgram program, final boolean fence) {
+            this(program, fence, false);
+        }
+
+        private RetainedExecution(final NormalSubstitutionProgram program, final boolean fence, final boolean anchors) {
+            this.program = program;
+            this.fence = fence;
+            this.anchors = anchors;
+        }
+
+        @Override
+        protected boolean lineAnchors() {
+            return anchors;
+        }
+
+        @Override
+        protected boolean rawCodeCharacters() {
+            return fence;
+        }
+
+        @Override
+        protected boolean physicalLineBoundaries() {
+            return !program.requiresStageExecution(normalDropLine(program));
+        }
+
+        @Override
+        protected boolean preserveCodeReferences() {
+            return true;
+        }
+
+        @Override
+        protected String attribute(final String name) {
+            if (isCounter(name) || counters.containsKey(name)) {
+                return captureAttribute(new Attribute(name, value -> {
+                    builder.append(value);
+                    return List.of();
+                }));
+            }
+            return program.attribute(name, key -> {
+                final var value = context().attribute(key);
+                return value == null ? InlineIntrinsicAttributes.value(key) : value;
+            });
+        }
+
+        @Override
+        protected String replace(final String value, final boolean start, final boolean end) {
+            final var replaced = InlineReplacements.applyEncoded(value, start, end, it -> it);
+            return program.defaultInlineSubstitutions() ? replaced : InlineReplacements.characterReferences(replaced);
+        }
+
+        @Override
+        protected void macros(final List<NormalSubstitutionProgram.Event> events) {
+            program.completeEncodedReferences(events, edge -> edge.code() ? "`" : normalStyleEdge(edge), anchor -> anchor, inlineLeafParser);
+            prepareNotes(events);
+        }
+
+        private void prepareNotes(final List<NormalSubstitutionProgram.Event> events) {
+            for (final var event : events) {
+                if (event instanceof NormalSubstitutionProgram.Leaf leaf && leaf.element() instanceof Macro macro &&
+                        "xref".equals(macro.name())) {
+                    final var field = ParsingOptions.inlineField(macro.options());
+                    if (field != null && field.events() != null) {
+                        prepareNotes(field.events());
+                    }
+                }
+                if (event instanceof NormalSubstitutionProgram.Leaf leaf && leaf.element() instanceof Macro macro &&
+                        !notes.containsKey(macro)) {
+                    final var field = ParsingOptions.inlineField(macro.options());
+                    if (field == null || field.events() == null ||
+                            !("footnote".equals(macro.name()) || "footnoteref".equals(macro.name()))) {
+                        continue;
+                    }
+                    final var id = sibling.footnoteId(macro);
+                    final var existing = id.isEmpty() ? null : state.footnote(id);
+                    if (existing != null && existing.text() != null) {
+                        continue;
+                    }
+                    notes.put(macro, state.footnote(id, normalEvents(field.program(), field.events())));
+                }
+            }
+        }
+    }
+
+    private Map<Macro, VisitorState.Footnote> phaseFootnotes = Map.of();
+
+    private Map<Macro, String> retainedFootnoteFields = Map.of();
+
+    private String normalEvents(final NormalSubstitutionProgram program, final List<NormalSubstitutionProgram.Event> events) {
+        return normalEvents(program, events, false);
+    }
+
+    private String normalEvents(final NormalSubstitutionProgram program, final List<NormalSubstitutionProgram.Event> events,
+                                final boolean ordinaryText) {
+        final var previous = retainedFootnoteFields;
+        retainedFootnoteFields = new IdentityHashMap<>();
+        try {
+            final var named = new HashSet<String>();
+            for (final var event : events) {
+                if (event instanceof NormalSubstitutionProgram.Leaf leaf && leaf.element() instanceof Macro macro) {
+                    final var field = ParsingOptions.inlineField(macro.options());
+                    if (field == null || field.events() == null || phaseFootnotes.containsKey(macro) ||
+                            !("footnote".equals(macro.name()) || "footnoteref".equals(macro.name()))) {
+                        continue;
+                    }
+                    final var id = sibling.footnoteId(macro);
+                    final var existing = id.isEmpty() ? null : state.footnote(id);
+                    if (!id.isEmpty() && (existing != null && existing.text() != null || !named.add(id))) {
+                        continue;
+                    }
+                    retainedFootnoteFields.put(macro, normalEvents(field.program(), field.events()));
+                }
+            }
+            return normalEventFragments(program, events, ordinaryText);
+        } finally {
+            retainedFootnoteFields = previous;
+        }
+    }
+
+    private String normalEventFragments(final NormalSubstitutionProgram program, final List<NormalSubstitutionProgram.Event> events,
+                                        final boolean ordinaryText) {
+
+        // Restore surviving outside slots once, after outer stages. Native note fields already
+        // completed at MACROS use their session definitions. Delimiter sizing reads only the
+        // serialized bytes; it never visits an AST or evaluates a reference.
+        final var fragments = new ArrayList<String>(events.size());
+        // A dropped opening line can leave only the closing code edge. Its surviving prefix is
+        // still code content, not Markdown text to escape.
+        final int initialCodeDepth = events.stream().filter(event -> event instanceof NormalSubstitutionProgram.Edge edge && edge.code())
+                .findFirst().map(event -> ((NormalSubstitutionProgram.Edge) event).start() ? 0 : 1).orElse(0);
+        int codeDepth = initialCodeDepth;
+        for (final var event : events) {
+            final boolean inCode = codeDepth > 0 || quotedCodeDepth > 0;
+            if (event instanceof NormalSubstitutionProgram.Source source) {
+                final var value = source.value();
+                fragments.add(inCode && executedNormalDepth > 0 && program.defaultInlineSubstitutions() ?
+                        defaultCodeText(value) : inCode || program.verbatim() ? value : escapeText(value));
+            } else if (event instanceof NormalSubstitutionProgram.CharacterReference reference) {
+                fragments.add(inCode ? reference.codeValue() : escapeText(reference.value()));
+            } else if (event instanceof NormalSubstitutionProgram.Slot slot) {
+                final var macro = slot.macro();
+                final var enclosing = builder;
+                builder = new StringBuilder();
+                final int enclosingCodeDepth = quotedCodeDepth;
+                quotedCodeDepth += codeDepth;
+                try {
+                    visitMacro(new Macro(macro.name(), macro.label(), program.passOptions(macro), macro.inline()));
+                    fragments.add(builder.toString());
+                } finally {
+                    quotedCodeDepth = enclosingCodeDepth;
+                    builder = enclosing;
+                }
+            } else if (event instanceof NormalSubstitutionProgram.Leaf leaf) {
+                fragments.add(inline(leaf.element()));
+            } else if (event instanceof NormalSubstitutionProgram.LinkEdge edge) {
+                final var link = edge.link();
+                if (edge.start()) {
+                    consumeLinkOptions(link.options(), true);
+                }
+                fragments.add(ordinaryText && bareLink(link) || inCode && bareCodeUrl(link) ? "" :
+                        edge.start() ? "[" : "](" + destination(link.url().strip() + sibling.mailtoQuery(NormalSubstitutionProgram.queryLink(link))) + ")");
+            } else if (event instanceof NormalSubstitutionProgram.Edge edge) {
+                if (edge.code()) {
+                    codeDepth = edge.start() ? codeDepth + 1 : Math.max(0, codeDepth - 1);
+                    fragments.add("");
+                } else {
+                    fragments.add(normalStyleEdge(edge));
+                }
+            } else {
+                throw new IllegalStateException("Unsupported retained Markdown event: " + event);
+            }
+        }
+        // Close spans inside-out over bytes already rendered exactly once. Code uses
+        // the ordinary inlineCode writer, so nested delimiters participate in sizing.
+        // Cancellation may leave an unpaired edge; keep its independent delimiter.
+        final var openings = new ArrayDeque<Integer>();
+        final var links = new ArrayDeque<Integer>();
+        int linkCodeDepth = initialCodeDepth;
+        for (int i = 0; i < events.size(); i++) {
+            if (ordinaryText && events.get(i) instanceof NormalSubstitutionProgram.LinkEdge linkEdge && bareLink(linkEdge.link())) {
+                if (linkEdge.start()) {
+                    links.push(i);
+                } else if (!links.isEmpty()) {
+                    final int start = links.pop();
+                    final var link = linkEdge.link();
+                    final var url = link.url().strip() + sibling.mailtoQuery(NormalSubstitutionProgram.queryLink(link));
+                    final var label = String.join("", fragments.subList(start + 1, i));
+                    // Inside code the rendered label is already literal text, including any substitutions.
+                    final var rendered = linkCodeDepth == 0 && quotedCodeDepth == 0 ? link(url, label.strip()) :
+                            bareCodeUrl(link) ? label : "[" + label + "](" + destination(url) + ")";
+                    fragments.set(start, rendered);
+                    for (int j = start + 1; j <= i; j++) {
+                        fragments.set(j, "");
+                    }
+                }
+                continue;
+            }
+            if (!(events.get(i) instanceof NormalSubstitutionProgram.Edge edge)) {
+                continue;
+            }
+            if (edge.code()) {
+                linkCodeDepth = edge.start() ? linkCodeDepth + 1 : Math.max(0, linkCodeDepth - 1);
+                fragments.set(i, (edge.start() ? idAnchor(edge.options()) : "") + "`");
+            }
+            if (edge.start()) {
+                openings.push(i);
+            } else if (!openings.isEmpty()) {
+                final int start = openings.peek();
+                final var first = (NormalSubstitutionProgram.Edge) events.get(start);
+                if (first.code() != edge.code() || !first.styles().equals(edge.styles()) || !first.options().equals(edge.options())) {
+                    continue;
+                }
+                openings.pop();
+                final var content = String.join("", fragments.subList(start + 1, i));
+                final int from = scanner.skipWhitespace(content, 0);
+                final int to = scanner.trailingWhitespaceStart(content, content.length());
+                final String formatted;
+                if (edge.code()) {
+                    formatted = inlineCode(content);
+                } else if (content.isBlank()) {
+                    formatted = content;
+                } else {
+                    final var inner = content.substring(from, to);
+                    final boolean glued = from == 0 && !Character.isLetterOrDigit(inner.charAt(0)) && normalGlued(fragments, start - 1, -1) ||
+                            to == content.length() && !Character.isLetterOrDigit(inner.charAt(inner.length() - 1)) && normalGlued(fragments, i + 1, 1);
+                    final var styles = tableCell && (edge.options().containsKey("role") || edge.options().containsKey("id")) ?
+                            edge.styles().stream().filter(style -> style != Text.Style.MARK).toList() : edge.styles();
+                    formatted = content.substring(0, from) + (glued ? htmlStyled(inner, styles) : styled(inner, styles)) + content.substring(to);
+                }
+                fragments.set(start, idAnchor(first.options()) + formatted);
+                for (int j = start + 1; j <= i; j++) {
+                    fragments.set(j, "");
+                }
+            }
+        }
+        return String.join("", fragments);
+    }
+
+    // Reverse only default-stage generated escaping. Authored references, including attribute values,
+    // travel separately as typed CharacterReference events, not through this projection.
+    private String defaultCodeText(final String value) {
+        return value.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+    }
+
+    private boolean normalGlued(final List<String> fragments, final int start, final int direction) {
+        for (int i = start; i >= 0 && i < fragments.size(); i += direction) {
+            final var fragment = fragments.get(i);
+            for (int j = direction < 0 ? fragment.length() - 1 : 0; j >= 0 && j < fragment.length(); j += direction) {
+                final char c = fragment.charAt(j);
+                if (direction < 0 && (c == '*' || c == '~')) {
+                    continue;
+                }
+                return Character.isLetterOrDigit(c) || direction > 0 && (c == '*' || c == '~');
+            }
+        }
+        return false;
+    }
+
+    private String normalStyleEdge(final NormalSubstitutionProgram.Edge edge) {
+        final var out = new StringBuilder();
+        if (edge.start()) {
+            out.append(idAnchor(edge.options()));
+        }
+        final var styles = edge.styles();
+        for (int i = 0; i < styles.size(); i++) {
+            final var style = styles.get(edge.start() ? styles.size() - i - 1 : i);
+            out.append(switch (style) {
+                case BOLD -> "**";
+                case ITALIC, EMPHASIS -> "*";
+                case STRIKETHROUGH -> "~~";
+                case MARK -> edge.start() ? "<mark>" : "</mark>";
+                case SUB -> edge.start() ? "<sub>" : "</sub>";
+                case SUP -> edge.start() ? "<sup>" : "</sup>";
+                default -> "";
+            });
+        }
+        return out.toString();
+    }
+
+    private String counterText(final String reference, final boolean advance) {
+        final boolean silent = reference.startsWith("counter2:");
+        final var target = reference.substring(silent ? "counter2:".length() : "counter:".length());
+        final int colon = target.indexOf(':');
+        final var name = (colon > 0 ? target.substring(0, colon) : target).strip();
+        final var seed = colon > 0 ? target.substring(colon + 1).strip() : null;
+        final var current = context().attribute(name);
+        final String next;
+        if (current == null || current.isEmpty()) {
+            next = seed == null ? "1" : seed;
+        } else {
+            final var integer = counterInteger(current);
+            next = integer == null ? counterSuccessor(current) : integer.add(BigInteger.ONE).toString();
+        }
+        if (advance) {
+            counters.put(name, next);
+        }
+        return silent ? "" : next;
+    }
+
+    private BigInteger counterInteger(final String value) {
+        try {
+            final var integer = new BigInteger(value);
+            return integer.toString().equals(value) ? integer : null;
+        } catch (final NumberFormatException invalid) {
+            return null;
+        }
+    }
+
+    // Ruby-compatible String#succ: carry through alphanumeric runs, preserving padding and punctuation.
+    private String counterSuccessor(final String value) {
+        final var next = new StringBuilder(value);
+        int insertion = -1;
+        char carry = 0;
+        boolean digit = false;
+        boolean separated = false;
+        for (int i = next.length() - 1; i >= 0; i--) {
+            final char c = next.charAt(i);
+            final boolean isDigit = c >= '0' && c <= '9';
+            final boolean lower = c >= 'a' && c <= 'z';
+            final boolean upper = c >= 'A' && c <= 'Z';
+            if (!isDigit && !lower && !upper) {
+                separated = insertion >= 0;
+                continue;
+            }
+            if (separated && digit != isDigit) {
+                break;
+            }
+            insertion = i;
+            digit = isDigit;
+            separated = false;
+            if (c != '9' && c != 'z' && c != 'Z') {
+                next.setCharAt(i, (char) (c + 1));
+                return next.toString();
+            }
+            next.setCharAt(i, isDigit ? '0' : lower ? 'a' : 'A');
+            carry = isDigit ? '1' : lower ? 'a' : 'A';
+        }
+        if (insertion >= 0) {
+            return next.insert(insertion, carry).toString();
+        }
+        final int last = value.offsetByCodePoints(value.length(), -1);
+        return value.substring(0, last) + new String(Character.toChars(value.codePointAt(last) + 1));
+    }
+
+    private String linkMacroLabel(final Macro macro, final Map<String, String> options, final String label) {
+        final var lexical = ParsingOptions.lexical(macro.options());
+        final var text = options.getOrDefault("", label);
+        return lexical == null ? sibling.substitute(text, context()).strip() :
+                inlineChildren(lexical.parseNormal(text, configuration.getAttributes()));
     }
 
     protected String inlineMacro(final Macro macro) {
@@ -1176,14 +1939,15 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         final var label = macro.label() == null ? "" : macro.label();
         return switch (macro.name()) {
             case "image" -> image(macro);
-            case "link" -> "[" + sibling.substitute(options.getOrDefault("", label), context()).strip() + "](" + destination(sibling.substitute(label, context()).strip()) + ")";
+            case "link" -> "[" + linkMacroLabel(macro, options, label) + "](" + destination(sibling.substitute(label, context()).strip()) + ")";
             case "xref" -> xref(macro, options);
             case "mailto" -> "[" + options.getOrDefault("", label).strip() + "](" + destination("mailto:" + label.strip()) + ")";
-            case "kbd" -> kbd(sibling.kbdKeys(macro));
-            case "btn" -> "**" + sibling.content(macro).strip() + "**";
+            case "kbd" -> ParsingOptions.inlineField(macro.options()) == null ? kbd(sibling.kbdKeys(macro)) :
+                    nativeKeyboard(macro);
+            case "btn" -> "**" + nativeFieldContent(macro, sibling.content(macro)).strip() + "**";
             case "menu" -> "**" + (label.isBlank() ?
-                    options.getOrDefault("", "").strip() :
-                    label.strip() + (options.get("") != null && !options.get("").isBlank() ? " > " + options.get("").strip() : "")) + "**";
+                    nativeFieldContent(macro, options.getOrDefault("", "")).strip() :
+                    label.strip() + (options.get("") != null && !options.get("").isBlank() ? " > " + nativeFieldContent(macro, options.get("")).strip() : "")) + "**";
             case "pass" -> pass(label, macro); // the passthrough content, with the substitutions linked by the inline pass target
             case "icon" -> icon(macro, options);
             case "include" -> throw unresolvedInclude(macro);
@@ -1196,18 +1960,91 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
         };
     }
 
+    private String nativeFieldContent(final Macro macro, final String fallback) {
+        final var field = ParsingOptions.inlineField(macro.options());
+        return field == null ? fallback : field.events() != null ?
+                normalEvents(field.program(), field.events()) : inline(field.label());
+    }
+
+    private String nativeKeyboard(final Macro macro) {
+        final var value = nativeFieldContent(macro, "").strip();
+        final int comma = value.indexOf(',', 1);
+        final int plus = value.indexOf('+', 1);
+        final int delimiter = comma < 0 ? plus : plus < 0 ? comma : Math.min(comma, plus);
+        if (delimiter < 0) {
+            return kbd(value.isEmpty() ? List.of() : List.of(value));
+        }
+        final char separator = value.charAt(delimiter);
+        final boolean trailing = value.charAt(value.length() - 1) == separator;
+        final int end = trailing ? value.length() - 1 : value.length();
+        final var keys = new ArrayList<String>();
+        int from = 0;
+        for (int i = 0; i <= end; i++) {
+            if (i == end || value.charAt(i) == separator) {
+                final var key = value.substring(from, i).strip() + (trailing && i == end ? separator : "");
+                if (!key.isEmpty()) {
+                    keys.add(key);
+                }
+                from = i + 1;
+            }
+        }
+        return kbd(keys);
+    }
+
     /**
      * An inline {@code pass} macro: its content with the substitutions its target picks. Markdown reads the same marks
-     * as AsciiDoc (emphasis, strike, links), so the quotes and macros substitutions leave the content mostly as
-     * written, and only the attributes substitution is resolved here, as for the other macros; the special characters
-     * stay as written since Markdown passes raw HTML through to the output.
+     * as AsciiDoc (emphasis, strike), so quotes stay as written. Macros use the declared leaf grammar rather than
+     * leaving AsciiDoc-only syntax in Markdown. Original passthrough ranges stay opaque across the ordered stages.
      */
     protected String pass(final String label, final Macro macro) {
-        final var subs = macro.options().get(Parser.PASS_SUBS_OPTION);
-        if (subs == null || subs.isBlank() || !List.of(subs.split(",")).contains("attributes")) {
-            return label;
+        final var plan = InlineSubstitutionPlan.resolve(macro.options().get(Parser.PASS_SUBS_OPTION), message -> { });
+        final var lexical = ParsingOptions.lexical(macro.options(), inlineLeafParser);
+        return plan.executeWithOrigins(label, lexical.scanner(), (family, source) -> {
+            if (family == Family.SPECIAL_CHARACTERS && quotedCodeDepth > 0) {
+                return InlineSource.literal(InlineSubstitutionPlan.specialCharacters(source.text()));
+            }
+            if (family == Family.REPLACEMENTS && quotedCodeDepth > 0) {
+                return InlineSource.literal(InlineReplacements.characterReferences(
+                        InlineReplacements.applyEncoded(source.text(), true, true, it -> it)));
+            }
+            if (family != Family.MACROS && (family != Family.QUOTES || !lexical.hasExtensions())) {
+                return source; // Markdown already reads quotes and passes raw special characters through.
+            }
+            final var attributes = new HashMap<>(configuration.getAttributes());
+            for (final var name : List.of("imagesdir", "unstyled-hash-format", "blank-target-macros", "inline-macro-raw-content")) {
+                final var value = context().attribute(name);
+                if (value != null) {
+                    attributes.put(name, value);
+                }
+            }
+            final var output = new StringBuilder();
+            final var ranges = new ArrayList<InlineSource.OpaqueRange>();
+            lexical.parse(source, family, PassAttributeContext.grammarAttributes(macro.options(), attributes))
+                    .forEach(leaf -> appendPassMacroLeaf(leaf, output, ranges));
+            return new InlineSource(output.toString(), ranges);
+        }, source -> SelectiveAttributes.apply(source, lexical.scanner(), name -> {
+            if (isCounter(name) || counters.containsKey(name)) {
+                return captureAttribute(new Attribute(name, value -> {
+                    builder.append(value);
+                    return List.of();
+                }));
+            }
+            return PassAttributeContext.resolve(name, macro.options(), key -> context().attribute(key));
+        }, "drop-line".equals(PassAttributeContext.resolve("attribute-missing", macro.options(), key -> context().attribute(key)))));
+    }
+
+    private void appendPassMacroLeaf(final Element element, final StringBuilder output, final List<InlineSource.OpaqueRange> ranges) {
+        if (element instanceof Text text && text.options().containsKey(InlineSource.OPAQUE_SIGNS)) {
+            final int start = output.length();
+            output.append(text.value());
+            ranges.add(new InlineSource.OpaqueRange(start, output.length(), Integer.parseInt(text.options().get(InlineSource.OPAQUE_SIGNS))));
+        } else if (element instanceof Text text && text.style().isEmpty()) {
+            output.append(text.value()); // A selective pass does not escape its literal text as ordinary Markdown.
+        } else if (element instanceof Paragraph paragraph) {
+            paragraph.children().forEach(child -> appendPassMacroLeaf(child, output, ranges));
+        } else {
+            output.append(inline(element));
         }
-        return sibling.substitute(label, context());
     }
 
     /**
@@ -1277,14 +2114,58 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
      * {@link VisitorState#footnote(String, String)}; the definitions are written after the document.
      */
     protected String footnote(final Macro macro) {
-        return "[^" + state.footnote(sibling.footnoteId(macro), sibling.footnoteText(macro)).label() + "]";
+        final var completed = phaseFootnotes.get(macro);
+        if (completed != null) {
+            return "[^" + completed.label() + "]";
+        }
+        final var id = sibling.footnoteId(macro);
+        final var existing = id.isEmpty() ? null : state.footnote(id);
+        if (existing != null && existing.text() != null) {
+            return "[^" + existing.label() + "]";
+        }
+        final var text = sibling.footnoteText(macro);
+        final var field = ParsingOptions.inlineField(macro.options());
+        final var prepared = retainedFootnoteFields.get(macro);
+        return "[^" + state.footnote(id, prepared != null ? prepared : field != null && field.events() != null ?
+                normalEvents(field.program(), field.events()) : field != null && field.label() != null ? inline(field.label()) :
+                text.isEmpty() ? text : footnoteInlineText(text, macro.options())).label() + "]";
+    }
+
+    private String footnoteInlineText(final String text, final Map<String, String> options) {
+        final var attributes = new HashMap<>(configuration.getAttributes());
+        return inlineChildren(
+                ParsingOptions.lexical(options, inlineLeafParser).parseNormal(text, attributes));
     }
 
     /**
      * Writes an {@code xref} macro, its target read by {@link VisitorSibling#crossReference(String, List)}.
      */
+    private void consumeLinkOptions(final Map<String, String> options, final boolean title) {
+        final var list = ParsingOptions.optionList(options);
+        if (list == null) {
+            return;
+        }
+        for (final var key : title ? List.of("role", "id", "title", "window") : List.of("role", "window")) {
+            final var channel = list.channels().get(key);
+            if (channel != null) {
+                if (channel.events() != null) {
+                    normalEvents(list.program(), channel.events());
+                } else {
+                    inline(channel.label());
+                }
+            }
+        }
+    }
+
     protected String xref(final Macro macro, final Map<String, String> options) {
-        return crossReferenceLink(sibling.crossReference((macro.label() == null ? "" : macro.label()).strip(), state.asciidocExtensions()), options.get(""));
+        consumeLinkOptions(options, false);
+        final var field = ParsingOptions.inlineField(macro.options());
+        final var label = field == null ? options.get("") : field.events() != null ?
+                normalEvents(field.program(), field.events()) : inline(field.label());
+        final var name = (macro.label() == null ? "" : macro.label()).strip();
+        final var reference = ParsingOptions.anchorSyntax(macro.options()) == ParsingOptions.AnchorSyntax.SHORTHAND_REFERENCE ?
+                sibling.shorthandCrossReference(name, state.asciidocExtensions()) : sibling.crossReference(name, state.asciidocExtensions());
+        return crossReferenceLink(reference, label);
     }
 
     /**
@@ -1299,7 +2180,7 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
             if (text == null || text.isBlank()) {
                 text = referenceLinkText(reference.id());
             }
-            return "[" + text.strip() + "](" + destination("#" + reference.id()) + ")";
+            return "[" + text.strip() + "](" + destination("#" + state.referenceId(reference.id())) + ")";
         }
         final var path = reference.document() != null ?
                 sibling.documentPath(reference.document(), context(), ".md") :
@@ -1313,9 +2194,18 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
 
     protected String image(final Macro macro) {
         final var target = sibling.imageTarget(macro, context());
-        final var image = "![" + sibling.imageAlt(macro, target) + "](" + destination(target) + ")";
+        final var list = ParsingOptions.optionList(macro.options());
+        final var key = macro.options().containsKey("alt") ? "alt" : "";
+        final var channel = list == null ? null : list.channels().get(key);
+        final var value = macro.options().get(key);
+        final var alt = channel == null || value != null && !value.isEmpty() && value.isBlank() ? sibling.imageAlt(macro, target) : channel.events() != null ?
+                normalEvents(list.program(), channel.events()) : inline(channel.label());
+        final var image = "![" + alt + "](" + destination(target) + ")";
         final var link = options(macro.options()).get("link");
-        return link != null && !link.isBlank() ? "[" + image + "](" + destination(sibling.substitute(link, context()).strip()) + ")" : image;
+        final var linkChannel = list == null ? null : list.channels().get("link");
+        final var destination = linkChannel == null ? link == null ? null : sibling.substitute(link, context()) :
+                linkChannel.events() != null ? normalEvents(list.program(), linkChannel.events()) : inline(linkChannel.label());
+        return destination != null && !destination.isBlank() ? "[" + image + "](" + destination(destination.strip()) + ")" : image;
     }
 
     // ------------------------------------------------------------------------------------------------------- helpers
@@ -1348,7 +2238,8 @@ public class GithubFlavoredMarkdownRenderer implements Visitor<String> {
     }
 
     /**
-     * The attribute holding an {@link UnknownMacro} value, in any case: {@code :yupiik-renderer-githubflavoredmarkdown-unknownMacro: text}.
+     * The attribute holding an {@link UnknownMacro} value, in any case: {@code
+     * :yupiik-renderer-githubflavoredmarkdown-unknownMacro: text}.
      */
     public static final String UNKNOWN_MACRO_ATTRIBUTE = "yupiik-renderer-githubflavoredmarkdown-unknownMacro";
 

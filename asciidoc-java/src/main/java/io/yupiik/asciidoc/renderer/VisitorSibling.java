@@ -15,6 +15,9 @@
  */
 package io.yupiik.asciidoc.renderer;
 
+import io.yupiik.asciidoc.parser.block.DescriptionEntries;
+
+import io.yupiik.asciidoc.parser.engine.ParsingOptions;
 import io.yupiik.asciidoc.model.Admonition;
 import io.yupiik.asciidoc.model.Anchor;
 import io.yupiik.asciidoc.model.Attribute;
@@ -38,6 +41,8 @@ import io.yupiik.asciidoc.model.Section;
 import io.yupiik.asciidoc.model.Table;
 import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.UnOrderedList;
+import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
+import io.yupiik.asciidoc.parser.inline.InlineModel;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -58,6 +63,20 @@ import static java.util.stream.Collectors.joining;
  */
 public class VisitorSibling {
     private static final String HEX = "0123456789ABCDEF";
+
+    /**
+     * A renderer can retain the result of its actual heading execution before indexing the body.
+     * This is a lookup only: implementations must not execute substitutions, counters or other effects here.
+     * The retained element is the resolved inline model, not serialized HTML, and is shared by the heading,
+     * its generated id, reference text and table of contents. Return the source title when it was not resolved.
+     */
+    public interface HeadingContext extends ConditionalBlock.Context {
+        Element resolvedHeading(Element sourceTitle);
+    }
+
+    private Element resolvedHeading(final Element title, final ConditionalBlock.Context context) {
+        return context instanceof HeadingContext headings ? headings.resolvedHeading(title) : title;
+    }
 
     // asciidoctor's INTRINSIC_ATTRIBUTES, with its values
     private static final Map<String, String> INTRINSIC_ATTRIBUTES = Map.ofEntries(
@@ -160,7 +179,7 @@ public class VisitorSibling {
      * @return true when the block sets the option, as {@code %name}, {@code options="name"} or {@code opts=name}.
      */
     public boolean hasOption(final Map<String, String> options, final String name) {
-        if (options == null) {
+        if (options == null || options.isEmpty()) {
             return false;
         }
         if (options.get(name + "-option") != null) { // the parser writes one key per %name and per options= value
@@ -230,7 +249,7 @@ public class VisitorSibling {
             case TEXT, LINK, ANCHOR, ATTRIBUTE, LINE_BREAK -> true;
             case CODE -> ((Code) element).inline();
             case MACRO -> ((Macro) element).inline();
-            case PARAGRAPH -> isStyledSpan(element);
+            case PARAGRAPH -> isStyledSpan(element) || InlineModel.isInlineContainer((Paragraph) element);
             default -> false;
         };
     }
@@ -375,7 +394,7 @@ public class VisitorSibling {
      * plain text without leading and trailing whitespace, each other run of whitespace read as one space.
      */
     public String titleText(final Element title, final ConditionalBlock.Context context) {
-        final var text = plainText(title, context).strip();
+        final var text = plainText(resolvedHeading(title, context), context).strip();
         StringBuilder out = null; // most titles have single spaces only, then the text is returned as is
         int copied = 0;
         for (int i = 0; i < text.length(); i++) {
@@ -405,7 +424,7 @@ public class VisitorSibling {
      * @return the id asciidoctor gives a section without an explicit one, built from {@link #idText(Element, ConditionalBlock.Context)}.
      */
     public String generatedId(final Element title, final ConditionalBlock.Context context) {
-        return IdGenerator.forTitle(idText(title, context), context.attribute("idprefix"), context.attribute("idseparator"));
+        return IdGenerator.forTitle(idText(resolvedHeading(title, context), context), context.attribute("idprefix"), context.attribute("idseparator"));
     }
 
     /**
@@ -483,11 +502,14 @@ public class VisitorSibling {
     }
 
     /**
-     * @return the id of a section or of a floating title: its explicit id, else the generated one.
+     * @return the explicit id, else the generated one, or null when the source explicitly disabled sectids.
      */
     public String sectionId(final Map<String, String> options, final Element title, final ConditionalBlock.Context context) {
         final var explicit = id(options);
-        return explicit != null ? explicit : generatedId(title, context);
+        if (explicit != null) {
+            return explicit;
+        }
+        return AttributeEnvironment.isExplicitlyUnset(options, "sectids") ? null : generatedId(title, context);
     }
 
     /**
@@ -543,9 +565,13 @@ public class VisitorSibling {
                     case UNORDERED_LIST -> recordSectionIds(((UnOrderedList) element).children(), context, sectionIds, usedIds);
                     case ORDERED_LIST -> recordSectionIds(((OrderedList) element).children(), context, sectionIds, usedIds);
                     case DESCRIPTION_LIST -> {
-                        for (final var entry : ((DescriptionList) element).children().entrySet()) {
-                            recordSectionIds(entry.getKey(), context, sectionIds, usedIds);
-                            recordSectionIds(entry.getValue(), context, sectionIds, usedIds);
+                        for (final var group : DescriptionEntries.groups(((DescriptionList) element).children())) {
+                            for (final var term : group.terms()) {
+                                recordSectionIds(term, context, sectionIds, usedIds);
+                            }
+                            if (group.description() != null) {
+                                recordSectionIds(group.description(), context, sectionIds, usedIds);
+                            }
                         }
                     }
                     default -> {
@@ -569,7 +595,9 @@ public class VisitorSibling {
                                    final Map<Element, String> sectionIds, final Map<String, Integer> usedIds) {
         final var sectionId = sectionId(options, title, context);
         final String id;
-        if (id(options) != null) {
+        if (sectionId == null) {
+            id = null; // retain the indexed decision without reserving or numbering a destination
+        } else if (id(options) != null) {
             id = sectionId;
             usedIds.putIfAbsent(id, 2);
         } else {
@@ -610,6 +638,46 @@ public class VisitorSibling {
      * square brackets. The title of a section comes from the section itself, see
      * {@link VisitorState#referenceText(String)}.
      */
+    /** Resolves parsed bibliography labels in their source enclosure, without changing manual AST labels. */
+    public String referenceText(final Element element, final List<Element> parents) {
+        final var options = blockOptions(element);
+        if (ParsingOptions.anchorSyntax(options) == ParsingOptions.AnchorSyntax.BIBLIOGRAPHY) {
+            for (int i = parents.size() - 1; i >= 0; i--) {
+                final var parent = parents.get(i);
+                final Map<String, String> listOptions;
+                final boolean unordered;
+                if (parent instanceof UnOrderedList list) {
+                    listOptions = list.options();
+                    unordered = true;
+                } else if (parent instanceof OrderedList list) {
+                    listOptions = list.options();
+                    unordered = false;
+                } else {
+                    continue;
+                }
+                final var style = listOptions.get("");
+                final boolean bibliography = "bibliography".equals(style) || (unordered && style == null && i > 0 &&
+                        parents.get(i - 1) instanceof Section section && "bibliography".equals(section.options().get("")));
+                if (!bibliography) {
+                    break;
+                }
+                // Only the item head runs bibliography macros. Attached blocks do not inherit them.
+                if (i + 1 < parents.size() && parents.get(i + 1) instanceof Paragraph item &&
+                        !item.children().isEmpty() && item.children().get(0) instanceof Paragraph &&
+                        i + 2 < parents.size() && parents.get(i + 2) != item.children().get(0)) {
+                    break;
+                }
+                for (int j = i + 1; j < parents.size(); j++) {
+                    if (!(parents.get(j) instanceof Paragraph || parents.get(j) instanceof Text)) {
+                        return referenceText(element);
+                    }
+                }
+                return '[' + options.getOrDefault("reftext", options.get("id")) + ']';
+            }
+        }
+        return referenceText(element);
+    }
+
     public String referenceText(final Element element) {
         final var options = blockOptions(element);
         final var reftext = options.get("reftext");
@@ -990,9 +1058,20 @@ public class VisitorSibling {
      * prefixed with {@code imagesdir} unless it is absolute or a URI.
      */
     public String imageTarget(final Macro macro, final ConditionalBlock.Context context) {
-        var target = (macro.label() == null ? "" : macro.label()).strip();
+        // Parsed images retain the effective directory at their source position. A missing
+        // option (including in a manually built AST) keeps the historical context fallback.
+        final var options = options(macro.options());
+        return imageTarget(macro.label(), options.containsKey("imagesdir") ? options.get("imagesdir") : context.attribute("imagesdir"), context);
+    }
+
+    /** Resolves a raw target using the renderer context, without a per-image projection. */
+    public String imageTarget(final String target, final ConditionalBlock.Context context) {
+        return imageTarget(target, context.attribute("imagesdir"), context);
+    }
+
+    private String imageTarget(final String label, final String imagesDir, final ConditionalBlock.Context context) {
+        var target = (label == null ? "" : label).strip();
         if (!target.isEmpty() && !target.startsWith("/") && !isUri(target)) {
-            final var imagesDir = context.attribute("imagesdir");
             if (imagesDir != null && !imagesDir.isBlank()) {
                 final var dir = substitute(imagesDir, context).strip();
                 target = dir.endsWith("/") ? dir + target : dir + "/" + target;

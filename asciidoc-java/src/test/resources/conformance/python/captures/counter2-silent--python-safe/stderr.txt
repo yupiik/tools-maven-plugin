@@ -1,0 +1,2 @@
+asciidoc: ERROR: unsafe: ifeval invalid
+asciidoc: FAILED: ifeval invalid safe document

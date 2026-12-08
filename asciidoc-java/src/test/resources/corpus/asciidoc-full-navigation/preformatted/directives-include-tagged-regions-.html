@@ -1,0 +1,48 @@
+<pre class="highlightjs highlight"><code class="language-ruby hljs" data-lang="ruby"># tag::timings[] <i class="conum" data-value="1"></i><b>(1)</b> <i class="conum" data-value="2"></i><b>(2)</b>
+if timings
+  timings.record :read
+  timings.start :parse
+end
+# end::timings[] <i class="conum" data-value="3"></i><b>(3)</b> <i class="conum" data-value="4"></i><b>(4)</b>
+# tag::parse[] <i class="conum" data-value="5"></i><b>(5)</b>
+doc = (options[:parse] == false ? (Document.new lines, options) :
+    (Document.new lines,options).parse)
+timings.record :parse if timings
+doc
+# end::parse[] <i class="conum" data-value="6"></i><b>(6)</b></code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,ruby]
+----
+include::core.rb[tag=parse] <i class="conum" data-value="1"></i><b>(1)</b>
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,ruby]
+----
+include::core.rb[tags=timings;parse]
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">// tag::snippets[]
+// tag::snippet-a[]
+snippet a
+// end::snippet-a[]
+
+// tag::snippet-b[]
+snippet b
+// end::snippet-b[]
+// end::snippets[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::file-with-snippets.adoc[tag=snippets]</code></pre>
+<pre>snippet a
+
+snippet b</pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::file-with-snippets.adoc[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">text a
+
+tag::snippet-b[]
+snippet b
+end::snippet-b[]
+
+text c</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::file-with-snippets.adoc[tag=snippet-b]</code></pre>
+<pre>snippet b</pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::file-with-snippets.adoc[tag=**]</code></pre>
+<pre>text a
+snippet b
+text c</pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::file-with-snippets.adoc[tag=!*]</code></pre>

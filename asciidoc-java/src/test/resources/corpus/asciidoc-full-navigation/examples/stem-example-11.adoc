@@ -1,0 +1,1 @@
+We can calculate the hypotenuse using stem:[\eqref{hypotenuse}].

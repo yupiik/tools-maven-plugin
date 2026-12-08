@@ -1,0 +1,9 @@
+= Multi-Part Book
+:doctype: book
+
+= Part Title
+
+== Chapter Title
+
+[appendix]
+= Appendix Title

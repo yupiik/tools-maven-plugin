@@ -5,12 +5,15 @@
 :minisite-nav-next-link: asciidoc-java-markdown.html
 
 `AsciidoctorLikeHtmlRenderer` renders the model the parser gives (see xref:asciidoc-java.adoc[Asciidoc Java]) as the HTML Asciidoctor writes, so Asciidoctor's stylesheet and the minisite themes apply to the output without changes.
-Byte-for-byte equality with Asciidoctor is not a goal; the structure and the classes are.
+The serializer targets Ruby Asciidoctor 2.0.26 HTML5 structure and classes.
+An untyped listing (`----`) renders as `listingblock`, while a literal block (`....`) remains `literalblock`, even though neither specifies a language.
+This is not a claim of complete compatibility; see xref:asciidoc-java-conformance.adoc[the conformance inventory and reference reports].
 The role and the id of a block go on the block element, as in Asciidoctor: `[source,xml,role=primary]` gives `<div class="listingblock primary">`.
 The `supportDataAttributes` option adds the `data-` attributes of the block there too.
 A stylesheet or a script written for Asciidoctor's output, such as the tabs of the Quarkus guides, then selects the block as `.listingblock.primary`.
-A code block is wrapped in `<pre class="highlightjs highlight"><code class="language-<lang> hljs">`, and in `<code class="hljs">` when a `[listing]` block has no language.
-Asciidoctor writes a bare `<pre>` there; the renderer keeps the `<code>` tag because the minisite theme selects `pre > code` for its copy button and its highlighting.
+By default, source blocks do not request a syntax highlighter.
+Set `source-highlighter=highlightjs` to request Highlight.js classes.
+There is no alternate legacy HTML serializer.
 
 == Usage
 
@@ -81,6 +84,14 @@ See xref:asciidoc-java-pdf.adoc#_parameter_mapping[the plugin parameter mapping]
 |What the renderer does with a macro it has no method for, see <<_unknown_macros,Unknown macros>>. The goal sets it with `yupiik.asciidoc.unknownMacro`, and minisite reads the attribute.
 |===
 
+== Captions and repeated description terms
+
+Titled tables use the `table-caption` label (`Table` by default) and an automatic table counter.
+An explicit block `caption`, including an empty caption, replaces the automatic prefix without advancing that counter.
+Image, table and example caption counters are independent.
+Repeated description-list terms render in source order in default, horizontal and question-and-answer lists, including repeated identical descriptions.
+The public `DescriptionList.children()` map still has ordinary Map lookup and equality semantics; copying that map into a plain map does not retain the parser's duplicate-entry provenance.
+
 == Attributes the renderer reads
 
 Most attributes come from the document header (`:sectanchors:`) or, when the document does not set them, from the attributes of the configuration; `data-uri` is read from the configuration only, `noheader` drops the page frame from the configuration only, see its row, and `sectnums` is read from the document header only.
@@ -99,10 +110,10 @@ Most attributes come from the document header (`:sectanchors:`) or, when the doc
 |Build the id of a section without an explicit id, see xref:asciidoc-java-syntax.adoc#_section_ids[Section ids].
 
 |`toc`, `toclevels`, `toc-title`
-|Any value of `toc` but `none` writes the table of contents at the top of the document, `toclevels` deep (2 by default), under `toc-title`; a `toc::[]` macro writes it again where it stands, so a document written for Asciidoctor's `:toc: macro` gets two.
+|`toc` selects automatic, preamble or macro placement, `toclevels` controls depth (2 by default), and `toc-title` names the table of contents. A `toc::[]` macro is active with `toc=macro`.
 
 |`icons`
-|When set, the callout list is a table, as Asciidoctor writes it with icons: `font` makes the callout markers icons (`<i class="conum">`), another value is the directory of the callout images (`image/callouts/1.png` for `:icons: image`), where Asciidoctor reads `iconsdir`. The label of an admonition becomes an icon the same way: `<i class="fa icon-note" title="NOTE">` with `font`, `<img src="image/note.png" alt="NOTE">` for `:icons: image`. The icon macro does not depend on it, see <<_icons_and_icon_fonts,Icons and icon fonts>>.
+|Selects text, font or image icons. Image icons use `iconsdir`, defaulting to `imagesdir` + `/icons` with `./images` as the default image directory. The icon macro follows the selected mode, see <<_icons_and_icon_fonts,Icons and icon fonts>>.
 
 |`iconfont-remote`, `iconfont-cdn`, `iconfont-name`, `stylesdir`
 |With `icons=font`, the page links an icon font stylesheet: when `iconfont-remote` is set, the `iconfont-cdn` URL, by default the cdnjs stylesheet of the icon font in use (the `all` bundle of Font Awesome 5.15.4, 6.7.2 or 7.3.1, `font-awesome.min.css` 4.7.0, which is also the link for a handler of your own without a `stylesheet()`); otherwise the file `iconfont-name` + `.css` (`font-awesome.css` by default), prefixed with the `stylesdir` value as written, so the value needs its trailing slash where Asciidoctor adds it.
@@ -111,7 +122,7 @@ Most attributes come from the document header (`:sectanchors:`) or, when the doc
 |In the configuration attributes, embeds the images as data URIs, except an image with the `skip-data-uri` option; needs the `assetsBase` option.
 
 |`asciidoc-extensions`, `relfileprefix`, `relfilesuffix`, `outfilesuffix`
-|Build the link of a cross reference to another document: `xref:other.adoc[]` points at `relfileprefix` + `other` + `relfilesuffix`, the suffix defaulting to `outfilesuffix`, then to `.html`. `asciidoc-extensions` lists the extensions of the AsciiDoc documents a cross reference can name, `adoc,asciidoc` by default.
+|Build the link of a cross reference to another document: `+xref:other.adoc[]+` points at `relfileprefix` + `other` + `relfilesuffix`, the suffix defaulting to `outfilesuffix`, then to `.html`. `asciidoc-extensions` lists the extensions of the AsciiDoc documents a cross reference can name, `adoc,asciidoc` by default.
 
 |`yupiik-renderer-fontHandler`
 |The icon font of the icon macros, a built-in handler or a `FontHandler` class, see <<_icons_and_icon_fonts,Icons and icon fonts>>. The attribute is shared by the renderers that write icon classes, `ShowerRenderer` reading it through this renderer.
@@ -137,7 +148,11 @@ Most attributes come from the document header (`:sectanchors:`) or, when the doc
 
 == Icons and icon fonts
 
-An icon macro, `icon:lock[]`, is written as `<span class="icon"><i class="fas fa-lock"></i></span>`: the classes of the `<i>` tag come from a `FontHandler`, so a site writes the classes of the icon font it loads. The attribute `yupiik-renderer-fontHandler`, in the document or in the attributes of the configuration (`:yupiik-renderer-fontHandler: font-awesome-6`), names a built-in handler of the table below, in any case, or a `FontHandler` class with a public no-arg constructor, loaded with the thread context class loader; another value fails the rendering with the list of accepted values. Without the attribute the `fontHandler` option applies, and without both the Font Awesome 5 classes, which the stylesheets of versions 5, 6 and 7 read.
+`icon:lock[]` renders as text `[lock]` when icons are disabled, an image with image icons, or `<span class="icon"><i class="fa fa-lock"></i></span>` with `icons=font`.
+For font icons, a `FontHandler` selects the classes for the icon font the site loads.
+The attribute `yupiik-renderer-fontHandler`, in the document or in the attributes of the configuration (`:yupiik-renderer-fontHandler: font-awesome-6`), names a built-in handler from the table below, case-insensitively, or a `FontHandler` class with a public no-arg constructor loaded with the thread context class loader.
+An invalid handler name fails rendering with the accepted values.
+Without the attribute the `fontHandler` option applies; without either setting the renderer uses Font Awesome 4.
 
 [cols="1,3",options="header"]
 |===
@@ -147,7 +162,7 @@ An icon macro, `icon:lock[]`, is written as `<span class="icon"><i class="fas fa
 |`fa fa-lock`, what Asciidoctor writes with `icons=font`.
 
 |`FontAwesome5Handler` (`font-awesome-5`)
-|`fas fa-lock`, the solid style of Font Awesome 5; the default, since versions 6 and 7 read these classes too.
+|`fas fa-lock`, the solid style of Font Awesome 5, also understood by versions 6 and 7.
 
 |`FontAwesome6Handler` (`font-awesome-6`)
 |`fa-solid fa-lock`, the solid style of Font Awesome 6.
@@ -170,7 +185,6 @@ The Font Awesome handlers write a bare name as a solid icon; a brand or regular 
 Up to version 1.3.0 the renderer wrote the name as the class, with `fa ` before a name starting with `fa` (`<i class="lock">`, `<i class="fa fax">`, `fa fa-gift` for `icon:fa-gift[]`), and both `fa-flip-*` and `fa-rotate-*`; `font-awesome-4` gives the `fa fa-` prefix back.
 The table of contents, the titles and the table cells use the handler picked for the page, and so does `ShowerRenderer`.
 
-The renderer writes the `<i>` tag whatever the `icons` attribute says, where Asciidoctor writes the text `[lock]` without `icons` and an `<img>` from `iconsdir` with another value than `font`.
 
 == Unknown macros
 

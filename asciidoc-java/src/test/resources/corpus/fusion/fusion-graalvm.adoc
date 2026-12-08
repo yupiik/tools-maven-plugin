@@ -1,0 +1,105 @@
+= GraalVM native image
+:minisite-nav-prev-link: configuration.html
+:minisite-nav-prev-label: Configuration
+:minisite-nav-next-link: data.html
+:minisite-nav-next-label: Data and JSON
+
+[abstract]
+This page details GraalVM native image.
+
+
+== Native compilation
+
+To convert your application to a native binary - assuming your dependencies are native friendly like Fusion framework, you can use Apache Geronimo Arthur maven plugin.
+
+Assuming you use this main for example:
+
+[source,java]
+----
+package demo.fusion;
+
+import io.yupiik.fusion.framework.api.ConfiguringContainer;
+import io.yupiik.fusion.framework.api.lifecycle.Start;
+import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
+import io.yupiik.fusion.framework.build.api.event.OnEvent;
+import io.yupiik.fusion.framework.build.api.lifecycle.Init;
+
+@ApplicationScoped
+public class Greeter {
+    @Init
+    protected void init() {
+        System.out.println("> Init");
+    }
+
+    public void onStart(@OnEvent final Start start) {
+        System.out.println("> start: " + start);
+    }
+
+    public static void main(final String... args) {
+        try (final var container = ConfiguringContainer.of().start()) {
+            // no-op
+        }
+    }
+}
+----
+
+You can just add this plugin:
+
+[source,xml]
+----
+<plugin>
+  <groupId>org.apache.geronimo.arthur</groupId>
+  <artifactId>arthur-maven-plugin</artifactId>
+  <version>1.1.6</version>
+  <configuration>
+    <graalVersion>22.3.2</graalVersion>
+    <main>demo.fusion.Greeter</main>
+  </configuration>
+</plugin>
+----
+
+And run `mvn package arthur:native-image` and you will get your binary in `target/`.
+
+TIP: the exact `arthur-maven-plugin` and `graalVersion` to use depend on the GraalVM release you target - check the table in the link:https://github.com/apache/geronimo-arthur[arthur documentation] for the pairing you need.
+
+== Native-image metadata
+
+When native image generation is enabled (`fusion.generateNativeImage`, on by default), the Fusion annotation processor generates `META-INF/native-image/<group>/<artifact>/reachability-metadata.json`.
+It registers the existing runtime `FusionModule` service descriptor and the configured JSON Schema and OpenRPC resource paths, including custom paths outside `META-INF/fusion`.
+Disabled schema or OpenRPC generation does not register the corresponding resource.
+Only the module descriptor and enabled schema/OpenRPC resources are included automatically; register other application resources explicitly when needed.
+Generated CRDs are deployment documents, not automatically registered native runtime inputs; register them explicitly if application code reads them as resources.
+Resource data remains at its configured location; only native-image configuration belongs under `META-INF/native-image`.
+`fusion-http-server` additionally ships its own reachability metadata for its GraalVM-friendly Tomcat wiring.
+
+If you write your own GraalVM reachability metadata, point the Arthur plugin (or `native-image` options) at your jar's `META-INF/native-image` directory so the generator and the plugin metadata are merged.
+
+[TIP]
+--
+if you are a purist, and depending your needs and Arthur version you can need to add the following configuration to avoid warnings:
+
+[source,xml]
+----
+<enableAllSecurityServices>false</enableAllSecurityServices>
+<allowIncompleteClasspath>false</allowIncompleteClasspath>
+----
+--
+
+[TIP]
+--
+if you want a JUL implementation which is GraalVM friendly you can use link:https://www.yupiik.io/yupiik-logging/[yupiik Logging] (`yupiik-logging-jul` dependency concretely which works smoothly with GraalVM and enables a runtime system property logging control) and configure it in Arthur Maven Plugin (or GraalVM `native-image`) using:
+
+[source]
+----
+<customOptions>
+  <customOption>-Djava.util.logging.manager=io.yupiik.logging.jul.YupiikLogManager</customOption>
+</customOptions>
+----
+--
+
+== Application assembly
+
+Preserve and merge the `FusionModule` ServiceLoader descriptor when shading or assembling the application.
+Native-image ServiceLoader analysis must remain enabled so provider classes and constructors are retained; resource registration alone does not instantiate providers.
+Processor work state does not belong in native-image inputs or the application JAR.
+See xref:setup.adoc[compiler setup] and xref:tooling.adoc#manual-binding-lookup[standalone factories] for packaging requirements.

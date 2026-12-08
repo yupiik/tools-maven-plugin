@@ -21,6 +21,7 @@ The documentation of the module is split into pages:
 * [[_markdown_output]]xref:asciidoc-java-markdown.adoc[Markdown renderer]: `GithubFlavoredMarkdownRenderer` and what each construct becomes in Markdown.
 * xref:asciidoc-java-pdf.adoc[PDF renderer]: native XSL-FO output, the PDF dependency aggregate, and the Yupiik print theme.
 * [[_reading_the_model_in_a_visitor]][[_source_positions]]xref:asciidoc-java-model.adoc[Model and visitors]: the parsed model, the `Visitor` contract, the readings the renderers share, source positions, and how to write your own renderer.
+* xref:asciidoc-java-conformance.adoc[Conformance harness]: offline fixtures, pinned Ruby reference output, API characterization, corpus provenance and explicit blocked scopes.
 
 == Quick start
 
@@ -99,6 +100,23 @@ See xref:asciidoc-java-html.adoc#_configuration_options[HTML renderer options], 
 * Any Java application that embeds the module, as in the quick start above.
 
 == Compatibility
+
+=== Parser package layout
+
+The parser implementation is organized under `io.yupiik.asciidoc.parser` in the `block`, `engine`, `inline`, `substitution`, `table`, `attribute` and `preprocessor` packages.
+`ConditionalParser` now lives in `io.yupiik.asciidoc.parser.preprocessor`, but the protected `Parser.newConditionalParser` factory has been removed.
+Changing a subclass import or return type does not restore that hook; remove the obsolete override rather than leaving a method that is never called.
+The scanner-injecting constructor, protected AST-returning `doInclude` overloads, and protected table-column, anchor, subreader and source-report helpers have also been removed.
+Use `ContentResolver` or `RelativeContentResolver` to supply included source, `ParserContext`'s source listener to observe block origins, and the xref:asciidoc-java-extensions.adoc[registration API] for supported custom block and inline grammar.
+Registration runs after source preprocessing and is not a replacement for customizing conditional preprocessing or returning an AST from an include hook; there is no equivalent supported hook for those operations.
+The pre-existing `parser.internal` types `Reader`, `TextScanner`, `ParserSibling`, `IncludeState`, `IncludeConfiguration` and `LocalContextResolver` retain their names, but their presence does not restore removed parser entry points.
+
+Block and inline grammar share an immutable `engine.ParsingContext` invocation scope instead of separate service interfaces and anonymous parser adapters.
+Readers and attribute environments belong to that invocation, not to the reusable parser instance.
+Lexical-only contexts cannot acquire readers, resolvers or include state, so inline labels and selected late attribute values cannot invoke source preprocessing.
+The remaining public parse/header/body methods retain virtual dispatch; grammar components call their owning collaborators directly, without a facade bridge.
+
+=== Syntax and rendering compatibility
 
 Asciidoctor is the reference: when the parser or a renderer reads a construct, the result is meant to be what Asciidoctor gives for the same input, and the expected outputs of the tests are written from it.
 The HTML renderer writes the markup Asciidoctor's stylesheet expects, so that stylesheet applies to the output without changes, but byte-for-byte equality with Asciidoctor is not a goal.

@@ -1,0 +1,8 @@
+* Create a project
++
+.pom.xml
+[source,xml,role=primary]
+----
+<project/>
+----
+* Build the project

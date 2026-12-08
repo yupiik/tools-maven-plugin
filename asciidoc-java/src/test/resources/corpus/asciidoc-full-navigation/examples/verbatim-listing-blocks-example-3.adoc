@@ -1,0 +1,12 @@
+[subs="+attributes"]
+----
+This is a _delimited listing block_
+with the `subs` attribute assigned
+the incremental value `+attributes`.
+This attribute reference:
+
+{replace-me}
+
+will be replaced with the attribute's
+value when rendered.
+----

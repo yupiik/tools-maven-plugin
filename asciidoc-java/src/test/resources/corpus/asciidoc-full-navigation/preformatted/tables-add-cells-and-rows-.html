@@ -1,0 +1,41 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="3,2,3"]
+|===
+|This content is placed in the first cell of column 1
+|This line starts with a vertical bar so this content is placed in a new cell in column 2 |When the processor encounters a whitespace followed by a vertical bar it ends the previous cell and starts a new cell
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="2*"]
+|===
+&gt;s|This cell's specifier indicates that this cell's content is right-aligned and bold.
+|The cell specifier on this cell hasn't been set explicitly, so the  default properties are applied.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="1,1"] <i class="conum" data-value="1"></i><b>(1)</b>
+|===
+|This cell is in column 1, row 1 <i class="conum" data-value="2"></i><b>(2)</b>
+|This cell is in column 2, row 1 <i class="conum" data-value="3"></i><b>(3)</b>
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="1,1"]
+|===
+|This cell is in column 1, row 1
+|This cell is in column 2, row 1
+<i class="conum" data-value="1"></i><b>(1)</b>
+|This cell is in column 1, row 2 <i class="conum" data-value="2"></i><b>(2)</b>
+|    This cell is in column 2, row 2 <i class="conum" data-value="3"></i><b>(3)</b>
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column 1 |Column 2 |Column 3 <i class="conum" data-value="1"></i><b>(1)</b> <i class="conum" data-value="2"></i><b>(2)</b>
+
+|Cell in column 1, row 2 |Cell in column 2, row 2 |Cell in column 3, row 2 <i class="conum" data-value="3"></i><b>(3)</b>
+
+|Cell in column 1, row 3 <i class="conum" data-value="4"></i><b>(4)</b>
+|Cell in column 2, row 3 |Cell in column 3, row 3
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="3*"]
+|===
+|Cell in column 1, row 1
+|Cell in column 2, row 1
+|Cell in column 3, row 1
+
+|Cell in column 1, row 2
+|Cell in column 2, row 2
+|Cell in column 3, row 2
+|===</code></pre>

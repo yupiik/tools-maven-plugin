@@ -1,0 +1,4 @@
+= Title
+:product: value
+
++{product}+ ++*bold*++ a++word++b +++<b>raw</b>+++

@@ -1,0 +1,4 @@
+.Block that supports captioned title
+====
+Block content
+====

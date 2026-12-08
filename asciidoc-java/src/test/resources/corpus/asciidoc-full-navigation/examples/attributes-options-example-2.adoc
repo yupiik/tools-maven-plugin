@@ -1,0 +1,4 @@
+[%option1%option2]
+****
+This is a sidebar with two options assigned to it, named option1 and option2.
+****

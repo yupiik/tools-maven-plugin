@@ -1,0 +1,1 @@
+icon:heart[size=2x]

@@ -592,9 +592,10 @@ class PdfRendererTest {
     void optionalDependencyFailsOnlyWhenPdfIsRequested(@TempDir final Path directory) throws Exception {
         final var classes = Path.of(PdfRenderer.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         final var tests = Path.of(PdfRendererTest.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        final var regex = Path.of(io.yupiik.regex.api.Regex.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         final var log = directory.resolve("without-fop.log");
         final var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-cp", classes + File.pathSeparator + tests, MissingFopProbe.class.getName(),
+                "-cp", classes + File.pathSeparator + tests + File.pathSeparator + regex, MissingFopProbe.class.getName(),
                 directory.resolve("missing.pdf").toString())
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {

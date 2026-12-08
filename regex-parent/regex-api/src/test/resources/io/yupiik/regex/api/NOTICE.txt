@@ -1,0 +1,11 @@
+Unicode grapheme segmentation test data
+
+GraphemeBreakTest-13.0.0.txt is an unmodified copy of:
+https://www.unicode.org/Public/13.0.0/ucd/auxiliary/GraphemeBreakTest.txt
+
+Copyright 2019-2020 Unicode, Inc. Original attribution is retained in the file.
+See the accompanying LICENSE.txt (Unicode License V3, obtained from
+https://www.unicode.org/license.txt) for the Unicode data license.
+
+This file is retained only as regression test input. No Unicode data files
+are packaged in the runtime artifact; grapheme segmentation uses the host JDK.

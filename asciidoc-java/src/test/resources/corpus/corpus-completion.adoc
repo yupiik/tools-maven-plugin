@@ -1,0 +1,151 @@
+= Staged corpus completion and bounded documentation coverage
+
+This supplements the historical inventory in `_documentation/src/main/minisite/content/asciidoc-java-conformance.adoc`.
+It does not replace that inventory's original sources, 21 Ruby captures, provenance or four blocked rows.
+All added executable helpers and tests live under `io.yupiik.asciidoc.conformance.corpus`.
+No production code, existing tests, reference runner/loader, POM or dependency is changed by this addition.
+
+== Additional complete Quarkus guide
+
+`quarkus-staged` adds the complete, non-generated `doc-concept.adoc` guide at Quarkus revision `0ad1acdb779f301300fffc1f33394e77f46cafa0`.
+The guide's full 93-line source and both members of its include closure, `_attributes.adoc` and `_attributes-local.adoc`, are retained byte-for-byte under `inputs/docs/src/main/asciidoc/`.
+All acquisition URLs are commit-addressed public raw GitHub URLs.
+`inputs.properties` records every input's URL and SHA-256, including the Apache license and five POM data inputs.
+The POM inputs are stored with an additional `.txt` suffix: they are provenance data, not Maven projects to build.
+The upstream license is retained as `LICENSE.txt` and `inputs/LICENSE.txt`.
+
+`QuarkusConceptAcquisition` is an explicit JDK-only development tool, never invoked by an ordinary test.
+Its deterministic, offline `assemble` operation creates `filtered-attributes.adoc`, `filter-values.tsv`, and `quarkus-concept-complete.adoc` from the exact retained inputs.
+The final source expands the two exact include directives before conversion, avoiding external reads in Ruby secure mode.
+It preserves the guide body, metadata, conditional directives and attribute declaration order.
+Include expansion deliberately avoids inserting a blank line that would terminate the document header.
+Unknown properties and additional include directives, including optional ones, are rejected rather than replaced with empty content.
+
+The filter profile is an explicitly pinned static property projection, not a claim to have evaluated a Maven effective model or run the upstream website build.
+Only top-level properties are read, in this fixed low-to-high precedence order: application BOM, independent parent, root POM, build parent, documentation POM.
+The root POM's direct project version supplies `project.version=999-SNAPSHOT`.
+The application BOM supplies pinned versions not inherited as Maven properties; this is an explicit fixture profile choice, not implicit Maven import semantics.
+The five numeric major/minor projections follow the pinned documentation POM's `parse-version-hibernate-orm`, `parse-version-hibernate-search`, `parse-version-hibernate-validator`, `parse-version-jakarta-persistence`, and `parse-version-jakarta-data` declarations.
+The tool checks those declarations, reads the exact pinned version strings, and extracts their numeric major/minor fields without invoking the build-helper plugin.
+The filter ledger records all 73 used properties and transitive dependencies, their resolved values and their upstream origin or numeric derivation.
+No Maven profiles, environment variables, host architecture overrides, external property files, CLI overrides or generators are evaluated.
+In particular, floating image tags are retained as literal pinned documentation strings; no images are downloaded or treated as immutable image digests.
+
+The complete source is rendered by the installed Ruby Asciidoctor 2.0.26 through the unchanged `conformance/reference/capture.rb` tool.
+The HTML fragment and its independent processor/runtime/profile/source/output/runner-digest provenance are in `quarkus-staged/golden/`.
+The fixture uses the existing schema for a self-contained derived input, but lives in a separate family to avoid pretending the old unstaged source had already been captured.
+`StagedQuarkusCorpusTest` checks every input digest, exact offline reconstruction, the filter ledger, rejection of missing inputs/unknown properties/additional includes, Ruby provenance, and selected content through the final guide paragraph.
+Its optional lanes replay actual Ruby and compare the entire candidate fragment with the retained Ruby fragment.
+The parent reference loader and its fixed historical family list are intentionally unchanged; this new family's test explicitly loads it and writes a separate real comparison report.
+
+The complete render claim covers an HTML5 fragment, not a complete website or fetched image/link assets.
+For example, the guide refers to `./images/diataxis-framework.png`; the source is preserved, but no image asset is fetched or embedded.
+Ruby's exact treatment of the footnote attribute in the image alt text is retained, not manually repaired in the golden.
+
+== True generated-input blockers remain separate
+
+The historical `quarkus-concept-unstaged` row remains a snapshot of the earlier acquisition state, now superseded for the complete-guide acquisition goal by `quarkus-staged`.
+Its missing attribute files were ordinary pinned source inputs, not evidence that the concept guide required generated config snippets.
+The historical config-reference source still lacks `{generated-dir}/config/quarkus-core_quarkus.config.adoc`.
+That is a real generated-input blocker even though the include is optional.
+This addition neither renders that page with an empty include nor claims config references, copied examples, builditems/schema/metadata, website adapters or full generated-site coverage.
+The original Tools and Fusion source/example and generated-site blockers are also unchanged.
+There are now three ready complete corpus documents across the historical and staged families, in addition to the three historical excerpts.
+The preserved historical blocked rows must not be added to that complete-render count.
+
+== Bounded docs.asciidoctor.org snapshot
+
+`asciidoc-navigation` records the public `https://docs.asciidoctor.org/asciidoc/latest/` navigation and eight explicitly selected leaf pages.
+This is a live-URL, timestamped, content-addressed snapshot, not an immutable upstream revision or an exhaustive crawler result.
+`capture.properties` records the URL, acquisition interval, index digest, scope, transformation and attribution.
+The full retained HTML snapshots preserve the upstream content and licensing footers.
+Documentation content is attributed to Dan Allen, Sarah White, and individual Asciidoctor contributors under CC BY 4.0, except where noted upstream.
+UI markup is retained only as acquisition evidence; the footer identifies MPL-2.0 UI and MIT icon terms separately.
+No snapshot script, browser asset, UI or generator is executed.
+
+`navigation.tsv` records all 199 distinct in-scope linked targets found in this index snapshot, in navigation order.
+There are 169 structural leaves and 30 branches; a leaf here means a linked navigation item with no nested list item, not an assertion about every page on the website.
+There are eight `VISITED` targets with snapshot paths and SHA-256 digests and 191 `UNVISITED` targets with no fabricated snapshot or digest.
+The separately recorded index is itself `VISITED` in `capture.properties`; it is not one of those 199 linked navigation targets.
+Only same-prefix links without queries or fragments are inventoried, and duplicate target URLs are collapsed.
+External navigation, search results, unlinked pages, fragment-only links, alternate versions, translations, runtime content and off-navigation links are outside this scope.
+
+The selected leaves are bold, italic, monospace, highlight, subscript/superscript, unordered lists, literal blocks and basic tables.
+`examples.tsv` gives every one of the 27 displayed AsciiDoc code blocks on those eight retained pages an explicit disposition and digest.
+Seven first blocks are `RUBY_SNIPPET`: each has a real Ruby 2.0.26 fragment and independent oracle provenance.
+Seventeen further blocks are `EXTRACTED_UNTESTED_CONTEXT`: they are retained and extraction-checked but not asserted to be standalone examples or conformant renders.
+Three table blocks are `BLOCKED_EMBEDDED_HTML` because the published code contains injected callout markup.
+Their raw code HTML is retained as `.html` evidence; the tool never strips the markup or fabricates the original AsciiDoc source.
+Extraction of markup-free code performs HTML entity decoding only, preserving whitespace and avoiding an added trailing newline.
+The snippet manifest identifies the source page and one-based displayed-code-block range, not a fabricated page anchor or original-source line range.
+The seven snippets are not complete documentation pages.
+
+`DocumentationNavigationAcquisition` uses only the JDK, fetches nine public HTML documents, refuses redirects/out-of-scope fetches and refuses an existing output directory.
+It is a deliberately bounded Antora-snapshot extractor, not a general HTML parser.
+Unsupported entities or a missing/unbalanced navigation structure fail acquisition rather than producing a misleading empty inventory.
+`DocumentationNavigationCorpusTest` reconstructs the complete recorded navigation inventory and all 27 example dispositions offline, checks snapshot/source/oracle digests and attribution, and exercises selected candidate content/formatting for the seven snippets.
+The optional report includes exact whole-fragment candidate comparisons for those seven snippets, the 20 explicit untested/blocked example rows, and copies of both coverage inventories.
+Its strict mode asserts only the seven selected snippet comparisons; it does not turn 191 unvisited pages into covered pages.
+
+== Focused offline checks and real Ruby replay
+
+Ordinary tests need only the JDK and the project's existing cached Maven dependencies, not Ruby, network access, new dependencies or a browser.
+Run from the repository root, without `clean`:
+
+[source,bash]
+----
+mvn -o -f asciidoc-java/pom.xml test \
+  '-Dtest=io.yupiik.asciidoc.conformance.corpus.*Test' \
+  -Dskip.installnodenpm
+----
+
+The command includes the original 15 corpus tests and 22 new default tests.
+Add `-Dasciidoc.ruby=true -Dasciidoc.conformance=report` for eight new installed-Ruby replays and two real report-generation tests, for 47 tests total.
+Use `-Dasciidoc.ruby.command=/path/to/ruby` to select an already installed executable; no installation is attempted.
+An absent executable/gem or wrong processor version fails a requested replay rather than silently skipping it.
+`-Dasciidoc.conformance=strict` asserts exact selected-fragment parity and is not expected to pass while candidate differences remain.
+Comparisons normalize CRLF and outer whitespace only, not interior layout, punctuation, code or attributes.
+The candidate path has no write access to fixture source, expected output or provenance; reports write only under `target/conformance/`.
+
+[cols="1,2",options="header"]
+|===
+|Report |Scope
+|`asciidoc-java/target/conformance/corpus-completion/report.tsv` |The complete staged Quarkus guide, with separate actual/expected HTML
+|`asciidoc-java/target/conformance/docs-navigation/report.tsv` |Seven Ruby snippets and 20 explicitly untested/blocked examples, with separate actual/expected HTML and navigation/example coverage inventories
+|===
+
+At the initial capture run, all eight candidate comparisons were `DIFFERENT`; successful acquisition, integrity, replay or report generation is not a candidate-parity pass.
+Differences include layout and genuine candidate gaps, including quoted sub/superscript and indented literal recognition.
+Default content-retention assertions deliberately do not bless incorrect candidate HTML as expected output.
+The Ruby goldens remain authoritative and strict mode continues to expose those differences.
+No existing exact-output snapshot has been changed by this work.
+
+== Explicit development acquisition and capture
+
+Use new review directories with existing parent directories; acquisition refuses any existing destination, including a partial earlier acquisition.
+The helpers require no compilation plugin or dependency when launched directly with JDK 17 or newer:
+
+[source,bash]
+----
+java asciidoc-java/src/test/java/io/yupiik/asciidoc/conformance/corpus/QuarkusConceptAcquisition.java \
+  --acquire /explicit/review/quarkus-staged
+java asciidoc-java/src/test/java/io/yupiik/asciidoc/conformance/corpus/DocumentationNavigationAcquisition.java \
+  --acquire /explicit/review/asciidoc-navigation
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --capture /explicit/review/quarkus-staged/manifest.properties /explicit/review/quarkus-golden
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --capture /explicit/review/asciidoc-navigation/manifest.properties /explicit/review/docs-golden
+----
+
+Review captured HTML/provenance before deliberately accepting a new fixture family.
+Only the existing Ruby capture tool writes oracle HTML; the Java acquisition helpers write source/evidence/manifests only.
+Acquisition is not part of the ordinary test lifecycle.
+The exact offline reconstruction tests make the accepted inputs usable even when public upstream URLs later change or become unavailable.
+
+== Integration-owner notes for the parent guide
+
+The parent guide's 21 captures and no-complete-Quarkus statements describe its original families, not these additional separately wired families.
+When integrating documentation, distinguish that historical inventory from one additional complete Quarkus document and seven documentation snippets, giving 29 retained real-Ruby captures in total.
+The default corpus-only count becomes 37 and the corpus-only replay/report count becomes 47, with no change to the original reference/API suite's counts.
+Link this supplement rather than claiming an exhaustive docs crawl or full Quarkus/generated-site coverage.
+The parent guide and reference runners/tests are deliberately left to their owners.

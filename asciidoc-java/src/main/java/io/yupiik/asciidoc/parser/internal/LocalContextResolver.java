@@ -19,6 +19,8 @@ import io.yupiik.asciidoc.parser.resolver.ContentResolver;
 import io.yupiik.asciidoc.parser.resolver.RelativeContentResolver;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,8 +62,14 @@ public class LocalContextResolver implements RelativeContentResolver {
     }
 
     private Optional<Resolved> doRead(final Charset encoding, final Path resolved) {
-        try (final var reader = Files.newBufferedReader(resolved, encoding == null ? UTF_8 : encoding)) {
-            return Optional.of(new Resolved(resolved, reader.lines().collect(toList())));
+        try {
+            // The resolver already materializes the complete line list. Decode once instead of
+            // allocating a buffered reader and decoder buffers for every small include.
+            return Optional.of(new Resolved(resolved,
+                    Files.readString(resolved, encoding == null ? UTF_8 : encoding).lines().collect(toList())));
+        } catch (final CharacterCodingException e) {
+            // BufferedReader.lines() exposed decoding failures through its unchecked stream boundary.
+            throw new UncheckedIOException(e);
         } catch (IOException e) {
             throw new IllegalStateException("Can't read '" + resolved + "'");
         }

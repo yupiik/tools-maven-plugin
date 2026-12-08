@@ -1,0 +1,9 @@
+= Book Title
+:doctype: book
+
+= Part I
+
+[partintro]
+This is the implicit partintro.
+
+== Chapter A

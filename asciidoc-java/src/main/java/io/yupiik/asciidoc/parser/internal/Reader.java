@@ -16,26 +16,43 @@
 package io.yupiik.asciidoc.parser.internal;
 
 import io.yupiik.asciidoc.parser.SourceListener;
+import io.yupiik.asciidoc.parser.SourceSpan;
 
 import java.nio.file.Path;
+import java.util.AbstractList;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.TreeMap;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 
 /**
  * Simple helper reader for the parser, should rarely (never) be needed by end users and this is not part of the public API.
  */
 public class Reader {
+    public static final int SKIPPED_BLANK_LINE = 1;
+    public static final int SKIPPED_LINE_COMMENT = 2;
+    public static final int SKIPPED_COMMENT_BLOCK = 4;
+
     private final List<String> lines;
-    // the lines as read, kept only when a listener is set: setPreviousValue() rewrites a line with its attribute
-    // references substituted, and the parser reports the text before that substitution, see Parser#sourceSpan
-    private final List<String> original;
+    // Original lexical input is also needed by retained substitutions without a source listener.
+    private List<String> original;
     private final Path file;
     private final SourceListener listener;
     private int lineOffset = 0;
-    private int skipped; // the Skipped bits of the last skip call
+    private int skippedBoundaries;
     // where the lines come from once keepNextLines() dropped some, one range per run of lines that follow each other
     // in the document, sorted by offset, the first one at offset 0; null while the lines are the ones given
     private List<LineRange> ranges;
+    private LookaheadSnapshot lookaheadSnapshot;
+    // Point rewrites behind the cursor need not recopy the untouched future suffix. A rewind
+    // exposing a rewritten line inside a suffix (rather than as its first line) rebuilds it.
+    private int lastLookaheadRewrite = -1;
 
     public Reader(final List<String> lines) {
         this(lines, null, null);
@@ -43,7 +60,8 @@ public class Reader {
 
     public Reader(final List<String> lines, final Path file, final SourceListener listener) {
         this.lines = new ArrayList<>(lines);
-        this.original = listener == null ? null : new ArrayList<>(lines);
+        // Both views initially share our defensive copy. Separate them before either can be mutated.
+        this.original = this.lines;
         this.file = file;
         this.listener = listener;
     }
@@ -66,7 +84,16 @@ public class Reader {
      * @return the lines as read, before {@link #setPreviousValue(String)} rewrote any of them, {@code null} when no listener is set.
      */
     public List<String> getOriginalLines() {
+        if (listener == null) {
+            return null;
+        }
+        preserveOriginal();
         return original;
+    }
+
+    /** Original lexical input, independent of optional source reporting and early rewrites. */
+    public String sourceLine(final int offset) {
+        return original.get(lineNumber(offset) - 1);
     }
 
     // human indexed: the number after the one of the last line read, so the number of the next line when no line was
@@ -99,7 +126,157 @@ public class Reader {
      * see {@link #keepNextLines(int, int, List)}.
      */
     public List<String> getNextLines() {
-        return lines.subList(lineOffset, lines.size());
+        preserveOriginal();
+        final var view = lines.subList(lineOffset, lines.size());
+        // Keep the historical backed, mutable view, invalidating immutable lookahead on writes.
+        return new AbstractList<>() {
+            @Override
+            public String get(final int index) {
+                return view.get(index);
+            }
+
+            @Override
+            public int size() {
+                return view.size();
+            }
+
+            @Override
+            public String set(final int index, final String value) {
+                final var previous = view.set(index, value);
+                if (!Objects.equals(previous, value)) {
+                    lookaheadSnapshot = null;
+                }
+                return previous;
+            }
+
+            @Override
+            public void add(final int index, final String value) {
+                view.add(index, value);
+                lookaheadSnapshot = null;
+                modCount++;
+            }
+
+            @Override
+            public String remove(final int index) {
+                final var removed = view.remove(index);
+                lookaheadSnapshot = null;
+                modCount++;
+                return removed;
+            }
+
+            @Override
+            protected void removeRange(final int from, final int to) {
+                view.subList(from, to).clear();
+                lookaheadSnapshot = null;
+                modCount++;
+            }
+        };
+    }
+
+    /**
+     * Stable extension lookahead shared across cursor advances. The caller supplies physical origins
+     * because expanded sources and table cells have their own coordinate systems. Container bounds
+     * are cached by predicate identity, and a source mutation starts a new immutable snapshot.
+     */
+    public Lookahead lookahead(final Predicate<String> continues, final IntFunction<SourceSpan> origin) {
+        return lookahead(continues, Map.of(), origin);
+    }
+
+    /** Attribute-dependent container predicates must be rechecked after an assignment. */
+    public Lookahead lookahead(final Predicate<String> continues, final Map<String, String> attributes,
+                               final IntFunction<SourceSpan> origin) {
+        final int start = Math.max(0, lineOffset - 1);
+        if (start < lastLookaheadRewrite) {
+            lookaheadSnapshot = null;
+        }
+        if (lookaheadSnapshot == null) {
+            final var source = List.copyOf(lines);
+            final List<SourceSpan> spans;
+            if (listener == null) {
+                spans = List.of();
+            } else {
+                final var collected = new ArrayList<SourceSpan>(source.size());
+                for (int i = 0; i < source.size(); i++) {
+                    collected.add(origin.apply(i));
+                }
+                spans = Collections.unmodifiableList(collected);
+            }
+            lookaheadSnapshot = new LookaheadSnapshot(source, spans);
+            lastLookaheadRewrite = -1;
+        }
+        final var snapshot = lookaheadSnapshot;
+        var index = snapshot.bounds.get(continues);
+        if (index == null || !index.attributes.equals(attributes)) {
+            index = new BoundaryIndex(attributes);
+            snapshot.bounds.put(continues, index);
+        }
+        final var bounds = index.ends;
+        final var previous = bounds.floorEntry(lineOffset);
+        final int end;
+        if (previous != null && previous.getValue() >= lineOffset) {
+            end = previous.getValue();
+        } else {
+            int next = lineOffset;
+            while (next < snapshot.lines.size() && continues.test(snapshot.lines.get(next))) {
+                next++;
+            }
+            bounds.put(lineOffset, next);
+            end = next;
+        }
+        return new Lookahead(snapshot.lines, snapshot.origins, start, end,
+                start < lines.size() ? lines.get(start) : null);
+    }
+
+    private static final class LookaheadSnapshot {
+        private final List<String> lines;
+        private final List<SourceSpan> origins;
+        private final Map<Predicate<String>, BoundaryIndex> bounds = new IdentityHashMap<>();
+
+        private LookaheadSnapshot(final List<String> lines, final List<SourceSpan> origins) {
+            this.lines = lines;
+            this.origins = origins;
+        }
+    }
+
+    private static final class BoundaryIndex {
+        private final Map<String, String> attributes;
+        private final NavigableMap<Integer, Integer> ends = new TreeMap<>();
+
+        private BoundaryIndex(final Map<String, String> attributes) {
+            this.attributes = Map.copyOf(attributes);
+        }
+    }
+
+    /** Read-only coordinates into a private immutable source snapshot, with no mutable cursor. */
+    public static final class Lookahead {
+        private final List<String> lines;
+        private final List<SourceSpan> origins;
+        private final int start;
+        private final int end;
+        private final String first;
+
+        private Lookahead(final List<String> lines, final List<SourceSpan> origins, final int start, final int end,
+                          final String first) {
+            this.lines = lines;
+            this.origins = origins;
+            this.start = start;
+            this.end = end;
+            this.first = first;
+        }
+
+        public int lineCount() {
+            return end - start;
+        }
+
+        public String line(final int index) {
+            Objects.checkIndex(index, lineCount());
+            return index == 0 ? first : lines.get(start + index);
+        }
+
+        public SourceSpan origin(final int index) {
+            Objects.checkIndex(index, lineCount());
+            return origins.isEmpty() ? null : origins.get(start + index);
+        }
     }
 
     /**
@@ -113,6 +290,7 @@ public class Reader {
      *                evaluated, sorted by offset, the first one at offset 0.
      */
     public void keepNextLines(final int kept, final int count, final List<LineRange> origins) {
+        lookaheadSnapshot = null;
         final var updated = new ArrayList<LineRange>(origins.size() + 2 + (ranges == null ? 0 : ranges.size()));
         if (ranges == null) {
             updated.add(new LineRange(0, 0));
@@ -139,6 +317,7 @@ public class Reader {
             }
         }
         ranges = updated;
+        preserveOriginal();
         lines.subList(lineOffset + kept, after).clear();
     }
 
@@ -147,6 +326,7 @@ public class Reader {
      */
     public void resetOffset() {
         lineOffset = 0;
+        skippedBoundaries = 0;
     }
 
     public void rewind() {
@@ -165,62 +345,47 @@ public class Reader {
         return line;
     }
 
-    /**
-     * @return the next line that is not blank and not in a comment; {@link #skipped()} then says what it went over.
-     */
     public String skipCommentsAndEmptyLines() {
-        int skippedLines = 0;
-        var line = skipComments();
-        while (line != null && line.isBlank()) {
-            skippedLines |= skipped | Skipped.BLANK_LINE.bit();
-            line = skipComments();
-        }
-        skipped |= skippedLines;
-        return line;
+        return skipComments(true);
     }
 
     /**
-     * @return the next line that is not in a comment, a blank line included; {@link #skipped()} then says which comments it went over.
+     * Reads past comments, but returns a blank line rather than consuming a paragraph boundary.
+     * Raw/verbatim consumers must use {@link #nextLine()} instead: comment handling is context-dependent.
+     *
+     * @return the next non-comment line, including an empty line, or {@code null} at end of input.
      */
     public String skipComments() {
-        skipped = 0;
-        while (true) {
-            if (lineOffset >= lines.size()) {
-                return null;
-            }
-            final var line = lines.get(lineOffset);
-            lineOffset++;
+        return skipComments(false);
+    }
 
-            if (isCommentBlockDelimiter(line)) { // go to the end of the comment
-                skipped |= Skipped.COMMENT_BLOCK.bit();
-                for (int i = lineOffset; i < lines.size(); i++) { // the line right after can close it: an empty comment block
-                    if (isCommentBlockDelimiter(lines.get(i))) {
-                        lineOffset = i + 1;
-                        break;
-                    }
+    private String skipComments(final boolean skipEmpty) {
+        skippedBoundaries = 0;
+        String line;
+        while ((line = nextLine()) != null) {
+            if (line.isBlank()) {
+                if (!skipEmpty) {
+                    return line;
                 }
-                continue;
+                skippedBoundaries |= SKIPPED_BLANK_LINE;
+            } else if (isCommentBlockDelimiter(line)) {
+                skippedBoundaries |= SKIPPED_COMMENT_BLOCK;
+                final int delimiterLength = commentDelimiterLength(line);
+                // Start with the very next line, including an immediately adjacent closing delimiter.
+                while ((line = nextLine()) != null && commentDelimiterLength(line) != delimiterLength) {
+                    // Consume once, without scanning ahead or exposing an unterminated comment's content.
+                }
+            } else if (isComment(line)) {
+                skippedBoundaries |= SKIPPED_LINE_COMMENT;
+            } else {
+                return line;
             }
-            if (isLineComment(line)) {
-                skipped |= Skipped.LINE_COMMENT.bit();
-                continue;
-            }
-
-            return line;
         }
+        return null;
     }
 
     public boolean isComment(final String line) {
-        return isLineComment(line) || isCommentBlockDelimiter(line);
-    }
-
-    /**
-     * @param line a line.
-     * @return whether the line is a line comment: {@code //} from the first column, as {@code // text} or {@code //text};
-     * as in asciidoctor, {@code /// text} is text.
-     */
-    public boolean isLineComment(final String line) {
-        return line.startsWith("//") && !line.startsWith("///");
+        return (line.startsWith("//") && (line.length() == 2 || line.charAt(2) != '/')) || isCommentBlockDelimiter(line);
     }
 
     /**
@@ -228,19 +393,53 @@ public class Reader {
      * @return whether the line opens or closes a comment block: {@code ////} from the first column.
      */
     public boolean isCommentBlockDelimiter(final String line) {
-        return line.startsWith("////");
+        return commentDelimiterLength(line) >= 4;
+    }
+
+    private int commentDelimiterLength(final String line) {
+        int length = 0;
+        while (length < line.length() && line.charAt(length) == '/') {
+            length++;
+        }
+        if (length < 4) {
+            return 0;
+        }
+        for (int i = length; i < line.length(); i++) {
+            if (line.charAt(i) != ' ' && line.charAt(i) != '\t') {
+                return 0;
+            }
+        }
+        return length;
     }
 
     /**
-     * @return the {@link Skipped} bits of the last {@link #skipCommentsAndEmptyLines()} or {@link #skipComments()} call,
-     * to test with {@code &}.
+     * @return whether the last {@link #skipCommentsAndEmptyLines()} call went over a blank line or a {@code ////}
+     * comment block, which end a paragraph as in asciidoctor. A {@code //} line comment does not end it.
      */
-    public int skipped() {
-        return skipped;
+    public boolean skippedParagraphEnd() {
+        return (skippedBoundaries & (SKIPPED_BLANK_LINE | SKIPPED_COMMENT_BLOCK)) != 0;
+    }
+
+    /**
+     * @return a bitmask of {@link #SKIPPED_BLANK_LINE}, {@link #SKIPPED_LINE_COMMENT} and
+     * {@link #SKIPPED_COMMENT_BLOCK} consumed by the last comment-skipping call, including one ending at EOF.
+     * A blank returned by {@link #skipComments()} has not been skipped and does not set a bit.
+     */
+    public int skippedBoundaries() {
+        return skippedBoundaries;
     }
 
     public void setPreviousValue(final String newValue) {
-        lines.set(lineOffset - 1, newValue);
+        preserveOriginal();
+        if (!Objects.equals(lines.set(lineOffset - 1, newValue), newValue)) {
+            lastLookaheadRewrite = Math.max(lastLookaheadRewrite, lineOffset - 1);
+        }
+    }
+
+    private void preserveOriginal() {
+        if (original == lines) {
+            original = new ArrayList<>(lines);
+        }
     }
 
     @Override
@@ -275,18 +474,5 @@ public class Reader {
      * @param origin the offset of that line in the lines it comes from.
      */
     public record LineRange(int offset, int origin) {
-    }
-
-    /**
-     * What a skip call of the reader went over, one bit each in {@link #skipped()}.
-     */
-    public enum Skipped {
-        BLANK_LINE, LINE_COMMENT, COMMENT_BLOCK;
-
-        private final int bit = 1 << ordinal();
-
-        public int bit() {
-            return bit;
-        }
     }
 }

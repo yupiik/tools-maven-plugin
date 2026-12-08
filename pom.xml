@@ -39,6 +39,7 @@
     <jgit.version>7.8.1.202611041320-r</jgit.version>
     <johnzon.version>1.2.21</johnzon.version>
     <uship.version>1.0.19</uship.version>
+    <jmh.version>1.37</jmh.version>
 
     <node.version>v20.11.0</node.version>
     <npm.version>10.2.4</npm.version>
@@ -59,6 +60,7 @@
     <module>asciidoc-java</module>
     <module>env-manager</module>
     <module>generic-static-generator</module>
+    <module>regex-parent</module>
     <module>_documentation</module>
   </modules>
 
@@ -146,6 +148,18 @@
           </exclusion>
         </exclusions>
       </dependency>
+      <dependency>
+        <groupId>org.openjdk.jmh</groupId>
+        <artifactId>jmh-core</artifactId>
+        <version>${jmh.version}</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.openjdk.jmh</groupId>
+        <artifactId>jmh-generator-annprocess</artifactId>
+        <version>${jmh.version}</version>
+        <scope>test</scope>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -175,7 +189,7 @@
   <distributionManagement>
     <snapshotRepository>
       <id>ossrh</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
     </snapshotRepository>
     <repository>
       <id>ossrh</id>
@@ -220,6 +234,11 @@
     </extensions>
 
     <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.1</version>
+      </plugin>
       <plugin>
         <groupId>io.github.git-commit-id</groupId>
         <artifactId>git-commit-id-maven-plugin</artifactId>
@@ -409,6 +428,8 @@ under the License.
                 <exclude>**/target/**</exclude>
                 <exclude>**/src/license/**</exclude>
                 <exclude>**/generated/**</exclude>
+                <exclude>**/generated-sources/**</exclude>
+                <exclude>**/generated-test-sources/**</exclude>
                 <exclude>**/*.gitkeep</exclude>
                 <exclude>**/*.html</exclude>
                 <exclude>**/*.slim</exclude>
@@ -469,6 +490,52 @@ under the License.
                 </goals>
               </execution>
             </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!-- no big bang but useful for new modules init -->
+      <id>spotless</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>com.diffplug.spotless</groupId>
+            <artifactId>spotless-maven-plugin</artifactId>
+            <version>3.12.0</version>
+            <configuration>
+              <java>
+                <includes>
+                  <include>src/main/java/**/*.java</include>
+                  <include>src/test/java/**/*.java</include>
+                </includes>
+                <palantirJavaFormat>
+                  <version>2.96.0</version>
+                </palantirJavaFormat>
+                <shortenFullyQualifiedTypes />
+                <removeUnusedImports />
+              </java>
+              <pom>
+                <sortPom>
+                  <expandEmptyElements>false</expandEmptyElements>
+                  <spaceBeforeCloseEmptyElement>true</spaceBeforeCloseEmptyElement>
+                </sortPom>
+              </pom>
+              <formats>
+                <format>
+                  <includes>
+                    <include>.gitignore</include>
+                    <include>.gitattributes</include>
+                  </includes>
+                  <trimTrailingWhitespace />
+                  <endWithNewline />
+                  <indent>
+                    <tabs>true</tabs>
+                    <spacesPerTab>4</spacesPerTab>
+                  </indent>
+                </format>
+              </formats>
+            </configuration>
           </plugin>
         </plugins>
       </build>

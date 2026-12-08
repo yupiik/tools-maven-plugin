@@ -1,0 +1,207 @@
+= Full documentation-navigation evidence
+
+This is a new, independent corpus; the historical manifests and 29 reference captures are not extended or rewritten by this work.
+No production parser, renderer, dependency, POM, or existing corpus was changed for this acquisition.
+
+== Scope and measured coverage
+
+The public navigation at https://docs.asciidoctor.org/asciidoc/latest/ was fetched using JDK HTTP connections on 2026-12-02, from 22:22:55Z through 22:24:13Z.
+The captured root response is `index.html`, with SHA-256 `f1b508c75d860c9c76c91276c79aa7300adf54d705bc1e96a559b9843958e7db`.
+The tool reused `DocumentationNavigationAcquisition.navigation` and its conservative entity decoder, not a browser or a candidate-generated source.
+The root navigation index is an additional response, separate from the 199 linked targets.
+
+[cols="3,1",options="header"]
+|===
+|Inventory |Count
+|Unique in-scope linked navigation targets, all HTTP 200 |199
+|Visited leaves |169
+|Visited linked branches |30
+|Unvisited or failed navigation targets |0
+|Targets with explicitly labelled displayed AsciiDoc examples |172
+|Targets without explicitly labelled displayed AsciiDoc examples |27
+|All displayed preformatted blocks inventoried |1008
+|Explicitly labelled AsciiDoc source blocks |843
+|Unlabelled preformatted displays, retained as contextual evidence |100
+|Other-language preformatted displays, not relabelled as AsciiDoc |65
+|Faithfully entity-decoded, markup-free AsciiDoc sources |765
+|Blocked displayed AsciiDoc bodies retained verbatim as HTML |78
+|Explicitly reviewed self-contained snippets with real Ruby goldens |116
+|Other exact sources retained without a standalone-oracle claim |649
+|===
+
+[cols="2,1,5",options="header"]
+|`examples.tsv` status |Count |Meaning
+|`RUBY_SELF_CONTAINED` |116 |Explicitly reviewed allowlist; Ruby 2.0.26 secure-fragment goldens, not a candidate-parity assertion.
+|`BLOCKED_DISPLAY_MARKUP` |78 |Embedded callout/highlighting HTML or unsupported entity; preserve displayed body verbatim, never strip tags or invent original source.
+|`CONTEXT_EXTERNAL_OR_ATTRIBUTES` |248 |Conservative exclusion for includes, media, URLs, conditionals, or attribute declarations; no external inputs are fetched or staged for rendering.
+|`CONTEXT_ATTRIBUTE_REFERENCE` |39 |Attribute/substitution tokens require contextual review.
+|`CONTEXT_MACRO_OR_REFERENCE` |67 |Macro, target, or extension context is not established.
+|`CONTEXT_REVIEW` |295 |Not demonstrated standalone, including partial syntax and potentially preceding-document context; not silently promoted because Ruby accepts it.
+|===
+
+Mechanical exclusions are intentionally conservative and may classify inert listing text or valid built-in macros as contextual.
+These statuses do not assert that a feature is unsupported by either processor.
+The self-contained allowlist is `self-contained.tsv`, with an explicit rationale for every selected source.
+It includes complete paragraphs, blocks, inline formatting, lists, callouts with their explanations, and tables with local settings.
+It does not blindly select every first block or every syntactically accepted snippet.
+A displayed numbered-list fragment beginning at 4 (`lists-ordered-example-3`) was excluded after Ruby reported expected indices 1, 2, and 3; it has no retained golden.
+All 116 retained goldens replay without Ruby diagnostics.
+Roles, collapsible options, and page-break settings in a snippet are captured as HTML only; this is not a custom CSS, browser-interaction, or pagination claim.
+Code inside source listings is display text and is never executed.
+
+The scope is every unique linked target inside the captured Antora navigation under the AsciiDoc latest URL prefix.
+It is not a recursive crawl of article-body links, external sites, fragment anchors, query variants, other documentation versions, or downloadable assets.
+Only `pre/code` blocks explicitly marked `data-lang="asciidoc"` or `data-lang="adoc"` enter the AsciiDoc extraction lane.
+Unlabelled literal blocks may be rendered output, shell commands, delimiter samples, or contextual source, so they are retained but are not guessed to be standalone source documents.
+Inline code spans and rendered result panels are not reconstructed into invented source.
+
+== Evidence, provenance, and licensing
+
+`navigation.tsv` records every linked target in captured navigation order, its leaf/branch designation, HTTP outcome, response digest, relative full-snapshot name, displayed-code evidence file and digest, block count, and fetch timestamp.
+`examples.tsv` records every labelled source block in page order, its one-based ordinal, disposition, retained source/body path, digest, and reason.
+`displayed/` retains the exact labelled `pre/code` HTML fragments, without boilerplate.
+`preformatted/` retains every exact displayed `pre` fragment, including unlabelled and other-language displays.
+`preformatted.tsv` records each of those fragments by page, ordinal, language, disposition, and digest.
+No line-ending, punctuation, whitespace, callout, or formatting repair is applied to source.
+For markup-free blocks, only a single supported HTML-entity decoding pass is performed.
+The original non-ASCII source characters are preserved where present.
+
+Full inert HTTP response bodies occupy approximately 11.6 MB and are intentionally not duplicated in the fixture resources.
+They are retained locally at `/opt/rmannibucau/dev/Github/tools-maven-plugin/.yca/outputs/full-navigation/snapshots/`.
+The fixture resources retain approximately 1.3 MB of content, sufficient for default offline inventory, extraction, and golden-provenance checks without those full bodies.
+Raw snapshot paths in `navigation.tsv` are relative to the separate evidence directory, not this resource directory.
+The optional full-evidence audit checks the retained full-body digests and re-extracts both evidence inventories from every response.
+These live latest URLs are not immutable upstream revisions: a future refetch may produce different hashes or navigation.
+If the ignored local full snapshots are unavailable elsewhere, their full-body hashes cannot be independently rechecked from fixture fragments alone; the default tests do not pretend otherwise.
+Never open snapshots as active pages or execute their scripts; acquisition and tests treat them only as text.
+No browser, JavaScript execution, asset downloads, Ruby installation, or expected-output generation by the candidate is involved.
+
+The upstream footer attributes copyright to Dan Allen, Sarah White, and individual Asciidoctor contributors, and licenses content CC BY 4.0 except where noted.
+That attribution is retained in the root snapshot and every full response, and applies to the copied examples and derived golden content.
+See https://creativecommons.org/licenses/by/4.0/ for the content license.
+The UI is derived from Antora's default UI and is MPL-2.0; imported Octicons are MIT, as stated by the captured footer.
+These third-party materials are not relicensed as Apache-2.0 by this repository.
+The new Java helpers/tests have the project's Apache-2.0 code header.
+
+`golden/*.oracle.properties` records processor `ruby-asciidoctor`, version `2.0.26`, implementation revision `0b99b39c9df884d4aec13bba45f03cdbab505769`, actual installed Ruby runtime, profile `html5-fragment-secure`, and source/HTML/runner SHA-256 values.
+Goldens were captured using the existing `conformance/reference/capture.rb`, with `safe: :secure`, `header_footer: false`, and `showtitle: false`.
+Neither capture nor replay runs the candidate.
+
+== Offline checks without Maven or shared target output
+
+Run from the repository root with the installed JDK and installed JUnit console JAR.
+The paths below are the isolated paths used for validation; no Maven invocation is needed.
+
+[source,bash]
+----
+TEST=asciidoc-java/src/test/java/io/yupiik/asciidoc/conformance/corpus
+FIX=asciidoc-java/src/test/resources/corpus/asciidoc-full-navigation
+TOOLS=.yca/outputs/full-navigation-tools
+JUNIT="$HOME/.m2/repository/org/junit/platform/junit-platform-console-standalone/1.13.4/junit-platform-console-standalone-1.13.4.jar"
+mkdir -p "$TOOLS/classes"
+javac --release 17 -cp "$JUNIT" -d "$TOOLS/classes" \
+  "$TEST/DocumentationNavigationAcquisition.java" \
+  "$TEST/FullNavigationAcquisition.java" \
+  "$TEST/FullNavigationCorpusTest.java"
+java -jar "$JUNIT" execute \
+  --class-path "$TOOLS/classes:asciidoc-java/src/test/resources" \
+  --select-class io.yupiik.asciidoc.conformance.corpus.FullNavigationCorpusTest \
+  --reports-dir "$TOOLS/offline-junit"
+----
+
+The default lane checks navigation reconstruction, disposition counts, extraction fidelity, all preformatted inventories, source and golden digests, pinned Ruby provenance, conservative extraction regressions, and refusal to promote dependency-bearing/unknown examples or overwrite captures.
+It does not fetch the network, start Ruby, parse with the candidate, or require the ignored raw evidence directory.
+Seven offline checks pass; the two opt-in checks are aborted by assumptions when not requested.
+The separate candidate-report test is also off by default.
+
+== Optional installed Ruby replay and full raw-evidence audit
+
+The following adds both optional checks to the same offline tests, without a network fetch or any shared build output.
+Set `-Dasciidoc.ruby.command=/absolute/path/to/ruby` only if a different installed executable is required.
+Missing Ruby, the wrong gem version, missing evidence, diagnostic output, or a digest mismatch is a failure when that lane is requested, not a fallback or skipped success.
+
+[source,bash]
+----
+java -Dasciidoc.fullNavigation.ruby=true \
+  -Dasciidoc.fullNavigation.evidence="$PWD/.yca/outputs/full-navigation" \
+  -jar "$JUNIT" execute \
+  --class-path "$TOOLS/classes:asciidoc-java/src/test/resources" \
+  --select-class io.yupiik.asciidoc.conformance.corpus.FullNavigationCorpusTest \
+  --reports-dir "$TOOLS/replay-evidence-junit"
+
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --verify "$FIX/manifest.properties" "$FIX/golden"
+----
+
+All nine checks pass with both optional flags, including all 116 pinned Ruby reconversions and all 199 linked raw-response audits plus the root snapshot.
+
+== Opt-in fresh public acquisition and capture
+
+The acquisition is JDK-only, sequential, HTTP-200-only, bounded to navigation URLs and 4 MiB per response, with timeouts, three attempts, no redirects, and no asset fetching.
+Existing output directories are refused, including partial captures.
+Full fetch failures, if any, are explicit inventory statuses rather than invented source or successful visits.
+The following uses fresh retained output paths so it cannot overwrite this corpus or the historical manifests.
+
+[source,bash]
+----
+java -cp "$TOOLS/classes" "$TEST/FullNavigationAcquisition.java" \
+  --acquire "$PWD/.yca/outputs/full-navigation-refetch-fixtures" \
+  "$PWD/.yca/outputs/full-navigation-refetch-evidence"
+----
+
+Before capture, create `self-contained.tsv` in that new fixture directory with columns `id` and `review-rationale` after manually establishing each selected source is complete under the fixed secure-fragment profile.
+Do not mechanically reuse the allowlist against changing live content: compare source digests and surrounding documentation context first.
+The helper will refuse mechanical dependency exclusions even if they are placed on that allowlist.
+
+[source,bash]
+----
+java -cp "$TOOLS/classes" "$TEST/FullNavigationAcquisition.java" \
+  --prepare "$PWD/.yca/outputs/full-navigation-refetch-fixtures"
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --capture "$PWD/.yca/outputs/full-navigation-refetch-fixtures/manifest.properties" \
+  "$PWD/.yca/outputs/full-navigation-refetch-fixtures/golden"
+----
+
+`--prepare` refuses an existing manifest before modifying the example inventory, and `capture.rb` refuses existing golden output files.
+`--index-pre resource-directory evidence-directory` is an explicit recovery/indexing command for an acquisition made before the all-preformatted inventory was added; a normal acquisition already performs that indexing.
+It verifies the raw-response hashes and refuses existing preformatted evidence output.
+
+== Optional candidate report and strict comparison
+
+Use `-Dasciidoc.fullNavigation=report` to retain matches, differences, unsupported errors, expected/actual fragments, and every contextual/blocked status without asserting parity.
+Use `strict` instead to fail on any selected-snippet difference or unsupported rendering, while still writing the report.
+The explicit output directory must be new, and a candidate label is required.
+Only CRLF and outer whitespace are normalized; no wrapper, tag, role, numbering, or content differences are hidden.
+Input resolution fails closed if a selected source requests unstaged data.
+Neither mode executes snapshots or modifies expected output.
+
+The active rewrite could not be compiled during this task because of a concurrent parser type mismatch at `Parser.java:1479` (`Content` versus `List<String>`).
+No production code was changed to work around that mismatch, and no active-rewrite parity result is claimed.
+The report and strict lanes were instead exercised against the installed release 1.3.0, explicitly labelled as NOT the active rewrite.
+That installed JAR had SHA-256 `1ae3c5d89c9bd04201f3170b8d6e5fc8a867b0879d3b27e163125a6462038b63`.
+It produced 1 exact match, 111 differences, and 4 unsupported snippet renderings.
+Report-only execution passed as a reporting operation; strict execution failed with 115 nonmatching/unsupported cases as expected.
+These numbers are not a result for the in-progress parser rewrite.
+
+[source,bash]
+----
+RELEASE="$HOME/.m2/repository/io/yupiik/maven/asciidoc-java/1.3.0/asciidoc-java-1.3.0.jar"
+mkdir -p "$TOOLS/released-report-classes"
+javac -cp "$JUNIT:$RELEASE:$TOOLS/classes" \
+  -d "$TOOLS/released-report-classes" "$TEST/FullNavigationCandidateReportTest.java"
+java -Dasciidoc.fullNavigation=report \
+  -Dasciidoc.fullNavigation.output="$PWD/.yca/outputs/full-navigation-release-1.3.0-report" \
+  -Dasciidoc.fullNavigation.candidateLabel=installed-release-1.3.0-NOT-active-rewrite \
+  -jar "$JUNIT" execute \
+  --class-path "$TOOLS/released-report-classes:$TOOLS/classes:asciidoc-java/src/test/resources:$RELEASE" \
+  --select-class io.yupiik.asciidoc.conformance.corpus.FullNavigationCandidateReportTest \
+  --reports-dir "$TOOLS/released-report-junit"
+----
+
+The preceding report directory already exists in this session; choose a fresh name when rerunning.
+To exercise strict mode, change `report` to `strict` and use a distinct fresh output directory (the recorded strict output is `.yca/outputs/full-navigation-release-1.3.0-strict`).
+For another candidate compilation, replace the release JAR on the compilation/runtime classpaths with that candidate's isolated classes and dependencies, and change the label accordingly.
+Do not include stale partially compiled classes from a failed compilation.
+
+Acquisition completeness, extraction completeness, self-contained Ruby capture, candidate snippet parity, visual rendering, and full website success are separate assertions.
+This corpus establishes the first two within the stated navigation/display scope, and actual Ruby goldens for the reviewed subset only.

@@ -1,0 +1,7 @@
+= Document Title
+Author Name
+include::attributes-settings.adoc[]
+include::attributes-urls.adoc[]
+:url-example: https://example.org
+
+Document body.

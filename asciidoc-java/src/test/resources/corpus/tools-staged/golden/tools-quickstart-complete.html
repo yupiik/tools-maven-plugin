@@ -1,0 +1,167 @@
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>asciidoc-java</code> is an AsciiDoc parser and renderers written in plain Java.
+It reads a document into a model you can walk, then renders that model as the HTML Asciidoctor writes, as GitHub-flavored Markdown, or as PDF.
+It needs no JRuby; <code>ascii2svg</code> is optional for <code>[a2s]</code> diagram blocks and <code>asciidoc-pdf-dependencies</code> is optional for PDF output when embedding the library.
+The Maven plugin and CLI include the PDF dependency aggregate by default.
+HTML and Markdown rendering do not require FOP.
+It implements a large subset of AsciiDoc, with Asciidoctor as the reference for what each construct gives.</p>
+</div>
+<div class="paragraph">
+<p>The documentation of the module is split into pages:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a id="_syntax"></a><a id="_commonmark_syntax"></a><a id="_parser_attributes"></a><a href="asciidoc-java-syntax.html">Supported syntax</a>: the AsciiDoc and Markdown constructs the parser reads, the attributes that change how it reads them, and the known differences from Asciidoctor.</p>
+</li>
+<li>
+<p><a id="_html_renderer_configuration"></a><a href="asciidoc-java-html.html">HTML renderer</a>: <code>AsciidoctorLikeHtmlRenderer</code>, its options, the attributes it reads, icon fonts and slides.</p>
+</li>
+<li>
+<p><a id="_markdown_output"></a><a href="asciidoc-java-markdown.html">Markdown renderer</a>: <code>GithubFlavoredMarkdownRenderer</code> and what each construct becomes in Markdown.</p>
+</li>
+<li>
+<p><a href="asciidoc-java-pdf.html">PDF renderer</a>: native XSL-FO output, the PDF dependency aggregate, and the Yupiik print theme.</p>
+</li>
+<li>
+<p><a id="_reading_the_model_in_a_visitor"></a><a id="_source_positions"></a><a href="asciidoc-java-model.html">Model and visitors</a>: the parsed model, the <code>Visitor</code> contract, the readings the renderers share, source positions, and how to write your own renderer.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quick_start">Quick start</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The module is published with the other artifacts of this repository:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;asciidoc-java&lt;/artifactId&gt;
+  &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ascii2svg</code>, with the same group and version, is optional: add it for the <code>[a2s]</code> diagram blocks.</p>
+</div>
+<div class="paragraph">
+<p>Parsing and rendering take three objects: a <code>Parser</code>, the <code>Document</code> it returns for the text <code>content</code>, and a renderer that visits the document.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-java" data-lang="java">final var parser = new Parser();
+final var doc = parser.parse(content, new Parser.ParserContext(ContentResolver.of(base)));
+final var renderer = new AsciidoctorLikeHtmlRenderer();
+renderer.visit(doc);
+final var html = renderer.result();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The parser can be a singleton in an application.
+The <code>ContentResolver</code> says where the targets of <code>include::[]</code> are read from, the directory <code>base</code> here.
+The other constructors of the renderer take a configuration with attributes and options, see <a href="asciidoc-java-html.html">HTML renderer</a>, and a <code>VisitorSibling</code>, see <a href="asciidoc-java-model.html#_reading_the_model_as_the_renderers_do">Reading the model as the renderers do</a>.
+<code>result()</code> gives the output of the renderer.</p>
+</div>
+<div class="paragraph">
+<p>For this document:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= Hello
+
+Hello *AsciiDoc* from Java.</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>html</code> is the page:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-html" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+ &lt;meta charset="UTF-8"&gt;
+ &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+ &lt;meta name="generator" content="Asciidoctor "&gt;
+ &lt;title&gt;Hello&lt;/title&gt;
+&lt;/head&gt;
+&lt;body class="article"&gt;
+ &lt;div id="header"&gt;
+ &lt;h1&gt;Hello&lt;/h1&gt;
+ &lt;/div&gt;
+ &lt;div id="content"&gt;
+ &lt;div class="paragraph"&gt;
+ &lt;p&gt;Hello &lt;strong&gt;AsciiDoc&lt;/strong&gt; from Java.&lt;/p&gt;
+ &lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div id="footer"&gt;
+  &lt;div id="footer-text"&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+The <code>Document</code> instance is thread safe and can be reused across threads, and so is the parser. A renderer is not: the HTML renderer keeps its output, so create one per rendering; the Markdown renderer starts from an empty output at each <code>visit</code>, so one instance renders documents one after the other in one thread.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The same document renders to Markdown with <code>GithubFlavoredMarkdownRenderer</code> in place of the HTML renderer, see <a href="asciidoc-java-markdown.html">Markdown renderer</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_where_it_is_used">Where it is used</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>minisite</code> goal of the Maven plugin renders the pages with this parser instead of AsciidoctorJ when <code>yupiik.minisite.preferYupiikAsciidoc</code> is <code>true</code>; the <code>yupiik-tools-cli</code> minisite command does the same with <code>--useYupiikAsciidoc</code>.</p>
+</li>
+<li>
+<p>The <code>asciidoc</code> goal of the Maven plugin renders one document to <code>output</code> and selects its backend with <code>yupiik.asciidoc.renderer</code>: case-insensitive <code>html</code>/<code>asciidoctor</code>, <code>shower</code>, <code>markdown</code>/<code>md</code>, or <code>pdf</code>; fully qualified custom visitor class names remain supported.
+See <a href="asciidoc-java-html.html#_configuration_options">HTML renderer options</a>, <a href="asciidoc-java-html.html#_slides">Slides</a>, and <a href="asciidoc-java-pdf.html#_maven_plugin_usage">PDF plugin execution and shared parameter mapping</a>.</p>
+</li>
+<li>
+<p>Any Java application that embeds the module, as in the quick start above.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compatibility">Compatibility</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Asciidoctor is the reference: when the parser or a renderer reads a construct, the result is meant to be what Asciidoctor gives for the same input, and the expected outputs of the tests are written from it.
+The HTML renderer writes the markup Asciidoctor&#8217;s stylesheet expects, so that stylesheet applies to the output without changes, but byte-for-byte equality with Asciidoctor is not a goal.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+The AsciiDoc syntax is not 100% implemented yet. <a href="asciidoc-java-syntax.html">Supported syntax</a> lists what the parser reads and the known differences from Asciidoctor. If you miss a construct, open an issue or a pull request on the bugtracker.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>

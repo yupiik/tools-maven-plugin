@@ -1,0 +1,10 @@
+[,ruby]
+----
+require 'asciidoctor' <.>
+
+puts Asciidoctor::VERSION <1>
+
+Asciidoctor.convert_file 'README.adoc' <.>
+----
+<.> The require statement exports the class from the gem to the global scope.
+<.> We can then call methods provided by that class.

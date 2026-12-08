@@ -1,0 +1,8 @@
+[cols="15%,30%,55%"]
+|===
+|Column 1 |Column 2 |Column 3
+
+|This column has a width of 15%
+|This column has a width of 30%
+|This column has a width of 55%
+|===

@@ -1,0 +1,6 @@
+/ruby-reference/asciidoctor/stylesheets.rb:25:in 'IO.read': No such file or directory @ rb_sysopen - /data/stylesheets/asciidoctor-default.css (Errno::ENOENT)
+	from /ruby-reference/asciidoctor/stylesheets.rb:25:in 'Asciidoctor::Stylesheets#primary_stylesheet_data'
+	from /ruby-reference/asciidoctor/converter/html5.rb:136:in 'Asciidoctor::Converter::Html5Converter#convert_document'
+	from /ruby-reference/asciidoctor/converter/html5.rb:86:in 'Asciidoctor::Converter::Html5Converter#convert'
+	from /ruby-reference/asciidoctor/document.rb:956:in 'Asciidoctor::Document#convert'
+	from /capture.rb:21:in '<main>'

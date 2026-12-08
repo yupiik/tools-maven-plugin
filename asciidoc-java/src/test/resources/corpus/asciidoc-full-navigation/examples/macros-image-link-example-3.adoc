@@ -1,0 +1,1 @@
+image:apply.jpg[Apply,link=https://apply.example.org] today!

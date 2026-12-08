@@ -1,0 +1,122 @@
+<div class="sect1">
+<h2 id="_syntax_reference">Syntax reference</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Syntax</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{name}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outputs <code>name</code>, HTML-escaped.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{{name}}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outputs <code>name</code> raw.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{this}}</code> / <code>{{.}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Outputs the current data.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{a.b.c}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nested path resolution.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{../name}}</code> / <code>{{@../index}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resolves a path (or data variable) against the parent context frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#if cond}}&#8230;&#8203;{{else}}&#8230;&#8203;{{/if}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conditional block with optional else.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#if a}}A{{else if b}}B{{else}}C{{/if}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>else if</code> chains.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#unless cond}}&#8230;&#8203;{{else}}&#8230;&#8203;{{/unless}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Negated conditional.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{^cond}}&#8230;&#8203;{{else}}&#8230;&#8203;{{/cond}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inverted section: renders when <code>cond</code> is falsy (same as <code>unless</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#each coll}}&#8230;&#8203;{{else}}&#8230;&#8203;{{/each}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Iteration with optional empty branch.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#each coll as |value key|}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Iteration with block params bound to the item (or entry value for maps) and the index (or entry key).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#with value}}&#8230;&#8203;{{else}}&#8230;&#8203;{{/with}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Changes the current data, else when null.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#with value as |v|}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Binds the value to a block param.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#varName}}&#8230;&#8203;{{/varName}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keyword-less block: when <code>varName</code> is truthy it renders the block with the value as the new context, else the <code>{{else}}</code> branch (like handlebars.js <code>blockHelperMissing</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#helperName args}}&#8230;&#8203;{{/helperName}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom block helper.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#helperName args as |a b|}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom block helper with block params.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{#each people limit=2 offset=1}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hash arguments on sections.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{helper args}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inline helper (output is HTML-escaped).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{helper a b key="value"}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Multiple positional + hash arguments.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{helper}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Helper receiving the current data as its single arg.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(helper args)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sub-expression usable in any argument position.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{&gt; partial}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Renders a partial with the current data.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{&gt; partial key=value}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Renders a partial with remapped data.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{! comment}}</code> / <code>{{!-- comment --}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comments, the trailing EOL is consumed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{{{{name}}}}&#8230;&#8203;{{{{/name}}}}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Raw block: the body is rendered verbatim (no interpolation).</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Sub-expressions can nest: <code>{{#if (and (eq a 1) (gt b 0))}}yes{{else}}no{{/if}}</code>.</p>
+</div>
+</div>
+</div>

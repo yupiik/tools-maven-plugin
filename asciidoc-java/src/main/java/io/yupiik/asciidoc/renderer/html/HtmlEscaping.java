@@ -15,9 +15,12 @@
  */
 package io.yupiik.asciidoc.renderer.html;
 
+import io.yupiik.regex.api.GeneratedPattern;
+import io.yupiik.regex.api.Matcher;
+import io.yupiik.regex.api.Regex;
+
 import java.util.Map;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
 import static java.util.Map.entry;
 
@@ -28,7 +31,13 @@ public class HtmlEscaping implements Function<String, String> {
     public static final HtmlEscaping INSTANCE = new HtmlEscaping();
 
     // same as asciidoctor "restore entities" replacement
-    private static final Pattern CHARACTER_REFERENCE = Pattern.compile("&(?:[a-zA-Z][a-zA-Z]+\\d{0,2}|#\\d\\d\\d{0,4}|#x[\\da-fA-F]{3,6});");
+    private static final Regex CHARACTER_REFERENCE = HtmlEscaping_PatternsImpl.INSTANCE.characterReference();
+
+    // Package access is required by the generated top-level implementation.
+    interface Patterns {
+        @GeneratedPattern("&(?:[a-zA-Z][a-zA-Z]+\\d{0,2}|#\\d\\d\\d{0,4}|#x[\\da-fA-F]{3,6});")
+        Regex characterReference();
+    }
 
     // taken from commons-value
     private static final Map<Character, String> BASE_ESCAPED = Map.ofEntries(
@@ -266,6 +275,7 @@ public class HtmlEscaping implements Function<String, String> {
             entry('\u2002', "&ensp;"),
             entry('\u2003', "&emsp;"),
             entry('\u2009', "&thinsp;"),
+            entry('\u200B', "&#8203;"),
             entry('\u200C', "&zwnj;"),
             entry('\u200D', "&zwj;"),
             entry('\u200E', "&lrm;"),
@@ -298,18 +308,30 @@ public class HtmlEscaping implements Function<String, String> {
         if (first < 0) { // the common case for plain ASCII text: nothing to transform
             return value;
         }
-        final StringBuilder result = new StringBuilder(value.length() + 16).append(value, 0, first);
+        StringBuilder result = null;
+        Matcher reference = null;
+        int copied = 0;
         for (int i = first; i < value.length(); i++) {
             final var c = value.charAt(i);
-            if (c == '&' && CHARACTER_REFERENCE.matcher(value).region(i, value.length()).lookingAt()) {
-                // as of asciidoctor character references are kept as they are
-                result.append(c);
-                continue;
+            if (c == '&') {
+                if (reference == null) {
+                    reference = CHARACTER_REFERENCE.matcher(value);
+                }
+                if (reference.region(i, value.length()).lookingAt()) {
+                    // Character references retain their authored spelling.
+                    continue;
+                }
             }
             final var replacement = c < BY_CHAR.length ? BY_CHAR[c] : null;
-            result.append(replacement == null ? c : replacement);
+            if (replacement != null) {
+                if (result == null) {
+                    result = new StringBuilder(value.length() + 16);
+                }
+                result.append(value, copied, i).append(replacement);
+                copied = i + 1;
+            }
         }
-        return result.toString();
+        return result == null ? value : result.append(value, copied, value.length()).toString();
     }
 
     // null when no character of the string can need escaping; conservative on '&' (a character reference keeps it)

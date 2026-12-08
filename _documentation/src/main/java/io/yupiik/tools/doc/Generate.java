@@ -120,6 +120,8 @@ public final class Generate {
         });
         configuration.setAttributes(Map.ofEntries(
                 Map.entry("partialsdir", doc + "/content/_partials"),
+                Map.entry("regex-examples", doc.resolve("../../../../regex-parent/regex-compiler-processor/src/test/resources/documentation").normalize().toString()),
+                Map.entry("regex-golden", doc.resolve("../../../../regex-parent/regex-compiler-processor/src/test/resources/golden").normalize().toString()),
                 Map.entry("asciidoc-java-examples", doc.resolve("../../../../asciidoc-java/src/test/java/io/yupiik/asciidoc").normalize().toString()),
                 // the left menu of every page, the titles and icons of the top level come from the pages
                 Map.entry("minisite-menu-1", "/mojos.html"),

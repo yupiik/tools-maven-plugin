@@ -1,0 +1,4 @@
+[opts=option]
+****
+This is a sidebar with an option assigned to it, named option.
+****

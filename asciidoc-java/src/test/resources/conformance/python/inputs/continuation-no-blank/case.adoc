@@ -1,0 +1,10 @@
+* item
++
+.attached
+// metadata comment
+[listing]
+----
+// source comment
++
+----
+* sibling

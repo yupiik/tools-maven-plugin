@@ -1,0 +1,4 @@
+* .gitignore
+* [a]
+* [a]b[c]
+* [[id]] text

@@ -1,0 +1,69 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:source-highlighter: &lt;value&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:source-highlighter: rouge</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[#hello,ruby] <i class="conum" data-value="1"></i><b>(1)</b> <i class="conum" data-value="2"></i><b>(2)</b> <i class="conum" data-value="3"></i><b>(3)</b>
+---- <i class="conum" data-value="4"></i><b>(4)</b>
+require 'sinatra'
+
+get '/hi' do
+  "Hello World!"
+end
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-ruby hljs" data-lang="ruby">require 'sinatra'
+
+get '/hi' do
+  "Hello World!"
+end</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,xml] <i class="conum" data-value="1"></i><b>(1)</b>
+&lt;meta name="viewport"
+  content="width=device-width, initial-scale=1.0"&gt;
+<i class="conum" data-value="2"></i><b>(2)</b>
+This is normal content.</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;meta name="viewport"
+  content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[,shell]
+----
+#!/bin/sh
+
+fail () {
+    echo
+    echo "$*"
+    echo
+    exit 1
+} &gt;&amp;2
+
+JAVACMD=java
+which java &gt;/dev/null 2&gt;&amp;1 || fail "ERROR: no 'java' command could be found in your PATH.
+
+exec "$JAVACMD" "$@"
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,console]
+$ asciidoctor -v</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[%linenums,ruby]
+----
+puts 1
+puts 2
+puts 3
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[,ruby,linenums]
+----
+puts 1
+puts 2
+puts 3
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:source-highlighter: pygments
+:source-language: java
+
+----
+public void setAttributes(Attributes attributes) {
+    this.options.put(ATTRIBUTES, attributes.map());
+}
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:source-highlighter: pygments
+:source-language: java
+
+[,ruby]
+require 'sinatra'</code></pre>

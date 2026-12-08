@@ -1,0 +1,1 @@
+image::logo.png[Logo,link=https://example.org,window=_blank,opts=nofollow]

@@ -1,0 +1,2 @@
+[link=https://example.org]
+image::logo.png[Logo]

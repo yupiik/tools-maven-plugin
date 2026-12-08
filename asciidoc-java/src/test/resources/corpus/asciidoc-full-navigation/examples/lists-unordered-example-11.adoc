@@ -1,0 +1,6 @@
+[square]
+* squares
+** up top
+[circle]
+*** circles
+**** down below

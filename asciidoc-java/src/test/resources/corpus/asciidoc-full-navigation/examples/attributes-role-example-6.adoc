@@ -1,0 +1,1 @@
+This [.rolename1.rolename2]#formatted text# has two roles.

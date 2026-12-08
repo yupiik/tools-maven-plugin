@@ -1,0 +1,5 @@
+[source,java]
+----
+int answer = 42; // <1>
+----
+<1> The answer

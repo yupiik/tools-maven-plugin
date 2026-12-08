@@ -1,0 +1,1 @@
+A matrix can be written as stem:[[[a,b\],[c,d\]\]((n),(k))].

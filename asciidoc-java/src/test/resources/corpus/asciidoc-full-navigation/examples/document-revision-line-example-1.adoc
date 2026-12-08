@@ -1,0 +1,3 @@
+= Document Title
+author <email>
+revision number, revision date: revision remark

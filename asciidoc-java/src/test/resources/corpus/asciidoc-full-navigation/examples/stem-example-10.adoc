@@ -1,0 +1,11 @@
+= Document Title
+:stem: latexmath
+:eqnums:
+
+[stem]
+++++
+\begin{equation}
+\label{hypotenuse}
+c = \sqrt{a^2 + b^2}
+\end{equation}
+++++

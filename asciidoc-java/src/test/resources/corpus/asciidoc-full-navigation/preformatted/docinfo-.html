@@ -1,0 +1,60 @@
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;meta name="keywords" content="open source, documentation"&gt;
+&lt;meta name="description" content="The dangerous and thrilling adventures of an open source documentation team."&gt;
+&lt;link rel="stylesheet" href="basejump.css"&gt;
+&lt;script src="map.js"&gt;&lt;/script&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;author&gt;
+  &lt;personname&gt;
+    &lt;firstname&gt;Karma&lt;/firstname&gt;
+    &lt;surname&gt;Chameleon&lt;/surname&gt;
+  &lt;/personname&gt;
+  &lt;affiliation&gt;
+    &lt;jobtitle&gt;Word SWAT Team Leader&lt;/jobtitle&gt;
+  &lt;/affiliation&gt;
+&lt;/author&gt;
+
+&lt;keywordset&gt;
+  &lt;keyword&gt;open source&lt;/keyword&gt;
+  &lt;keyword&gt;documentation&lt;/keyword&gt;
+  &lt;keyword&gt;adventure&lt;/keyword&gt;
+&lt;/keywordset&gt;
+
+&lt;printhistory&gt;
+  &lt;para&gt;April, 2021. Twenty-sixth printing.&lt;/para&gt;
+&lt;/printhistory&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:docinfo: shared,private-footer</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:docinfodir: common/meta</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;edition&gt;{revnumber}&lt;/edition&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+Author Name
+v1.0, 2020-12-30
+:doctype: book
+:backend: docbook
+:docinfo: shared</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;book xmlns="http://docbook.org/ns/docbook" xmlns:xl="http://www.w3.org/1999/xlink" version="5.0" xml:lang="en"&gt;
+&lt;info&gt;
+&lt;title&gt;Document Title&lt;/title&gt;
+&lt;date&gt;2020-12-30&lt;/date&gt;
+&lt;author&gt;
+&lt;personname&gt;
+&lt;firstname&gt;Author&lt;/firstname&gt;
+&lt;surname&gt;Name&lt;/surname&gt;
+&lt;/personname&gt;
+&lt;/author&gt;
+&lt;authorinitials&gt;AN&lt;/authorinitials&gt;
+&lt;revhistory&gt;
+&lt;revision&gt;
+&lt;revnumber&gt;1.0&lt;/revnumber&gt;
+&lt;date&gt;2020-12-30&lt;/date&gt;
+&lt;authorinitials&gt;AN&lt;/authorinitials&gt;
+&lt;/revision&gt;
+&lt;/revhistory&gt;
+&lt;edition&gt;1.0&lt;/edition&gt; <i class="conum" data-value="1"></i><b>(1)</b>
+&lt;/info&gt;
+&lt;/book&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;link rel="license" href="{license-url}" title="{license-title}"&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:license-url: https://mit-license.org
+:license-title: MIT
+:docinfo: shared</code></pre>
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;link rel="license" href="https://mit-license.org" title="MIT"&gt;</code></pre>

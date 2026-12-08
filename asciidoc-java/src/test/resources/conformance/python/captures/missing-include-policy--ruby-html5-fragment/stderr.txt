@@ -1,0 +1,1 @@
+asciidoctor: ERROR: case.adoc: line 3: include file not found: /source/absent.adoc

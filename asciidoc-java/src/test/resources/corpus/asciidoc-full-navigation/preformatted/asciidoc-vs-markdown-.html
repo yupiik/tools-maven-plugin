@@ -1,0 +1,126 @@
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">**bold**</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">*bold*</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">**b**old</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">**b**old</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">*italic*</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">_italic_</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">__i__talic</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">`monospace`</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">`monospace`</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">`m`onospace</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">``m``onospace</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">`http://localhost:8080`
+`/issue/{id}`</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">`+http://localhost:8080+`
+`+/issue/{id}+`</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">[Asciidoctor](https://asciidoctor.org)</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">https://asciidoctor.org[Asciidoctor]</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">[user guide](user-guide.html)</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">link:user-guide.html[user guide]
+xref:user-guide.adoc[user guide]</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">[get the PDF]({% raw %}{{ site.url }}{% endraw %}/assets/mydoc.pdf)</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">link:{site-url}/assets/mydoc.pdf[get the PDF]</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">See [Usage](#_usage).
+
+&lt;h2 id="_usage"&gt;Usage&lt;/h2&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">See &lt;&lt;_usage&gt;&gt;.
+
+== Usage</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">&lt;h2 id="usage"&gt;Usage&lt;/h2&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[#usage]
+== Usage</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">. [[step-1]]Download the software</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">![Logo](/images/logo.png)</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">image:logo.png[Logo]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">image::logo.png[Logo]</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">## Heading 2</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">== Heading 2</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">&gt; Quoted text.
+&gt;
+&gt; Another paragraph in quote.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">____
+Quoted text.
+
+Another paragraph in quote.
+____</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">    $ gem install asciidoctor</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc"> $ gem install asciidoctor</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">....
+$ gem install asciidoctor
+....</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">```java
+public class Person {
+  private String name;
+  public Person(String name) {
+    this.name = name;
+  }
+}
+```</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,java]
+----
+public class Person {
+  private String name;
+  public Person(String name) {
+    this.name = name;
+  }
+}
+----</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">* apples
+* orange
+  * temple
+  * navel
+* bananas</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">* apples
+* oranges
+** temple
+** navel
+* bananas</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">1. first
+2. second
+3. third</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">. first
+. second
+. third</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">***
+
+* * *
+
+---
+
+- - -
+
+___
+
+_ _ _</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">'''</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The `'90s popularized a new form of music known as "`grunge`" rock.
+It'll turn out to have an impact that extended well beyond music.</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">---
+layout: docs
+title: Writing posts
+prev_section: defining-frontmatter
+next_section: creating-pages
+permalink: /docs/writing-posts/
+---</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Writing posts
+:page-layout: base
+:showtitle:
+:prev_section: defining-frontmatter
+:next_section: creating-pages</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">TIP: You can add line numbers to source listings by adding the word `numbered` in the attribute list after the language name.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">.Lightweight Markup
+****
+Writing languages that let you type less and express more.
+****</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">.Grocery list
+* Milk
+* Eggs
+* Bread</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">include::intro.adoc[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">Go to the [home page][home].
+
+[home]: https://example.org</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:home: https://example.org
+
+Go to the {home}[home page].</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[.path]_Gemfile_</code></pre>

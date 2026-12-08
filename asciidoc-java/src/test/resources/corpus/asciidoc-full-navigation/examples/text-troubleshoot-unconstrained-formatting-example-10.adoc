@@ -1,0 +1,6 @@
+:scores: __
+:hash3: ###
+
+The {scores}kernel qualifier can be used with the {scores}attribute{scores} keyword...
+
+#`CB{hash3}2`# and #`CB{hash3}3`#

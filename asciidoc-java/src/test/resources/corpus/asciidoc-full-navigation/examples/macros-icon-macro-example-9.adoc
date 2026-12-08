@@ -1,0 +1,3 @@
+[%hardbreaks]
+icon:bolt[fw] bolt
+icon:heart[fw] heart

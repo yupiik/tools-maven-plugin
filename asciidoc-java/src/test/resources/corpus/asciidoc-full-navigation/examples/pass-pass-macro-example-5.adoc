@@ -1,0 +1,1 @@
+The text +++<del>strike this</del>+++ is marked as deleted.

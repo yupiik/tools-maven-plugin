@@ -422,23 +422,34 @@ var PorterStemmer = {
     return word;
   },
 
+  // Faithful port of the Java indexer's step4 (io.yupiik.tools.minisite.stem.PorterStemmer).
+  // The search index is built server-side with the Java stemmer, so query stemming must match it
+  // exactly or indexed terms never match their stems (e.g. "orchestrator" -> Java "orchestra" vs
+  // old JS "orchestr" returned zero results). The Java step4 strips a fixed 2 characters
+  // (4 for "ement"/"ment"), not the matched suffix's full length.
+  // Note: the 'ion' branch is unreachable in the Java original as well (a word cannot end in both
+  // 's'/'t' and "ion"); it is mirrored verbatim to keep both implementations in lockstep.
   step4: function (word) {
     var n = word.length;
     if (n < 2) return word;
 
-    var checkSuffix = function (w, suffixes) {
-      for (var i = 0; i < suffixes.length; i++) {
-        if (w.indexOf(suffixes[i], w.length - suffixes[i].length) !== -1) return suffixes[i];
-      }
-      return null;
+    var endsWith = function (w, suffix) {
+      return w.indexOf(suffix, w.length - suffix.length) !== -1;
     };
 
-    var sfx = checkSuffix(word, ['al', 'er', 'ic', 'able', 'ible', 'ant', 'ement', 'ment', 'ent', 'ou', 'ism', 'ate', 'iti', 'ous', 'ive', 'ize']);
-    if (sfx !== null && this.measure(word) > 1) {
-      return word.substring(0, n - sfx.length);
+    var suffixes = ['al', 'er', 'ic', 'able', 'ible', 'ant', 'ement', 'ment', 'ent', 'ou', 'ism', 'ate', 'iti', 'ous', 'ive', 'ize'];
+    var matched = false;
+    for (var i = 0; i < suffixes.length; i++) {
+      if (endsWith(word, suffixes[i])) { matched = true; break; }
+    }
+    if (matched) {
+      if (this.measure(word) > 1) {
+        return word.substring(0, n - (endsWith(word, 'ement') || endsWith(word, 'ment') ? 4 : 2));
+      }
+      return word;
     }
 
-    if (word.indexOf('ion', word.length - 3) !== -1) {
+    if ((endsWith(word, 's') || endsWith(word, 't')) && n >= 4 && endsWith(word, 'ion')) {
       var base = word.substring(0, n - 3);
       if (base.length > 0) {
         var prev = base.charAt(base.length - 1);
@@ -448,9 +459,10 @@ var PorterStemmer = {
       }
     }
 
-    sfx = checkSuffix(word, ['ance', 'ence']);
-    if (sfx !== null && this.measure(word) > 1) {
-      return word.substring(0, n - 4);
+    if (endsWith(word, 'ance') || endsWith(word, 'ence')) {
+      if (this.measure(word) > 1) {
+        return word.substring(0, n - 4);
+      }
     }
 
     return word;
@@ -473,8 +485,10 @@ var PorterStemmer = {
   },
 
   stem: function (word) {
-    if (word.length <= 2) return word;
+    // mirror the Java indexer: lowercase first, then the length guard (so short uppercase input
+    // is returned lowercased, exactly like io.yupiik.tools.minisite.stem.PorterStemmer#stem).
     var s = word.toLowerCase();
+    if (s.length <= 2) return s;
     s = this.step1a(s);
     s = this.step1b(s);
     s = this.step1c(s);

@@ -1,0 +1,70 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column Name |Column Name
+
+^|This content is horizontally centered because the cell specifier includes the `+^+` operator.
+|There isn't a horizontal alignment operator on this cell specifier, so the cell falls back to the default horizontal alignment.
+Content is aligned to the left side of the cell by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column Name |Column Name
+
+2+^|This cell spans two columns, and its content is horizontally centered because the cell specifier includes the `+^+` operator.
+2*^|This content is duplicated in two adjacent columns.
+Its content is horizontally centered because the cell specifier
+includes the `+^+` operator.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column Name |Column Name
+
+&gt;|This content is aligned to the right side of the cell because the cell specifier includes the `&gt;` operator.
+|There isn't a horizontal alignment operator on this cell specifier, so the cell falls back to the default horizontal alignment.
+Content is aligned to the left side of the cell by default.
+
+2+&gt;|This cell spans two columns.
+
+Its content is aligned to the right because the cell specifier includes the `&gt;` operator.
+The `&gt;` operator must be placed directly after the span operator (`+`).
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="2,1"]
+|===
+|Column Name |Column Name
+
+.&gt;|This content is aligned to the bottom of the cell because the cell specifier includes the `.&gt;` operator.
+|There isn't a vertical alignment operator on this cell specifier, so the cell falls back to the alignment assigned via the column specifier or the default vertical alignment.
+Content is aligned to the top of the cell by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column Name |Column Name
+
+|There isn't a vertical alignment operator on this cell specifier, so the content is aligned to the top of the cell by default.
+
+.2+.&gt;|This cell spans two rows, and its content is aligned to the bottom because the cell specifier includes the `.&gt;` operator.
+
+|This content is aligned to the top of the cell by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column Name |Column Name
+
+.^|This content is vertically centered because the cell specifier includes the `+.^+` operator.
+|There isn't a vertical alignment operator on this cell specifier, so the cell falls back to the default vertical alignment.
+Content is aligned to the top of the cell by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column 1 |Column 2 |Column 3
+
+^.&gt;|The specifier for this cell is `^.&gt;`.
+The content is centered horizontally and aligned to the bottom of the cell.
+|There aren't any alignment operators on this cell's specifier, so the cell falls back to the default alignments.
+The default horizontal alignment is the left side of the cell.
+The default vertical alignment is the top of the cell.
+&gt;.^|The specifier for this cell is `&gt;.^`.
+The content is aligned to the right side of the cell and centered vertically.
+
+2.3+^.^|The specifier for this cell is `pass:[2.3+^.^]`.
+It spans two columns and three rows.
+
+Its content is centered horizontally and vertically.
+3*.&gt;|The specifier for this cell is `3*.&gt;`.
+The cell is duplicated in three consecutive rows in the same column.
+It's content is aligned to the bottom of the cell.
+|===</code></pre>

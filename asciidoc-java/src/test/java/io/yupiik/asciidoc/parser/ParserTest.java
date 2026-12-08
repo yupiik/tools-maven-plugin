@@ -44,22 +44,23 @@ import io.yupiik.asciidoc.model.UnOrderedList;
 import io.yupiik.asciidoc.parser.internal.ParserSibling;
 import io.yupiik.asciidoc.parser.internal.Reader;
 import io.yupiik.asciidoc.parser.internal.TextScanner;
+import io.yupiik.asciidoc.parser.preprocessor.ConditionalParser;
 import io.yupiik.asciidoc.parser.resolver.ContentResolver;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
+import io.yupiik.asciidoc.parser.table.TableParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.IdentityHashMap;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static io.yupiik.asciidoc.model.Admonition.Level.NOTE;
 import static io.yupiik.asciidoc.model.Admonition.Level.WARNING;
@@ -78,13 +79,13 @@ import static io.yupiik.asciidoc.model.Text.Style.SUB;
 import static io.yupiik.asciidoc.model.Text.Style.SUP;
 import static java.util.Map.entry;
 import static java.util.stream.Collectors.toMap;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ParserTest {
     private static final Table.ColumnSpec DEFAULT_COLUMN = new Table.ColumnSpec(1, null, null, 1, null);
@@ -174,7 +175,7 @@ class ParserTest {
                         new Paragraph(
                                 List.of(
                                         new Macro("xref", "foo", Map.of("", "bar"), true),
-                                        new Text(List.of(), " ", Map.of()), // the line end
+                                        new Text(List.of(), "\n", Map.of()), // the physical line end
                                         new Paragraph(List.of(
                                                 new Link("https://foo.bar", new Text(List.of(), "dummy", Map.of("nowrap", "true", "", "dummy")), Map.of("", "dummy", "nowrap", "true"))), Map.of("ITALIC", ""))
                                 ), Map.of())),
@@ -425,14 +426,17 @@ class ParserTest {
         assertNotEquals(new Text(List.of(), "{name}", Map.of()), cell);
     }
 
-    // a cell whose line starts like a block prefix (.5, =, ----) is not a plain text line either, it stays on the slow path
+    // Default cells keep dot-prefixed text; actual block delimiters still take the slow path.
     @Test
     void tableCellBlockPrefixedLineStaysOnSlowPath() {
         final var context = new Parser.ParserContext(null);
         for (final var cell : List.of(".5", "== title", "----")) {
             final var table = assertInstanceOf(Table.class, new Parser().parseBody("|===\n|" + cell + "\n|===\n", context).children().get(0));
-            // a dot title or a delimiter is consumed as a block-level line, so such a cell is not a single Text
-            assertNotEquals(List.of(new Text(List.of(), cell, Map.of())), table.elements().get(0), cell);
+            if (".5".equals(cell)) {
+                assertEquals(List.of(new Text(List.of(), cell, Map.of())), table.elements().get(0), cell);
+            } else {
+                assertNotEquals(List.of(new Text(List.of(), cell, Map.of())), table.elements().get(0), cell);
+            }
         }
     }
 
@@ -443,7 +447,7 @@ class ParserTest {
                 [cols="1,1",options="header"]
                 |===
                 |A|B
-                |2+|C
+                2+|C
                 |D|E
                 |===
                 """, new Parser.ParserContext(null));
@@ -1364,7 +1368,7 @@ class ParserTest {
                                 new Text(List.of(MARK), "Mark", Map.of()),
                                 new Text(List.of(), "up refers to value that contains formatting ", Map.of()),
                                 new Text(List.of(MARK), "mark", Map.of()),
-                                new Text(List.of(), "s. Where did all the ", Map.of()),
+                                new Text(List.of(), "s.\nWhere did all the ", Map.of()),
                                 new Text(List.of(MARK), "cores", Map.of("role", "underline")),
                                 new Text(List.of(), " go?", Map.of())
                         ), Map.of()),
@@ -1428,18 +1432,33 @@ class ParserTest {
     }
 
     @Test
-    void doubleBacktickLiteralKeepsLinkMacroAndInnerBackticks() {
+    void doubleBacktickCodeExecutesLinkMacroAndKeepsInnerBackticks() {
         assertEquals(
-                List.of(new Code(" link:#id[`+a[i].b+`] ", Map.of(), true, List.of())),
+                List.of(new Paragraph(List.of(new Paragraph(List.of(
+                        new Text(List.of(), " ", Map.of()),
+                        new Link("#id", new Paragraph(List.of(new Paragraph(List.of(
+                                new Macro("pass", "a[i].b", Map.of("pass-subs", "specialcharacters"), true)),
+                                Map.of("yupiik-internal-pass-quoted-code", "true"))), Map.of("", "+a[i].b+", "nowrap", "true")),
+                                Map.of("", "+a[i].b+", "nowrap", "true")),
+                        new Text(List.of(), " ", Map.of())), Map.of("yupiik-internal-pass-quoted-code", "true"))), Map.of())),
                 new Parser().parseBody(new Reader(List.of("`` link:#id[`+a[i].b+`] ``")), null).children());
     }
 
     @Test
-    void doubleBacktickLiteralKeepsReferencesAndSurroundingText() {
+    void doubleBacktickCodeExecutesReferencesAndKeepsSurroundingText() {
         assertEquals(
                 List.of(new Paragraph(List.of(
                         new Text(List.of(), "before", Map.of()),
-                        new Code("link:#id[`text`] <<missing>> xref:missing[] [[anchor]]", Map.of(), true, List.of()),
+                        new Paragraph(List.of(
+                                new Link("#id", new Code("text", Map.of("", "text", "nowrap", "true"), true, List.of()),
+                                        Map.of("", "text", "nowrap", "true")),
+                                new Text(List.of(), " ", Map.of()),
+                                new Anchor("missing", ""),
+                                new Text(List.of(), " ", Map.of()),
+                                new Macro("xref", "missing", Map.of(), true),
+                                new Text(List.of(), " ", Map.of()),
+                                new Text(List.of(), "", Map.of("anchor", "", "id", "anchor"))),
+                                Map.of("yupiik-internal-pass-quoted-code", "true")),
                         new Text(List.of(), "after ", Map.of()),
                         new Code("code", Map.of(), true, List.of()),
                         new Text(List.of(), ".", Map.of())), Map.of())),
@@ -1448,9 +1467,11 @@ class ParserTest {
     }
 
     @Test
-    void doubleBacktickLiteralDoesNotPromoteDirectUrlToLink() {
+    void doubleBacktickCodeExecutesDirectUrl() {
         assertEquals(
-                List.of(new Code("https://yupiik.io[Yupiik OSS]", Map.of(), true, List.of())),
+                List.of(new Paragraph(List.of(new Paragraph(List.of(
+                        new Link("https://yupiik.io", new Text(List.of(), "Yupiik OSS", Map.of("", "Yupiik OSS", "nowrap", "true")), Map.of())),
+                        Map.of("yupiik-internal-pass-quoted-code", "true"))), Map.of())),
                 new Parser().parseBody(new Reader(List.of("``https://yupiik.io[Yupiik OSS]``")), null).children());
     }
 
@@ -1463,17 +1484,21 @@ class ParserTest {
     }
 
     @Test
-    void urlFollowedByTextInCodeStaysCode() { // rest-data-panache.adoc, the span was dropped; asciidoctor links the URL, a Code keeps the text as written
+    void urlFollowedByTextInCodeExecutesMacros() { // Ruby 2.0.26 links the URL inside parser-produced code.
         assertEquals(
                 List.of(new Paragraph(List.of(
                         new Text(List.of(), "calling ", Map.of()),
-                        new Code("http://localhost:8080/people?name=Peter Peterson", Map.of(), true, List.of()),
+                        new Paragraph(List.of(
+                                new Link("http://localhost:8080/people?name=Peter", new Text(List.of(), "http://localhost:8080/people?name=Peter", Map.of("nowrap", "true")), Map.of()),
+                                new Text(List.of(), " Peterson", Map.of())), Map.of("yupiik-internal-pass-quoted-code", "true")),
                         new Text(List.of(), " would return:", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("calling `http://localhost:8080/people?name=Peter Peterson` would return:")), null).children());
         assertEquals(
                 List.of(new Paragraph(List.of(
                         new Text(List.of(), "See ", Map.of()),
-                        new Code("https://yupiik.io[Yupiik] site", Map.of(), true, List.of()),
+                        new Paragraph(List.of(
+                                new Link("https://yupiik.io", new Text(List.of(), "Yupiik", Map.of("", "Yupiik", "nowrap", "true")), Map.of()),
+                                new Text(List.of(), " site", Map.of())), Map.of("yupiik-internal-pass-quoted-code", "true")),
                         new Text(List.of(), " or ", Map.of()),
                         new Code("mailto:a@b.c foo", Map.of(), true, List.of()),
                         new Text(List.of(), ".", Map.of())), Map.of())),
@@ -1481,15 +1506,22 @@ class ParserTest {
     }
 
     @Test
-    void urlEndedByAnAttributeInCodeStaysCode() { // security-openid-connect-client-reference.adoc, the bare URL stops before {realm} so the span was dropped
-        assertEquals(
-                List.of(new Paragraph(List.of(
+    void urlEndedByAnAttributeInCodeExecutesMacros() { // The unresolved attribute retains its existing lazy evaluator.
+        final var body = new Parser().parseBody(new Reader(List.of("For Keycloak, use `https://host:port/realms/{realm}`, replacing `{realm}`.")), null);
+        final var paragraph = assertInstanceOf(Paragraph.class, body.children().get(0));
+        final var quoted = assertInstanceOf(Paragraph.class, paragraph.children().get(1));
+        final var attribute = assertInstanceOf(Attribute.class, quoted.children().get(1));
+        assertEquals("realm", attribute.attribute());
+        assertEquals(List.of(new Text(List.of(), "chosen", Map.of())), attribute.evaluator().apply("chosen"));
+        assertEquals(List.of(new Paragraph(List.of(
                         new Text(List.of(), "For Keycloak, use ", Map.of()),
-                        new Code("https://host:port/realms/{realm}", Map.of(), true, List.of()),
+                        new Paragraph(List.of(
+                                new Link("https://host:port/realms/", new Text(List.of(), "https://host:port/realms/", Map.of("nowrap", "true")), Map.of()),
+                                attribute), Map.of("yupiik-internal-pass-quoted-code", "true")),
                         new Text(List.of(), ", replacing ", Map.of()),
                         new Code("{realm}", Map.of(), true, List.of()),
                         new Text(List.of(), ".", Map.of())), Map.of())),
-                new Parser().parseBody(new Reader(List.of("For Keycloak, use `https://host:port/realms/{realm}`, replacing `{realm}`.")), null).children());
+                body.children());
     }
 
     @Test
@@ -1556,7 +1588,7 @@ class ParserTest {
                                         new Text(List.of(MARK), "Mark", Map.of()),
                                         new Text(List.of(), "up refers to value that contains formatting ", Map.of()),
                                         new Text(List.of(MARK), "mark", Map.of()),
-                                        new Text(List.of(), "s. Where did all the ", Map.of()),
+                                        new Text(List.of(), "s.\nWhere did all the ", Map.of()),
                                         new Text(List.of(MARK), "cores", Map.of("role", "underline")),
                                         new Text(List.of(), " go?", Map.of())), Map.of())), Map.of()),
                         new Section(
@@ -1612,7 +1644,7 @@ class ParserTest {
     void leadingDots() {
         final var body = new Parser().parseBody(new Reader(List.of("... foobar")), null);
         assertEquals(
-                List.of(new Text(List.of(), "... foobar", Map.of())),
+                List.of(new OrderedList(List.of(new Text(List.of(), "foobar", Map.of())), Map.of("style", "lowerroman"))),
                 body.children());
     }
 
@@ -1890,13 +1922,13 @@ class ParserTest {
                 List.of(new Paragraph(List.of(new Text(List.of(), "See < ", Map.of()), url, new Text(List.of(), " > now.", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("See < https://a.io > now.")), null).children());
         assertEquals( // asciidoctor reads a first line that starts with a blank as a literal paragraph (#142), so the blank starts the second line
-                List.of(new Paragraph(List.of(new Text(List.of(), "Text < ", Map.of()), url, new Text(List.of(), " > ", Map.of())), Map.of())),
+                List.of(new Paragraph(List.of(new Text(List.of(), "Text\n < ", Map.of()), url, new Text(List.of(), " > ", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("Text", " < https://a.io > ")), null).children());
         for (final var text : List.of("< something else >", "< something else > ")) {
             assertEquals(List.of(new Text(List.of(), text, Map.of())), new Parser().parseBody(new Reader(List.of(text)), null).children(), text);
         }
         assertEquals(
-                List.of(new Text(List.of(), "Text < something else > ", Map.of())),
+                List.of(new Text(List.of(), "Text\n < something else > ", Map.of())),
                 new Parser().parseBody(new Reader(List.of("Text", " < something else > ")), null).children());
     }
 
@@ -1936,14 +1968,14 @@ class ParserTest {
                 List.of(new Table(List.of(List.of(url, new Text(List.of(), "b", Map.of()))), Map.of())),
                 new Parser().parseBody(new Reader(List.of("|===", "| <https://a.io> | b", "|===")), null).children());
         assertEquals(
-                List.of(new Admonition(NOTE, new Paragraph(List.of(new Text(List.of(), "See ", Map.of()), url, new Text(List.of(), ".", Map.of())), Map.of()), Map.of())),
+                List.of(new Admonition(NOTE, new Paragraph(List.of(new Text(List.of(), "See ", Map.of()), url, new Text(List.of(), ".", Map.of())), Map.of()), Map.of("content-model", "simple"))),
                 new Parser().parseBody(new Reader(List.of("NOTE: See <https://a.io>.")), null).children());
         final var urlB = new Link("https://b.io", new Text(List.of(), "https://b.io", Map.of("nowrap", "true")), Map.of());
         final var twoParagraphs = new Paragraph(List.of(
                 new Paragraph(List.of(new Text(List.of(), "See ", Map.of()), url, new Text(List.of(), ".", Map.of())), Map.of()),
                 new Paragraph(List.of(new Text(List.of(), "Then ", Map.of()), urlB, new Text(List.of(), ".", Map.of())), Map.of())), Map.of());
         assertEquals(
-                List.of(new Table(List.of(List.of(twoParagraphs)), Map.of())),
+                List.of(new Table(List.of(List.of(new Paragraph(twoParagraphs.children(), Map.of("table-cell-style", "a")))), Map.of())),
                 new Parser().parseBody(new Reader(List.of("|===", "a| See <https://a.io>.", "", "Then <https://b.io>.", "|===")), null).children());
         assertEquals(
                 List.of(new Admonition(NOTE, twoParagraphs, Map.of())),
@@ -2206,7 +2238,7 @@ class ParserTest {
         final var doc = new Parser().parse("= Title\n:partialsdir: " + work + "\n\n++++\ninclude::{partialsdir}/content.html[]\n++++\n",
                 new Parser.ParserContext(ContentResolver.of(work)));
         assertEquals(
-                List.of(new PassthroughBlock("<b>included</b>\n", Map.of())), // an include keeps its trailing line break, as in codeInclude()
+                List.of(new PassthroughBlock("<b>included</b>", Map.of())),
                 doc.body().children());
     }
 
@@ -2717,7 +2749,7 @@ class ParserTest {
         Files.writeString(work.resolve("content.properties"), "test = value\n");
         final var body = new Parser().parseBody(new Reader(List.of("before", "\\include::content.properties[]", "after")), ContentResolver.of(work));
         assertEquals(
-                List.of(new Text(List.of(), "before include::content.properties[] after", Map.of())),
+                List.of(new Text(List.of(), "before\ninclude::content.properties[]\nafter", Map.of())),
                 body.children());
     }
 
@@ -2752,8 +2784,8 @@ class ParserTest {
                 List.of(
                         new Code(sample, Map.of("language", "asciidoc"), false, List.of()),
                         new Code("= Sample\nleaf\n", Map.of("language", "asciidoc"), false, List.of()),
-                        new Listing(sample, Map.of()),
-                        new PassthroughBlock("include::leaf.txt[]\n", Map.of())),
+                        new Listing(sample.substring(0, sample.length() - 1), Map.of()),
+                        new PassthroughBlock("include::leaf.txt[]", Map.of())),
                 new Parser(Map.of("include-extension-adoctxt-maxdepth", "1"))
                         .parseBody(new Reader(document), ContentResolver.of(work)).children());
         // by default the include lines of every included file are read, so the missing target fails
@@ -2799,7 +2831,7 @@ class ParserTest {
                 List.of(new Text(List.of(), "a j include::c.adoc[]", Map.of()), new Text(List.of(), "j include::c.adoc[]", Map.of())),
                 new Parser(Map.of("include-extension-adoc-maxdepth", "-1", "include-extension-maxdepth", "1"))
                         .parseBody(new Reader(List.of("include::a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
-        // the parser reads the attributes once, from its constructor: set in the document, the attribute changes nothing
+        // Document assignments do not change constructor-only include depth policy.
         assertEquals(
                 List.of(new Text(List.of(), "j c", Map.of()), new Text(List.of(), "j c", Map.of())),
                 new Parser().parseBody(new Reader(List.of(
@@ -2863,7 +2895,7 @@ class ParserTest {
                     value);
         }
         assertEquals( // the case is kept and the extension is what follows the last dot of the file name
-                List.of(new Text(List.of(), "include::a.adoc[] include::dir.java/a.adoc[]", Map.of()), new Text(List.of(), "j", Map.of())),
+                List.of(new Text(List.of(), "include::a.adoc[]\ninclude::dir.java/a.adoc[]", Map.of()), new Text(List.of(), "j", Map.of())),
                 new Parser(Map.of("include-extensions", "ADOC,java")).parseBody(new Reader(List.of(
                         "include::a.adoc[]", "include::dir.java/a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
     }
@@ -2881,11 +2913,9 @@ class ParserTest {
                                 new Text(List.of(), "foo", Map.of()),
                                 new Text(List.of(), "bar", Map.of()),
                                 new Text(List.of(), "dummy", Map.of()),
-                                new Paragraph(List.of(
-                                        new Text(List.of(), "something", Map.of()),
-                                        new Code("test\n\n", Map.of(), false, List.of())
-                                ), Map.of())
+                                new Text(List.of(), "something", Map.of())
                         ), Map.of()),
+                        new Code("test\n\n", Map.of("", "source"), false, List.of()),
                         new DescriptionList(Map.of(
                                 new Text(List.of(), "other", Map.of()),
                                 new Text(List.of(), "end", Map.of())
@@ -3295,9 +3325,10 @@ class ParserTest {
                                         new Paragraph(
                                                 List.of(
                                                         new Paragraph(List.of(new Text(List.of(), "Edit one of the files:", Map.of())), Map.of()),
-                                                        new Text(List.of(), "the first", Map.of()),
-                                                        new LineBreak(),
-                                                        new Paragraph(List.of(new Text(List.of(), ".gitignore", Map.of())), Map.of()),
+                                                        new Paragraph(List.of(
+                                                                new Text(List.of(), "the first", Map.of()),
+                                                                new LineBreak(),
+                                                                new Text(List.of(), ".gitignore", Map.of())), Map.of()),
                                                         new Code("target/\n", Map.of(), false, List.of())),
                                                 Map.of()),
                                         new Text(List.of(), "next", Map.of())),
@@ -3319,9 +3350,10 @@ class ParserTest {
                                 List.of(new Paragraph(
                                         List.of(
                                                 new Paragraph(List.of(new Text(List.of(), "Edit one of the files:", Map.of())), Map.of()),
-                                                new Text(List.of(), "the first", Map.of()),
-                                                new LineBreak(),
-                                                new Paragraph(List.of(new Text(List.of(), ".gitignore", Map.of())), Map.of())),
+                                                new Paragraph(List.of(
+                                                        new Text(List.of(), "the first", Map.of()),
+                                                        new LineBreak(),
+                                                        new Text(List.of(), ".gitignore", Map.of())), Map.of())),
                                         Map.of())),
                                 Map.of())),
                 body.children());
@@ -3334,9 +3366,10 @@ class ParserTest {
                 .dockerignore
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new Text(List.of(), "Or edit", Map.of()),
-                        new LineBreak(),
-                        new Text(List.of(), ".dockerignore", Map.of())),
+                        new Paragraph(List.of(
+                                new Text(List.of(), "Or edit", Map.of()),
+                                new LineBreak(),
+                                new Text(List.of(), ".dockerignore", Map.of())), Map.of())),
                 body.children());
     }
 
@@ -3351,8 +3384,9 @@ class ParserTest {
                 ----
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new Text(List.of(), "Or edit", Map.of()),
-                        new LineBreak(),
+                        new Paragraph(List.of(
+                                new Text(List.of(), "Or edit", Map.of()),
+                                new LineBreak()), Map.of()),
                         new Code("target/\n", Map.of("title", "Ignored files"), false, List.of())),
                 body.children());
     }
@@ -3401,7 +3435,7 @@ class ParserTest {
         assertEquals(List.of(
                         new UnOrderedList(List.of(
                                 new Paragraph(List.of(
-                                        new Text(List.of(), "item", Map.of()),
+                                        new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
                                         new UnOrderedList(List.of(new Text(List.of(), "child", Map.of())), Map.of("title", "Title"))), Map.of()),
                                 new Text(List.of(), "next", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("""
@@ -3414,7 +3448,7 @@ class ParserTest {
         assertEquals(List.of(
                         new OrderedList(List.of(
                                 new Paragraph(List.of(
-                                        new Text(List.of(), "item", Map.of()),
+                                        new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
                                         new OrderedList(List.of(new Text(List.of(), "child", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("""
                         . item
@@ -3429,7 +3463,7 @@ class ParserTest {
         final var expected = List.of(
                 new UnOrderedList(List.of(
                         new Paragraph(List.of(
-                                new Text(List.of(), "item", Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
                                 new UnOrderedList(List.of(new Text(List.of(), "child", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of()));
         assertEquals(expected, new Parser().parseBody(new Reader(List.of("""
                 * item
@@ -3549,7 +3583,7 @@ class ParserTest {
 
     @Test
     void commentsInTheTextOfAListItemAreNotText() { // a `////` block still ends the paragraph; asciidoctor also ends the list there
-        assertEquals(List.of(new UnOrderedList(List.of(new Text(List.of(), "item more", Map.of())), Map.of())),
+        assertEquals(List.of(new UnOrderedList(List.of(new Text(List.of(), "item\nmore", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("""
                         * item
                         // explain
@@ -3611,7 +3645,7 @@ class ParserTest {
         assertEquals(List.of(new UnOrderedList(List.of(
                         new Paragraph(List.of(
                                 new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
-                                new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of()),
+                                new Listing(" indented\n// c\n more", Map.of()),
                                 new Code("x\n", Map.of(), false, List.of()),
                                 new Paragraph(List.of(new Text(List.of(), "after", Map.of())), Map.of())), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("""
@@ -3633,37 +3667,37 @@ class ParserTest {
     void literalParagraphOfAListItemAfterBlockMetadataKeepsItsCommentLines() { // as master; asciidoctor keeps them in its literal or listing block
         final var item = new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of("role", "role"))), Map.of())), Map.of())),
+                        new Listing(" indented\n// c\n more", Map.of("role", "role"))), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", "[.role]", " indented", "// c", " more")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), " indented // c more", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of())),
+                        new Listing(" indented\n// c\n more", Map.of("title", "Title"))), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", ".Title", " indented", "// c", " more")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of("language", "java"))), Map.of())), Map.of())),
+                        new Code("int a;\n// comment\nint b;\n", Map.of("language", "java"), false, List.of())), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", "[source,java]", "int a;", "// comment", "int b;")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of("id", "id"))), Map.of())), Map.of())),
+                        new Code("int a;\n// comment\nint b;\n", Map.of("", "source", "id", "id"), false, List.of())), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", "[source#id]", "int a;", "// comment", "int b;")), null).children());
         // the style still applies after a `+`, as in asciidoctor
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), "int a; // comment int b;", Map.of())), Map.of())), Map.of())), Map.of())),
+                        new Code("int a;\n// comment\nint b;\n", Map.of("", "source"), false, List.of())), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", "[source]", "+", "int a;", "// comment", "int b;")), null).children());
     }
 
     @Test
     void literalParagraphOfAListItemWithNoPlusBeforeItsStyleKeepsItsCommentLines() { // as master; asciidoctor keeps them in its listing or verse block
         final var item = new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of());
-        final var code = new Paragraph(List.of(new Text(List.of(), "code // c more", Map.of())), Map.of());
+        final var code = new Code("code\n// c\nmore\n", Map.of("", "source"), false, List.of());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item, code), Map.of()), new Text(List.of(), "two", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "[source]", "code", "// c", "more", "* two")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item, code), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "[source]", "+", "code", "// c", "more")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
-                        new Paragraph(List.of(new Text(List.of(), "code // c more", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of())),
+                        new Code(code.value(), Map.of("", "source", "title", "Title"), false, List.of())), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "[source]", ".Title", "code", "// c", "more")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(item,
                         new Paragraph(List.of(new Text(List.of(), "para", Map.of())), Map.of()),
-                        new Paragraph(List.of(new Text(List.of(), "line // c line2", Map.of())), Map.of("role", "verseblock"))), Map.of())), Map.of())),
+                        new Paragraph(List.of(new Text(List.of(), "line\n// c\nline2", Map.of())), Map.of("role", "verseblock"))), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", "para", "[verse]", "line", "// c", "line2")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Paragraph(List.of(new Text(List.of(), "item", Map.of()),
                         new OrderedList(List.of(new Paragraph(List.of(new Paragraph(List.of(new Text(List.of(), "sub", Map.of())), Map.of()), code), Map.of())), Map.of())),
@@ -3676,8 +3710,8 @@ class ParserTest {
         assertEquals(List.of(new UnOrderedList(List.of(
                         new Paragraph(List.of(
                                 new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
-                                new Paragraph(List.of(new Text(List.of(), " indented", Map.of())), Map.of()),
-                                new Paragraph(List.of(new Text(List.of(), " more", Map.of())), Map.of())), Map.of()),
+                                new Listing("indented", Map.of()),
+                                new Listing("more", Map.of())), Map.of()),
                         new Text(List.of(), "two", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("* item", "+", " indented", "////", "hidden", "", "more hidden", "////", " more", "* two")), null).children());
     }
@@ -3704,7 +3738,7 @@ class ParserTest {
         assertEquals(List.of(
                         new UnOrderedList(List.of(
                                 new Paragraph(List.of(
-                                        new Text(List.of(), "item", Map.of()),
+                                        new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
                                         new UnOrderedList(List.of(new Text(List.of(), "child", Map.of())), Map.of("title", "Title", "", "square"))), Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("""
                         * item
@@ -3738,7 +3772,7 @@ class ParserTest {
     }
 
     @Test
-    void horizontalRuleAfterABlockTitleAndABlankLineEndsTheListItem() { // a rule has no closing line, so the item does not wait for it
+    void horizontalRuleAfterABlockTitleAndABlankLineDoesNotSwallowTheNextItem() {
         final var body = new Parser().parseBody(new Reader(List.of("""
                 * item
                 +
@@ -3750,10 +3784,13 @@ class ParserTest {
                 == Section
                 text
                 """.split("\n"))), null);
-        assertEquals(4, body.children().size());
-        assertEquals(new UnOrderedList(List.of(new Text(List.of(), "item", Map.of())), Map.of()), body.children().get(0));
-        assertEquals(new UnOrderedList(List.of(new Text(List.of(), "next", Map.of())), Map.of()), body.children().get(2));
-        assertInstanceOf(Section.class, body.children().get(3));
+        assertEquals(2, body.children().size());
+        assertEquals(new UnOrderedList(List.of(
+                new Paragraph(List.of(
+                        new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                        new HorizontalRule(Map.of("title", "Title"))), Map.of()),
+                new Text(List.of(), "next", Map.of())), Map.of()), body.children().get(0));
+        assertInstanceOf(Section.class, body.children().get(1));
     }
 
     @Test
@@ -3772,18 +3809,18 @@ class ParserTest {
     }
 
     @Test
-    void dotLineAfterALineCommentAtTheStartOfAListItemIsText() { // no exception; as asciidoctor, the comment is the text of the item, and the dot line goes on that text
+    void dotLineAfterALineCommentAtTheStartOfAListItemIsText() { // the item marker makes the first line text, as in Asciidoctor
         final var body = new Parser().parseBody(new Reader(List.of("""
                 * // comment
                 .gitignore
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new UnOrderedList(List.of(new Text(List.of(), "// comment .gitignore", Map.of())), Map.of())),
+                        new UnOrderedList(List.of(new Text(List.of(), "// comment\n.gitignore", Map.of())), Map.of())),
                 body.children());
     }
 
     @Test
-    void sectionTitleAfterABlockTitleAndABlankLineEndsTheListItem() { // the section is not nested in the item
+    void attachedHeadingAfterABlockTitleAndABlankLineRemainsLiteral() {
         final var body = new Parser().parseBody(new Reader(List.of("""
                 * item
                 +
@@ -3794,13 +3831,15 @@ class ParserTest {
                 text
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new UnOrderedList(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
-                        new Section(2, new Text(List.of(), "Section", Map.of()), List.of(new Text(List.of(), "text", Map.of())), Map.of())),
+                        new UnOrderedList(List.of(new Paragraph(List.of(
+                                new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), "== Section", Map.of())), Map.of("title", "Title"))), Map.of())), Map.of()),
+                        new Text(List.of(), "text", Map.of())),
                 body.children());
     }
 
     @Test
-    void indentedDotLineIsText() { // as asciidoctor, a block title starts in the first column, so the line is not lost
+    void indentedDotLineIsLiteral() { // a block title starts in the first column, so the line is not lost
         final var body = new Parser().parseBody(new Reader(List.of("""
                 para
 
@@ -3812,12 +3851,12 @@ class ParserTest {
                 """.split("\n"))), null);
         assertEquals(List.of(
                         new Text(List.of(), "para", Map.of()),
-                        new Text(List.of(), " .indented dot", Map.of()),
+                        new Listing(".indented dot", Map.of()),
                         new UnOrderedList(
                                 List.of(new Paragraph(
                                         List.of(
                                                 new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
-                                                new Paragraph(List.of(new Text(List.of(), " .indented dot in an item", Map.of())), Map.of())),
+                                                new Listing(".indented dot in an item", Map.of())),
                                         Map.of())),
                                 Map.of())),
                 body.children());
@@ -3858,13 +3897,13 @@ class ParserTest {
                         new UnOrderedList(
                                 List.of(
                                         new Paragraph(List.of(
-                                                new Text(List.of(), "something: Some description.", Map.of()),
+                                                new Text(List.of(), "something:\nSome description.", Map.of()),
                                                 new UnOrderedList(List.of(
                                                         new Paragraph(List.of(
                                                                 new Text(List.of(), "Parameters:", Map.of()),
                                                                 new UnOrderedList(List.of(
-                                                                        new Text(List.of(), "--resolve-provider: ...", Map.of()),
-                                                                        new Text(List.of(), "--resolve-relaxed: ...", Map.of())
+                                new Text(List.of(), "--resolve-provider: \u2026\u200b", Map.of()),
+                                new Text(List.of(), "--resolve-relaxed: \u2026\u200b", Map.of())
                                                                 ), Map.of())), Map.of())), Map.of())), Map.of())),
                                 Map.of())),
                 body.children());
@@ -3899,11 +3938,16 @@ class ParserTest {
 
     @Test
     void listItemFirstLineIsText() { // as asciidoctor, whatever the first line of the text of an item looks like, it is that text
+        final var parser = new Parser();
         for (final var text : List.of(
                 "====", "# foo", ":foo: bar", "--", "....", "----", "// foo", "* foo", ". foo", "1. foo", "NOTE: foo", ".Title",
                 "term:: def", "term;; def", "[a] b [c]", "[source,java]")) {
             for (final var marker : List.of("* ", "- ", ". ")) {
-                final var list = new Parser().parseBody(new Reader(List.of(marker + text)), null).children();
+                if ("- ".equals(marker) && ("--".equals(text) || "----".equals(text))) {
+                    // A spaced Markdown thematic break takes precedence over a list marker.
+                    continue;
+                }
+                final var list = parser.parseBody(new Reader(List.of(marker + text)), null).children();
                 assertEquals(1, list.size(), marker + text);
                 final List<Element> items;
                 if (list.get(0) instanceof UnOrderedList l) {
@@ -3916,7 +3960,12 @@ class ParserTest {
                 assertEquals(1, items.size(), marker + text);
                 final var item = items.get(0);
                 assertTrue(item instanceof Text || item instanceof Paragraph, () -> marker + text + " is " + item);
-                assertEquals(text, textOf(item).strip(), marker + text);
+                final var expected = switch (text) { // item text still receives normal inline replacements
+                    case "--" -> "\u2014";
+                    case "...." -> "\u2026\u200b.";
+                    default -> text;
+                };
+                assertEquals(expected, textOf(item).strip(), marker + text);
             }
         }
 
@@ -4008,8 +4057,7 @@ class ParserTest {
                                                 new Code("quarkus dev\n", Map.of(), false, List.of())), Map.of()),
                                         new Text(List.of(), "open a browser", Map.of())),
                                 Map.of("title", "Steps", "style", "arabic")),
-                        new Text(List.of(), "Then:", Map.of()),
-                        new LineBreak(),
+                        new Paragraph(List.of(new Text(List.of(), "Then:", Map.of()), new LineBreak()), Map.of()),
                         new UnOrderedList(
                                 List.of(new Paragraph(List.of(new Text(List.of(), "done", Map.of())), Map.of("checkbox", "true", "checked", "true"))),
                                 Map.of("checklist", "true"))),
@@ -4042,20 +4090,19 @@ class ParserTest {
                 " * code",
                 "----")), null);
         assertEquals(List.of(
-                        new Text(List.of(), "By default: * the user * the admin", Map.of()),
-                        new Text(List.of(), "The roles are:", Map.of()),
-                        new LineBreak(),
-                        new Text(List.of(), " * reader", Map.of()),
-                        new Text(List.of(), "The other roles are:", Map.of()),
-                        new LineBreak(),
-                        new Text(List.of(), " * writer", Map.of()),
+                        new Text(List.of(), "By default:\n * the user\n * the admin", Map.of()),
+                        new Paragraph(List.of(
+                                new Text(List.of(), "The roles are:", Map.of()),
+                                new LineBreak(),
+                                new Text(List.of(), " * reader", Map.of())), Map.of()),
+                        new Paragraph(List.of(
+                                new Text(List.of(), "The other roles are:", Map.of()),
+                                new LineBreak(),
+                                new Text(List.of(), " * writer", Map.of())), Map.of()),
                         new Text(List.of(), "\u0007", Map.of()),
                         new Text(List.of(), "\u000b* not indented", Map.of()),
-                        new Text(List.of(), " not a list item", Map.of()),
-                        new Paragraph(List.of(
-                                new Text(List.of(), " ", Map.of()),
-                                new Text(List.of(BOLD), "bold", Map.of()),
-                                new Text(List.of(), " text", Map.of())), Map.of()),
+                        new Listing("not a list item", Map.of()),
+                        new Listing("*bold* text", Map.of()),
                         new Code(" * code\n", Map.of(), false, List.of())),
                 body.children());
     }
@@ -4065,36 +4112,44 @@ class ParserTest {
         for (final var style : List.of("[source,java]", "[source]", "[listing]", "[literal]", "[verse]")) {
             final var body = new Parser().parseBody(new Reader(List.of(style, " * one", " * two")), null);
             assertEquals(1, body.children().size(), style);
-            assertEquals(" * one * two", assertInstanceOf(Text.class, body.children().get(0), style).value(), style);
+            if ("[verse]".equals(style)) {
+                assertEquals(" * one\n * two", assertInstanceOf(Text.class, body.children().get(0), style).value(), style);
+            } else if ("[literal]".equals(style)) {
+                assertEquals(List.of(new Listing(" * one\n * two", Map.of("", "literal"))), body.children(), style);
+            } else {
+                final var options = "[source,java]".equals(style) ? Map.of("language", "java") :
+                        Map.of("", "[source]".equals(style) ? "source" : "listing");
+                assertEquals(List.of(new Code(" * one\n * two\n", options, false, List.of())), body.children(), style);
+            }
         }
         // the style ends with its block: the next indented item starts a list
         assertEquals(List.of(
-                        new Text(List.of(), " * one", Map.of("", "literal")),
+                        new Listing(" * one", Map.of("", "literal")),
                         new UnOrderedList(List.of(new Text(List.of(), "two", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of("[literal]", " * one", "", " * two")), null).children());
         // the style can come from an attribute reference, as the other block attributes
-        assertEquals(List.of(new Text(List.of(), " * one", Map.of("language", "java"))),
+        assertEquals(List.of(new Code(" * one\n", Map.of("language", "java"), false, List.of())),
                 new Parser().parseBody(new Reader(List.of(":s: source", "", "[{s},java]", " * one")), null).children());
     }
 
     @Test
     void indentedListItemInAVerbatimBlockIsKept() { // as asciidoctor, a `--` block with a verbatim style and a `____` block with the verse style keep their lines
-        assertEquals(List.of(new OpenBlock(List.of(new Text(List.of(), " * one * two", Map.of())), Map.of("", "listing"))),
+        assertEquals(List.of(new Code(" * one\n * two\n", Map.of("", "listing"), false, List.of())),
                 new Parser().parseBody(new Reader(List.of("[listing]", "--", " * one", " * two", "--")), null).children());
-        assertEquals(List.of(new Quote(List.of(new Text(List.of(), " * one * two", Map.of())), Map.of("role", "verseblock"))),
+        assertEquals(List.of(new Quote(List.of(new Text(List.of(), " * one\n * two", Map.of())), Map.of("role", "verseblock"))),
                 new Parser().parseBody(new Reader(List.of("[verse]", "____", " * one", " * two", "____")), null).children());
         assertEquals(List.of(new Quote(List.of(new Text(List.of(), " * one", Map.of())), Map.of("role", "verseblock poem"))),
                 new Parser().parseBody(new Reader(List.of("[verse.poem]", "____", " * one", "____")), null).children());
         // the blocks inside a verbatim block keep their lines too
-        assertEquals(List.of(new OpenBlock(List.of(new Quote(List.of(new Text(List.of(), " * one", Map.of())), Map.of())), Map.of("", "listing"))),
+        assertEquals(List.of(new Code("____\n * one\n____\n", Map.of("", "listing"), false, List.of())),
                 new Parser().parseBody(new Reader(List.of("[listing]", "--", "____", " * one", "____", "--")), null).children());
         for (final var delimiter : List.of("====", "****")) {
-            final var block = assertInstanceOf(OpenBlock.class, new Parser().parseBody(new Reader(List.of("[listing]", "--", delimiter, " * one", delimiter, "--")), null).children().get(0));
-            assertEquals(List.of(new Text(List.of(), " * one", Map.of())), assertInstanceOf(OpenBlock.class, block.children().get(0), delimiter).children(), delimiter);
+            assertEquals(List.of(new Code(delimiter + "\n * one\n" + delimiter + "\n", Map.of("", "listing"), false, List.of())),
+                    new Parser().parseBody(new Reader(List.of("[listing]", "--", delimiter, " * one", delimiter, "--")), null).children(), delimiter);
         }
         // as asciidoctor, a `____` block and a `====` block with the source style still read the list
         final var list = new UnOrderedList(List.of(new Text(List.of(), "one", Map.of())), Map.of());
-        assertEquals(List.of(new Quote(List.of(list), Map.of())),
+        assertEquals(List.of(new Quote(List.of(list), Map.of("", "source"))),
                 new Parser().parseBody(new Reader(List.of("[source]", "____", " * one", "____")), null).children());
         assertEquals(List.of(list),
                 assertInstanceOf(OpenBlock.class, new Parser().parseBody(new Reader(List.of("[source]", "====", " * one", "====")), null).children().get(0)).children());
@@ -4102,7 +4157,7 @@ class ParserTest {
 
     @Test
     void indentedListMarkerFromAnAttributeIsText() { // as asciidoctor, an attribute reference does not make a list item, the text of an item still gets its attributes
-        assertEquals(List.of(new Text(List.of(), " * item", Map.of())),
+        assertEquals(List.of(new Listing("{marker} item", Map.of())),
                 new Parser().parseBody(new Reader(List.of(":marker: *", "", " {marker} item")), null).children());
         assertEquals(List.of(new UnOrderedList(List.of(new Text(List.of(), "hello world", Map.of())), Map.of())),
                 new Parser().parseBody(new Reader(List.of(":name: world", "", " * hello {name}")), null).children());
@@ -4223,7 +4278,7 @@ class ParserTest {
         assertEquals(List.of(
                         new OrderedList(
                                 List.of(
-                                        new Text(List.of(), "item 1 with continuation", Map.of()),
+                                        new Text(List.of(), "item 1\nwith continuation", Map.of()),
                                         new Text(List.of(), "item 2", Map.of())),
                                 Map.of())),
                 body.children());
@@ -4476,8 +4531,8 @@ class ParserTest {
         assertEquals(
                 List.of(new Admonition(WARNING, new Text(
                         List.of(),
-                        "Wolpertingers are known to nest in server racks. Enter at your own risk.",
-                        Map.of()), Map.of())),
+                        "Wolpertingers are known to nest in server racks.\nEnter at your own risk.",
+                        Map.of()), Map.of("content-model", "simple"))),
                 body.children());
     }
 
@@ -4491,10 +4546,10 @@ class ParserTest {
                 ====
                 """.split("\n"))), null);
         assertEquals(
-                List.of(new Admonition(WARNING, new Text(
+                List.of(new Admonition(WARNING, new Paragraph(List.of(new Text(
                         List.of(),
-                        "Wolpertingers are known to nest in server racks. Enter at your own risk.",
-                        Map.of()), Map.of())),
+                        "Wolpertingers are known to nest in server racks.\nEnter at your own risk.",
+                        Map.of())), Map.of()), Map.of())),
                 body.children());
     }
 
@@ -4548,7 +4603,8 @@ class ParserTest {
                                 new Text(List.of(), "Text {name} and value, ", Map.of()),
                                 new Code("{name}/file", Map.of(), true, List.of()),
                                 new Text(List.of(), " and ", Map.of()),
-                                new Code("\\{name}", Map.of(), true, List.of()), // the passthrough keeps the backslash, as asciidoctor
+                                new Paragraph(List.of(new Macro("pass", "\\{name}", Map.of("pass-subs", "specialcharacters"), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")), // the passthrough keeps the backslash, as asciidoctor
                                 new Text(List.of(), ".", Map.of())), Map.of()),
                         new UnOrderedList(List.of(new Paragraph(List.of(
                                 new Text(List.of(), "item {name} {name} {name} value ", Map.of()),
@@ -4583,25 +4639,38 @@ class ParserTest {
                 List.of(
                         new Paragraph(List.of(
                                 new Text(List.of(), "A ", Map.of()),
-                                new Code("{name}", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "{name}", Map.of("pass-subs", "specialcharacters"), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), " B ", Map.of()),
-                                new Code("{name}", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "{name}", Map.of(), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), " C ", Map.of()),
-                                new Code("{name}", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "{name}", Map.of("pass-subs", "specialcharacters"), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), " D value ", Map.of()),
                                 new Code("value", Map.of(), true, List.of()),
                                 new Text(List.of(), " E ", Map.of()),
-                                new Code("\\{name}", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "\\{name}", Map.of("pass-subs", "specialcharacters"), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), " F ", Map.of()),
                                 new Code("{name}", Map.of(), true, List.of()),
                                 new Text(List.of(), ".", Map.of())), Map.of()),
                         new UnOrderedList(List.of(
                                 new Paragraph(List.of(
-                                        new Code("quarkus.tls.<name>.*", Map.of(), true, List.of()),
+                                        new Paragraph(List.of(
+                                                new Text(List.of(), "quarkus.tls.<name>.", Map.of()),
+                                                new Macro("pass", "*", Map.of("pass-subs", "specialcharacters"), true)),
+                                                Map.of("yupiik-internal-pass-quoted-code", "true")),
                                         new Text(List.of(), " and ", Map.of()),
-                                        new Code("${quarkus.http.port}", Map.of(), true, List.of()),
+                                        new Paragraph(List.of(
+                                                new Text(List.of(), "$", Map.of()),
+                                                new Macro("pass", "{", Map.of("pass-subs", "specialcharacters"), true),
+                                                new Text(List.of(), "quarkus.http.port", Map.of()),
+                                                new Macro("pass", "}", Map.of("pass-subs", "specialcharacters"), true)),
+                                                Map.of("yupiik-internal-pass-quoted-code", "true")),
                                         new Text(List.of(), " and ", Map.of()),
-                                        new Code("quarkus.tls.*", Map.of(), true, List.of())), Map.of()),
+                                        new Paragraph(List.of(new Macro("pass", "quarkus.tls.*", Map.of("pass-subs", "specialcharacters"), true)),
+                                                Map.of("yupiik-internal-pass-quoted-code", "true"))), Map.of()),
                                 new Paragraph(List.of(
                                         new Code("+ value+", Map.of(), true, List.of()),
                                         new Text(List.of(), " and ", Map.of()),
@@ -4616,13 +4685,16 @@ class ParserTest {
                                 new Text(List.of(), " sign.", Map.of())), Map.of()),
                         new Paragraph(List.of(
                                 new Text(List.of(), "Escaped ", Map.of()),
-                                new Code("`true` if enabled; `false` otherwise", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "`true` if enabled; `false` otherwise", Map.of(), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), " text.", Map.of())), Map.of()),
                         new Paragraph(List.of(
                                 new Text(List.of(), "Default: ", Map.of()),
-                                new Code("10S", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "10S", Map.of(), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), ", ", Map.of()),
-                                new Code("%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p", Map.of(), true, List.of()),
+                                new Paragraph(List.of(new Macro("pass", "%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p", Map.of(), true)),
+                                        Map.of("yupiik-internal-pass-quoted-code", "true")),
                                 new Text(List.of(), ".", Map.of())), Map.of())),
                 body.children());
     }
@@ -4677,7 +4749,7 @@ class ParserTest {
                         new Admonition(WARNING, new Paragraph(List.of(
                                 new Paragraph(List.of(new Text(List.of(), "Intro", Map.of())), Map.of()),
                                 new UnOrderedList(List.of(new Text(List.of(), "item", Map.of())), Map.of())), Map.of()), Map.of()),
-                        new Admonition(WARNING, new Text(List.of(), "Alone", Map.of()), Map.of()),
+                        new Admonition(WARNING, new Paragraph(List.of(new Text(List.of(), "Alone", Map.of())), Map.of()), Map.of()),
                         new UnOrderedList(List.of(
                                 group,
                                 new Paragraph(List.of(new Text(List.of(BOLD), "First", Map.of()), new Text(List.of(), "Second", Map.of())), Map.of()),
@@ -4750,9 +4822,9 @@ class ParserTest {
         assertEquals(
                 List.of(new Section(
                         2,
-                        new Text(List.of(), "Create a configuration model", Map.of("id", "configuration_model")),
+                        new Text(List.of(), "Create a configuration model", Map.of()),
                         List.of(new Text(List.of(), "A configuration model is a record marked with RootConfiguration.", Map.of())),
-                        Map.of())),
+                        Map.of("id", "configuration_model"))),
                 body.children());
     }
 
@@ -4785,7 +4857,7 @@ class ParserTest {
                         new Text(List.of(), "Install", Map.of()),
                         List.of(
                                 new Code("quarkus create app\n", Map.of("id", "install-command", "reftext", "Install command", "language", "bash"), false, List.of()),
-                                new Admonition(NOTE, new Text(List.of(), "Configure it.", Map.of()), Map.of("id", "configuration"))),
+                                new Admonition(NOTE, new Paragraph(List.of(new Text(List.of(), "Configure it.", Map.of())), Map.of()), Map.of("id", "configuration"))),
                         Map.of("id", "install")),
                 body.children().get(0));
         assertNull(((Section) body.children().get(1)).options().get("id")); // as asciidoctor, an id does not start with a digit
@@ -4815,7 +4887,7 @@ class ParserTest {
                 ====
                 """.split("\n"))), null);
         assertEquals(List.of(
-                        new Admonition(NOTE, new Text(List.of(), "Read it.", Map.of()),
+                        new Admonition(NOTE, new Paragraph(List.of(new Text(List.of(), "Read it.", Map.of())), Map.of()),
                                 Map.of("id", "note", "role", "important", "collapsible-option", "")),
                         new Code("run();\n", Map.of("id", "main", "language", "java"), false, List.of()),
                         new Code("run();\n", Map.of("role", "myrole", "language", "java"), false, List.of()),
@@ -4867,8 +4939,8 @@ class ParserTest {
                 """.split("\n"))), null);
         assertEquals(List.of(
                         new Admonition(NOTE, new Text(List.of(), "Mind the gap.", Map.of()),
-                                Map.of("id", "gap", "title", "Mind the gap", "role", "important")),
-                        new Admonition(NOTE, new Text(List.of(), "Alone.", Map.of()), Map.of())),
+                                Map.of("id", "gap", "title", "Mind the gap", "role", "important", "content-model", "simple")),
+                        new Admonition(NOTE, new Text(List.of(), "Alone.", Map.of()), Map.of("content-model", "simple"))),
                 body.children());
     }
 
@@ -4892,7 +4964,7 @@ class ParserTest {
         assertEquals(
                 List.of(new Section(2, new Text(List.of(), "My title", Map.of()), List.of(
                         new Text(List.of(), "This is foo.", Map.of()),
-                        new Text(List.of(), "First included line. Last included line.", Map.of())),
+                        new Text(List.of(), "First included line.\nLast included line.", Map.of())),
                         Map.of())),
                 body.children());
     }
@@ -5158,8 +5230,8 @@ class ParserTest {
         assertEquals(
                 List.of(new Table(List.of(
                         List.of(
-                                new Paragraph(List.of(new Text(List.of(BOLD), "bold", Map.of()), new Text(List.of(), " text", Map.of())), Map.of()),
-                                new Paragraph(List.of(new Text(List.of(BOLD), "strong ", Map.of()), new Code("code", Map.of(), true, List.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(BOLD), "bold", Map.of()), new Text(List.of(), " text", Map.of())), Map.of("table-cell-style", "a")),
+                                new Paragraph(List.of(new Text(List.of(), "strong ", Map.of()), new Code("code", Map.of(), true, List.of())), Map.of("BOLD", "")),
                                 new Text(List.of(EMPHASIS), "emphasis", Map.of())),
                         List.of(
                                 new Text(List.of(), "Row header", Map.of("role", "header")),
@@ -5194,18 +5266,18 @@ class ParserTest {
     @Test
     void parseColumnSpecs() { // asciidoctor's ColumnSpecRx: [multiplier*][<^>][.<^>][width][style], a record which is not one is dropped
         final var parser = new Parser();
-        assertEquals(List.of(new Table.ColumnSpec(3, null, null, 1, null)), parser.parseColumnSpecs("3")); // as 3*
-        assertEquals(List.of(new Table.ColumnSpec(1, null, null, 3, null)), parser.parseColumnSpecs("03"));
-        assertEquals(List.of(), parser.parseColumnSpecs(""));
-        assertEquals(List.of(), parser.parseColumnSpecs("0"));
-        assertEquals(List.of(DEFAULT_COLUMN), parser.parseColumnSpecs("0*1,1")); // asciidoctor: no column for 0*1
-        assertEquals(List.of(new Table.ColumnSpec(1, "center", null, 1, null), DEFAULT_COLUMN), parser.parseColumnSpecs("^.,1")); // the vertical marker after the dot is optional in asciidoctor
-        assertEquals(List.of(new Table.ColumnSpec(1, "center", null, 10, null), new Table.ColumnSpec(1, null, null, 90, null)), parser.parseColumnSpecs("^.10,90"));
-        assertEquals(List.of(DEFAULT_COLUMN, new Table.ColumnSpec(1, null, null, 2, null)), parser.parseColumnSpecs("1;2"));
-        assertEquals(List.of(new Table.ColumnSpec(2, null, null, 1, null), DEFAULT_COLUMN), parser.parseColumnSpecs("2*;1"));
+        assertEquals(List.of(new Table.ColumnSpec(3, null, null, 1, null)), new TableParser(new TextScanner()).columns("3")); // as 3*
+        assertEquals(List.of(new Table.ColumnSpec(1, null, null, 3, null)), new TableParser(new TextScanner()).columns("03"));
+        assertEquals(List.of(), new TableParser(new TextScanner()).columns(""));
+        assertEquals(List.of(), new TableParser(new TextScanner()).columns("0"));
+        assertEquals(List.of(DEFAULT_COLUMN), new TableParser(new TextScanner()).columns("0*1,1")); // asciidoctor: no column for 0*1
+        assertEquals(List.of(new Table.ColumnSpec(1, "center", null, 1, null), DEFAULT_COLUMN), new TableParser(new TextScanner()).columns("^.,1")); // the vertical marker after the dot is optional in asciidoctor
+        assertEquals(List.of(new Table.ColumnSpec(1, "center", null, 10, null), new Table.ColumnSpec(1, null, null, 90, null)), new TableParser(new TextScanner()).columns("^.10,90"));
+        assertEquals(List.of(DEFAULT_COLUMN, new Table.ColumnSpec(1, null, null, 2, null)), new TableParser(new TextScanner()).columns("1;2"));
+        assertEquals(List.of(new Table.ColumnSpec(2, null, null, 1, null), DEFAULT_COLUMN), new TableParser(new TextScanner()).columns("2*;1"));
         assertEquals(
                 List.of(new Table.ColumnSpec(1, null, "middle", 10, null), new Table.ColumnSpec(1, null, null, 90, null)),
-                parser.parseColumnSpecs(".^10,90"));
+                new TableParser(new TextScanner()).columns(".^10,90"));
         assertEquals(
                 List.of(
                         new Table.ColumnSpec(2, "center", "middle", 10, "a"),
@@ -5213,7 +5285,7 @@ class ParserTest {
                         new Table.ColumnSpec(1, null, null, 15, null),
                         new Table.ColumnSpec(1, "right", "top", 1, null), // v is a letter, not a style of asciidoctor 2
                         DEFAULT_COLUMN),
-                parser.parseColumnSpecs("2*^.^10a, ~,15%,>.<v,foo,1^,"));
+                new TableParser(new TextScanner()).columns("2*^.^10a, ~,15%,>.<v,foo,1^,"));
     }
 
     @Test
@@ -5277,7 +5349,7 @@ class ParserTest {
         assertEquals(
                 List.of(new Table(List.of(
                         List.of(new Text(List.of(), "data", Map.of()), new Text(List.of(), "x", Map.of())),
-                        List.of(new Text(List.of(), "this is", Map.of()), new Text(List.of(BOLD), "b", Map.of())),
+                        List.of(new Text(List.of(), "this is", Map.of()), new Text(List.of(BOLD), "b", Map.of("table-cell-style", "a"))),
                         List.of(new Text(List.of(), "x a|y", Map.of()), new Text(List.of(), "z", Map.of()))
                 ), Map.of("cols", "2*"), List.of(new Table.ColumnSpec(2, null, null, 1, null)))),
                 body.children());
@@ -5317,15 +5389,15 @@ class ParserTest {
                         List.of(
                                 new Paragraph(List.of(
                                         new Paragraph(List.of(new Code("quarkus.foo", Map.of(), true, List.of())), Map.of()),
-                                        new OpenBlock(List.of(new Text(List.of(), "The description.", Map.of())), Map.of("role", "description"))), Map.of()),
+                                        new OpenBlock(List.of(new Text(List.of(), "The description.", Map.of())), Map.of("role", "description"))), Map.of("table-cell-style", "a")),
                                 new Text(List.of(), "boolean", Map.of())),
                         List.of(
                                 new Paragraph(List.of(
                                         new Paragraph(List.of(new Code("quarkus.bar", Map.of(), true, List.of())), Map.of()),
                                         new OpenBlock(List.of(new UnOrderedList(List.of(
                                                 new Text(List.of(), "one", Map.of()),
-                                                new Text(List.of(), "two", Map.of())), Map.of())), Map.of("role", "description"))), Map.of()),
-                                new Text(List.of(), "int", Map.of()))
+                                                new Text(List.of(), "two", Map.of())), Map.of())), Map.of("role", "description"))), Map.of("table-cell-style", "a")),
+                                new Text(List.of(), "int", Map.of("table-cell-style", "a")))
                 ), Map.of("cols", "2,1", "noheader-option", ""), List.of(new Table.ColumnSpec(1, null, null, 2, null), DEFAULT_COLUMN))),
                 new Parser().parseBody(new Reader(table), null).children());
         assertEquals( // keep-paragraphs=false gives the model of the versions before it
@@ -5336,15 +5408,15 @@ class ParserTest {
                         List.of(
                                 new Paragraph(List.of(
                                         new Code("quarkus.foo", Map.of(), true, List.of()),
-                                        new OpenBlock(List.of(new Text(List.of(), "The description.", Map.of())), Map.of("role", "description"))), Map.of()),
+                                        new OpenBlock(List.of(new Text(List.of(), "The description.", Map.of())), Map.of("role", "description"))), Map.of("table-cell-style", "a")),
                                 new Text(List.of(), "boolean", Map.of())),
                         List.of(
                                 new Paragraph(List.of(
                                         new Code("quarkus.bar", Map.of(), true, List.of()),
                                         new OpenBlock(List.of(new UnOrderedList(List.of(
                                                 new Text(List.of(), "one", Map.of()),
-                                                new Text(List.of(), "two", Map.of())), Map.of())), Map.of("role", "description"))), Map.of()),
-                                new Text(List.of(), "int", Map.of()))
+                                                new Text(List.of(), "two", Map.of())), Map.of())), Map.of("role", "description"))), Map.of("table-cell-style", "a")),
+                                new Text(List.of(), "int", Map.of("table-cell-style", "a")))
                 ), Map.of("cols", "2,1", "noheader-option", ""), List.of(new Table.ColumnSpec(1, null, null, 2, null), DEFAULT_COLUMN))),
                 new Parser(Map.of("keep-paragraphs", "false")).parseBody(new Reader(table), null).children());
     }
@@ -5389,13 +5461,13 @@ class ParserTest {
         final List<Element> postgresql = List.of(new Text(List.of(), "postgresql", Map.of()), new Text(List.of(), "PgDriver", Map.of()));
         final List<Element> db2 = List.of(new Text(List.of(), "db2", Map.of()), new Text(List.of(), "DB2Driver", Map.of()));
         assertEquals( // the attribute of the parser hides the row
-                List.of(new Table(List.of(header, postgresql), Map.of("cols", "1,1"), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
+                List.of(new Table(List.of(header, postgresql), Map.of("cols", "1,1", "header-option", ""), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
                 new Parser(Map.of("no-db2", "")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
         assertEquals( // an attribute entry before the table hides the row
-                List.of(new Table(List.of(header, postgresql), Map.of("cols", "1,1"), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
+                List.of(new Table(List.of(header, postgresql), Map.of("cols", "1,1", "header-option", ""), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
                 new Parser().parseBody(new Reader(List.of((":no-db2:\n\n" + table).split("\n"))), null).children());
         assertEquals( // the attribute is not set: the row stays, without the directive lines
-                List.of(new Table(List.of(header, postgresql, db2), Map.of("cols", "1,1"), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
+                List.of(new Table(List.of(header, postgresql, db2), Map.of("cols", "1,1", "header-option", ""), List.of(DEFAULT_COLUMN, DEFAULT_COLUMN))),
                 new Parser().parseBody(new Reader(List.of(table.split("\n"))), null).children());
     }
 
@@ -5427,24 +5499,24 @@ class ParserTest {
                         ab,
                         List.<Element>of(new Text(List.of(), "C", Map.of()), new Text(List.of(), "D", Map.of())),
                         List.<Element>of(new Text(List.of(), "E", Map.of()), new Text(List.of(), "F", Map.of())),
-                        List.<Element>of(new Text(List.of(), "M", Map.of()), new Text(List.of(), "N", Map.of()))), Map.of())),
+                        List.<Element>of(new Text(List.of(), "M", Map.of()), new Text(List.of(), "N", Map.of()))), Map.of("header-option", ""))),
                 new Parser(Map.of("foo", "", "v", "2")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
         assertEquals( // the nested block ends right where the branch ends: the elsif, else and endif lines are skipped
                 List.of(new Table(List.of(
                         ab,
                         List.<Element>of(new Text(List.of(), "C", Map.of()), new Text(List.of(), "D", Map.of())),
                         List.<Element>of(new Text(List.of(), "E", Map.of()), new Text(List.of(), "F", Map.of())),
-                        List.<Element>of(new Text(List.of(), "G", Map.of()), new Text(List.of(), "H", Map.of()))), Map.of())),
+                        List.<Element>of(new Text(List.of(), "G", Map.of()), new Text(List.of(), "H", Map.of()))), Map.of("header-option", ""))),
                 new Parser(Map.of("foo", "", "bar", "", "v", "1")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
         assertEquals(
                 List.of(new Table(List.of(
                         ab,
-                        List.<Element>of(new Text(List.of(), "I", Map.of()), new Text(List.of(), "J", Map.of()))), Map.of())),
+                        List.<Element>of(new Text(List.of(), "I", Map.of()), new Text(List.of(), "J", Map.of()))), Map.of("header-option", ""))),
                 new Parser(Map.of("baz", "", "v", "1")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
         assertEquals(
                 List.of(new Table(List.of(
                         ab,
-                        List.<Element>of(new Text(List.of(), "K", Map.of()), new Text(List.of(), "L", Map.of()))), Map.of())),
+                        List.<Element>of(new Text(List.of(), "K", Map.of()), new Text(List.of(), "L", Map.of()))), Map.of("header-option", ""))),
                 new Parser(Map.of("v", "1")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
     }
 
@@ -5455,30 +5527,36 @@ class ParserTest {
                 List.of(new Text(List.of(), "x", Map.of())),
                 List.of(new Text(List.of(), "y", Map.of())),
                 List.of(new Text(List.of(), "z", Map.of())));
-        assertEquals( // the row after it stays; the endif::[] closes no block and is a line of that cell (asciidoctor drops it with a warning)
-                List.of(new Table(List.of(
-                        xyz.get(0),
-                        List.<Element>of(new Paragraph(List.of(new Text(List.of(), "y", Map.of()), new Macro("endif", "", Map.of(), false)), Map.of())),
-                        xyz.get(2)), Map.of())),
-                new Parser().parseBody(new Reader(table), null).children());
-        assertEquals( // with the attribute set, the content " " is a blank line of the table
+        final var warnings = new ArrayList<String>();
+        assertEquals( // The row stays; the unmatched terminator is dropped with a diagnostic.
                 List.of(new Table(xyz, Map.of())),
+                new Parser(new Parser.Configuration().setWarning(warnings::add))
+                        .parseBody(new Reader(table), null).children());
+        assertEquals(List.of("Unmatched preprocessor directive: 'endif::[]'"), warnings);
+        assertEquals( // with the attribute set, the content " " is a blank line of the table
+                List.of(new Table(xyz, Map.of("header-option", ""))),
                 new Parser(Map.of("a", "")).parseBody(new Reader(List.of("|===", "|x", "ifdef::a[ ]", "|y", "|z", "|===")), null).children());
     }
 
     @Test
-    void malformedDirectivesInATableAreText() { // as asciidoctor, a directive without a target, or with a blank in it, is no directive
-        final var endif = new Macro("endif", "", Map.of(), false);
-        final var missingTarget = (Table) new Parser(Map.of("a", ""))
-                .parseBody(new Reader(List.of("|===", "|x", "ifdef::[]", "|y", "endif::[]", "|===")), null)
-                .children().get(0);
-        assertEquals(2, missingTarget.elements().size()); // both rows stay, the directive line is a line of the first cell
-        assertEquals(new Text(List.of(), "x", Map.of()), ((Paragraph) missingTarget.elements().get(0).get(0)).children().get(0));
+    void malformedDirectivesInATableAreText() {
+        final var warnings = new ArrayList<String>();
+        final var parser = new Parser(new Parser.Configuration().setGlobalAttributes(Map.of("a", "")).setWarning(warnings::add));
+        assertEquals( // Missing targets and unmatched terminators diagnose and drop without inventing macros.
+                List.of(new Table(List.of(
+                        List.<Element>of(new Text(List.of(), "x", Map.of())),
+                        List.<Element>of(new Text(List.of(), "y", Map.of()))), Map.of())),
+                parser.parseBody(new Reader(List.of("|===", "|x", "ifdef::[]", "|y", "endif::[]", "|===")), null).children());
+        assertEquals(List.of(
+                "Malformed preprocessor directive, missing target: 'ifdef::[]'",
+                "Unmatched preprocessor directive: 'endif::[]'"), warnings);
+        warnings.clear();
         assertEquals(
                 List.of(new Table(List.of(
-                        List.<Element>of(new Text(List.of(), "x ifdef::a b[]", Map.of())),
-                        List.<Element>of(new Paragraph(List.of(new Text(List.of(), "y", Map.of()), endif), Map.of()))), Map.of())),
-                new Parser(Map.of("a", "")).parseBody(new Reader(List.of("|===", "|x", "ifdef::a b[]", "|y", "endif::[]", "|===")), null).children());
+                        List.<Element>of(new Text(List.of(), "x\nifdef::a b[]", Map.of())),
+                        List.<Element>of(new Text(List.of(), "y", Map.of()))), Map.of())),
+                parser.parseBody(new Reader(List.of("|===", "|x", "ifdef::a b[]", "|y", "endif::[]", "|===")), null).children());
+        assertEquals(List.of("Unmatched preprocessor directive: 'endif::[]'"), warnings);
     }
 
     @Test
@@ -5490,7 +5568,7 @@ class ParserTest {
                 List.of(new Table(rows, Map.of("noheader-option", ""))),
                 new Parser().parseBody(new Reader(List.of("|===", "// c", "", "|a |b", "", "|c |d", "|===")), null).children());
         assertEquals( // the blank line inside the branch that does not hold does not count
-                List.of(new Table(rows, Map.of())),
+                List.of(new Table(rows, Map.of("header-option", ""))),
                 new Parser().parseBody(new Reader(List.of("|===", "ifdef::foo[]", "|x |y", "", "endif::[]", "|a |b", "", "|c |d", "|===")), null).children());
         assertEquals(
                 List.of(new Table(rows, Map.of("noheader-option", ""))),
@@ -5517,12 +5595,12 @@ class ParserTest {
         final List<Element> third = List.of(new Text(List.of(), "Third", Map.of()), new Text(List.of(), "Fourth", Map.of()));
         assertEquals(
                 List.of(new Table(List.of(
-                        List.<Element>of(new Text(List.of(), "Before shown after", Map.of()), second),
+                        List.<Element>of(new Text(List.of(), "Before\nshown\nafter", Map.of()), second),
                         third), Map.of("cols", "1a,1"), List.of(new Table.ColumnSpec(1, null, null, 1, "a"), DEFAULT_COLUMN))),
                 new Parser(Map.of("foo", "")).parseBody(new Reader(List.of(table.split("\n"))), null).children());
         assertEquals(
                 List.of(new Table(List.of(
-                        List.<Element>of(new Text(List.of(), "Before after", Map.of()), second),
+                        List.<Element>of(new Text(List.of(), "Before\nafter", Map.of()), second),
                         third), Map.of("cols", "1a,1"), List.of(new Table.ColumnSpec(1, null, null, 1, "a"), DEFAULT_COLUMN))),
                 new Parser().parseBody(new Reader(List.of(table.split("\n"))), null).children());
     }
@@ -5540,7 +5618,7 @@ class ParserTest {
         assertEquals(
                 List.of(new Table(List.of(List.of(new UnOrderedList(List.of(
                         new Text(List.of(), "one", Map.of()),
-                        new Text(List.of(), "two", Map.of())), Map.of("colspan", "2")))), Map.of("cols", "2*"), List.of(new Table.ColumnSpec(2, null, null, 1, null)))),
+                        new Text(List.of(), "two", Map.of())), Map.of("colspan", "2", "table-cell-style", "a")))), Map.of("cols", "2*"), List.of(new Table.ColumnSpec(2, null, null, 1, null)))),
                 body.children());
     }
 
@@ -5607,9 +5685,9 @@ class ParserTest {
                 null);
         assertEquals(
                 List.of(new Quote(List.of(
-                        new Text(List.of(), "Dennis: Come and see the violence inherent in the system. Help! Help! I'm being repressed!", Map.of()),
+                        new Text(List.of(), "Dennis: Come and see the violence inherent in the system. Help! Help! I\u2019m being repressed!", Map.of()),
                         new Text(List.of(), "King Arthur: Bloody peasant!", Map.of()),
-                        new Text(List.of(), "Dennis: Oh, what a giveaway! Did you hear that? Did you hear that, eh? That's what I'm on about! Did you see him repressing me? You saw him, Didn't you?", Map.of())
+                        new Text(List.of(), "Dennis: Oh, what a giveaway! Did you hear that? Did you hear that, eh? That\u2019s what I\u2019m on about! Did you see him repressing me? You saw him, Didn\u2019t you?", Map.of())
                 ), Map.of("role", "quoteblock", "attribution", "Monty Python and the Holy Grail"))),
                 body.children());
     }
@@ -5635,8 +5713,8 @@ class ParserTest {
                 null);
         assertEquals(
                 List.of(new Quote(List.of(
-                        new Quote(List.of(new Text(List.of(), "What's new?", Map.of())), Map.of()),
-                        new Text(List.of(), "I've got Markdown in my AsciiDoc!", Map.of()),
+                        new Quote(List.of(new Text(List.of(), "What\u2019s new?", Map.of())), Map.of()),
+                        new Text(List.of(), "I\u2019ve got Markdown in my AsciiDoc!", Map.of()),
                         new Quote(List.of(new Text(List.of(), "Like what?", Map.of())), Map.of()),
                         new UnOrderedList(List.of(
                                 new Text(List.of(), "Blockquotes", Map.of()),
@@ -5650,14 +5728,18 @@ class ParserTest {
     }
 
     @Test
-    void indentedQuoteLineIsText() { // it looped forever; asciidoctor writes a literal paragraph, the parser paragraph text
-        for (final var indent : List.of(" ", "\t", "   ")) {
-            final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
-                    "intro", "", indent + "> mvn install", "", "after")), null));
-            assertEquals(List.of(
-                    new Text(List.of(), "intro", Map.of()),
-                    new Text(List.of(), indent + "> mvn install", Map.of()),
-                    new Text(List.of(), "after", Map.of())), body.children());
+    void indentedQuoteLineIsLiteralInNativeProfileAndTextInBroadProfile() {
+        for (final var profile : Parser.SyntaxProfile.values()) {
+            for (final var indent : List.of(" ", "\t", "   ")) {
+                final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
+                        new Parser(new Parser.Configuration().setSyntaxProfile(profile)).parseBody(new Reader(List.of(
+                                "intro", "", indent + "> mvn install", "", "after")), null));
+                assertEquals(List.of(
+                        new Text(List.of(), "intro", Map.of()),
+                        profile == Parser.SyntaxProfile.ASCIIDOCTOR ? new Listing("> mvn install", Map.of()) :
+                                new Text(List.of(), indent + "> mvn install", Map.of()),
+                        new Text(List.of(), "after", Map.of())), body.children());
+            }
         }
     }
 
@@ -5748,7 +5830,7 @@ class ParserTest {
     void inlineIfdef() { // ifdef::attr[content] has no endif::[], the lines after it are not part of the block
         final var content = "ifdef::foo[This is value.]\nAfter.";
         assertEquals(List.of(new Text(List.of(), "After.", Map.of())), parseBodyWith(Map.of(), content));
-        assertEquals(List.of(new Text(List.of(), "This is value. After.", Map.of())), parseBodyWith(Map.of("foo", ""), content));
+        assertEquals(List.of(new Text(List.of(), "This is value.\nAfter.", Map.of())), parseBodyWith(Map.of("foo", ""), content));
     }
 
     @Test
@@ -5760,12 +5842,12 @@ class ParserTest {
                 endif::[]
                 last line
                 """;
-        assertEquals(List.of(new Text(List.of(), "first line last line", Map.of())), parseBodyWith(Map.of(), content));
+        assertEquals(List.of(new Text(List.of(), "first line\nlast line", Map.of())), parseBodyWith(Map.of(), content));
         assertEquals(
                 List.of(new Paragraph(List.of(
-                        new Text(List.of(), "first line You can use ", Map.of()),
+                        new Text(List.of(), "first line\nYou can use ", Map.of()),
                         new Macro("xref", "other.adoc", Map.of("", "other"), true),
-                        new Text(List.of(), ", such as W. last line", Map.of())), Map.of())),
+                        new Text(List.of(), ", such as W.\nlast line", Map.of())), Map.of())),
                 parseBodyWith(Map.of("foo", ""), content));
     }
 
@@ -5781,13 +5863,13 @@ class ParserTest {
                 """.split("\n"))), null);
         assertEquals(
                 List.of(new Paragraph(List.of(
-                        new Text(List.of(), "first line second line ", Map.of()),
+                        new Text(List.of(), "first line\nsecond line ", Map.of()),
                         new Text(List.of(BOLD), "bold", Map.of()),
-                        new Text(List.of(), " third line ", Map.of()),
+                        new Text(List.of(), "\nthird line\n", Map.of()),
                         new Code("code", Map.of(), true, List.of()),
-                        new Text(List.of(), " starts a line see ", Map.of()),
+                        new Text(List.of(), " starts a line\nsee ", Map.of()),
                         new Link("https://example.com", new Text(List.of(), "the site", Map.of("", "the site", "nowrap", "true")), Map.of("", "the site", "nowrap", "true")),
-                        new Text(List.of(), " and more", Map.of())), Map.of())),
+                        new Text(List.of(), "\nand more", Map.of())), Map.of())),
                 body.children());
     }
 
@@ -5808,7 +5890,7 @@ class ParserTest {
                 """;
         assertEquals(
                 List.of(new Paragraph(List.of(
-                        new Text(List.of(), "first line ", Map.of()),
+                        new Text(List.of(), "first line\n", Map.of()),
                         new Code("code", Map.of(), true, List.of()),
                         new Text(List.of(), " after", Map.of())), Map.of())),
                 parseBodyWith(Map.of(), content));
@@ -5834,7 +5916,7 @@ class ParserTest {
         assertEquals(
                 List.of(new Paragraph(List.of(
                         new Text(List.of(BOLD), "conditional", Map.of()),
-                        new Text(List.of(), " following line", Map.of())), Map.of())),
+                        new Text(List.of(), "\nfollowing line", Map.of())), Map.of())),
                 parseBodyWith(Map.of("foo", ""), content));
     }
 
@@ -5849,8 +5931,8 @@ class ParserTest {
                 endif::[]
                 c
                 """;
-        assertEquals(List.of(new Text(List.of(), "A c", Map.of())), parseBodyWith(Map.of(), content));
-        assertEquals(List.of(new Text(List.of(), "B c", Map.of())), parseBodyWith(Map.of("foo", ""), content));
+        assertEquals(List.of(new Text(List.of(), "A\nc", Map.of())), parseBodyWith(Map.of(), content));
+        assertEquals(List.of(new Text(List.of(), "B\nc", Map.of())), parseBodyWith(Map.of("foo", ""), content));
     }
 
     @Test
@@ -5882,7 +5964,7 @@ class ParserTest {
                 ====
                 """;
         assertEquals(
-                List.of(new Admonition(Admonition.Level.NOTE, new Text(List.of(), "First paragraph.", Map.of()), Map.of())),
+                List.of(new Admonition(Admonition.Level.NOTE, new Paragraph(List.of(new Text(List.of(), "First paragraph.", Map.of())), Map.of()), Map.of())),
                 parseBodyWith(Map.of(), content));
         assertEquals(
                 List.of(new Admonition(Admonition.Level.NOTE, new Paragraph(List.of(
@@ -5921,12 +6003,12 @@ class ParserTest {
         final var section = new Section(2, new Text(List.of(), "Using the TLS registry", Map.of()), List.of(new Text(List.of(), "Content.", Map.of())), Map.of());
         assertEquals(
                 List.of(
-                        new Text(List.of(), "TLS Registry also provides automatic certificate reloading , integration with Let's Encrypt (ACME) and compatibility with various keystore formats.", Map.of()),
+                        new Text(List.of(), "TLS Registry also provides automatic certificate reloading\n, integration with Let\u2019s Encrypt (ACME)\nand compatibility with various keystore formats.", Map.of()),
                         section),
                 parseBodyWith(Map.of(), content));
         assertEquals(
                 List.of(
-                        new Text(List.of(), "TLS Registry also provides automatic certificate reloading and compatibility with various keystore formats.", Map.of()),
+                        new Text(List.of(), "TLS Registry also provides automatic certificate reloading\nand compatibility with various keystore formats.", Map.of()),
                         section),
                 parseBodyWith(Map.of("no-lets-encrypt", ""), content));
     }
@@ -6081,7 +6163,7 @@ class ParserTest {
         assertEquals(
                 List.of(
                         new UnOrderedList(List.of(new Text(List.of(), "one", Map.of()), new Text(List.of(), "two", Map.of())), Map.of()),
-                        new Admonition(NOTE, new Text(List.of(), "a note.", Map.of()), Map.of()),
+                        new Admonition(NOTE, new Text(List.of(), "a note.", Map.of()), Map.of("content-model", "simple")),
                         after),
                 parseBodyWith(Map.of("foo", ""), content));
     }
@@ -6098,10 +6180,10 @@ class ParserTest {
                 """;
         final var term = new Text(List.of(), "term", Map.of());
         assertEquals(
-                List.of(new DescriptionList(Map.of(term, new Text(List.of(), "first line last line.", Map.of())), Map.of())),
+                List.of(new DescriptionList(Map.of(term, new Text(List.of(), "first line\nlast line.", Map.of())), Map.of())),
                 parseBodyWith(Map.of(), content));
         assertEquals(
-                List.of(new DescriptionList(Map.of(term, new Text(List.of(), "first line conditional line last line.", Map.of())), Map.of())),
+                List.of(new DescriptionList(Map.of(term, new Text(List.of(), "first line\nconditional line\nlast line.", Map.of())), Map.of())),
                 parseBodyWith(Map.of("foo", ""), content));
     }
 
@@ -6222,36 +6304,20 @@ class ParserTest {
     }
 
     @Test
-    void newConditionalParserChangesARule() { // an extension replaces the conditional parser through the protected factory, here to accept ifeval::[always]
-        final var parser = new Parser(Map.of()) {
+    void conditionalComponentCanChangeARuleWithoutAParserFactoryHook() {
+        final var scanner = new TextScanner();
+        final var component = new ConditionalParser(scanner, new ParserSibling(Map.of(), scanner), Map.of(), message -> { }) {
             @Override
-            protected ConditionalParser newConditionalParser(final TextScanner scanner, final ParserSibling sibling,
-                                                             final Map<String, String> globalAttributes, final Consumer<String> warning) {
-                return new ConditionalParser(scanner, sibling, globalAttributes, warning) {
-                    @Override
-                    protected String ifevalCondition(final String target, final String enclosed) {
-                        return "always".equals(enclosed) ? "1 == 1" : super.ifevalCondition(target, enclosed);
-                    }
-                };
+            protected String ifevalCondition(final String target, final String enclosed) {
+                return "always".equals(enclosed) ? "1 == 1" : super.ifevalCondition(target, enclosed);
             }
         };
-        final var content = """
-                = T
-                ifeval::[always]
-                :kept:
-                endif::[]
-
-                ifeval::[always]
-                kept
-                endif::[]
-                ifeval::[1 == 2]
-                dropped
-                endif::[]
-                """;
-        final var document = parser.parse(content, new Parser.ParserContext(null));
+        final var reader = new Reader(List.of("ifeval::[always]", ":kept:", "endif::[]", "", "ifeval::[always]", "kept", "endif::[]", "ifeval::[1 == 2]", "dropped", "endif::[]"));
+        component.evaluate(reader, Integer.MAX_VALUE, new HashMap<>());
+        final var document = new Parser().parse("= T\n" + String.join("\n", reader.getNextLines()), new Parser.ParserContext(null));
         assertEquals(Map.of("kept", "", "authorcount", "0"), document.header().attributes());
         assertEquals(List.of(new Text(List.of(), "kept", Map.of())), document.body().children());
-        final var error = assertThrows(IllegalStateException.class, () -> new Parser().parse(content, new Parser.ParserContext(null))); // the default parser keeps its rule
+        final var error = assertThrows(IllegalStateException.class, () -> new Parser().parse("= T\n\nifeval::[always]\nkept\nendif::[]", new Parser.ParserContext(null)));
         assertEquals("Unknown expression: 'always'", error.getCause().getMessage());
     }
 
@@ -6281,7 +6347,7 @@ class ParserTest {
                 text
                 \\endif::[]
                 """;
-        final var text = List.<Element>of(new Text(List.of(), "ifdef::foo[] text endif::[]", Map.of()));
+        final var text = List.<Element>of(new Text(List.of(), "ifdef::foo[]\ntext\nendif::[]", Map.of()));
         assertEquals(text, parseBodyWith(Map.of(), content));
         assertEquals(text, parseBodyWith(Map.of("foo", ""), content));
     }
@@ -6289,7 +6355,7 @@ class ParserTest {
     @Test
     void rewindOverSeveralBlocks() { // the pipe table check reads two lines ahead and gives both back, over two blocks or out of a nested one
         assertEquals(
-                List.of(new Text(List.of(), "|a text", Map.of())),
+                List.of(new Text(List.of(), "|a\ntext", Map.of())),
                 parseBodyWith(Map.of(), """
                         |a
                         ifdef::foo[]
@@ -6376,27 +6442,20 @@ class ParserTest {
     }
 
     @Test
-    void blockDirectiveInsideALineOfAHeldBranchKeepsTheLinesAfterIt() { // the pass dropped the endif, so the directive reads no line
+    void blockDirectiveInsideALineOfAHeldBranchKeepsTheLinesAfterIt() {
         assertEquals(
                 List.of(
-                        new Paragraph(List.of(
-                                new Text(List.of(), "text ", Map.of()),
-                                new ConditionalBlock(new ConditionalBlock.Ifdef("foo"), List.of(), List.of(), Map.of())), Map.of()),
+                        new Text(List.of(), "text ifdef::foo[]", Map.of()),
                         new Text(List.of(), "After.", Map.of())),
                 parseBodyWith(Map.of("flag", ""), "ifdef::flag[]\ntext ifdef::foo[]\nendif::flag[]\n\nAfter."));
-        assertEquals( // with its own endif, the directive inside a line still reads its lines
+        assertEquals( // A mid-line spelling is text, and the complete unmatched endif is consumed.
                 List.of(
-                        new Paragraph(List.of(
-                                new Text(List.of(), "text ", Map.of()),
-                                new ConditionalBlock(new ConditionalBlock.Ifdef("foo"), List.of(new Text(List.of(), "hidden", Map.of())), List.of(), Map.of())), Map.of()),
+                        new Text(List.of(), "text ifdef::foo[]\nhidden", Map.of()),
                         new Text(List.of(), "After.", Map.of())),
                 parseBodyWith(Map.of(), "text ifdef::foo[]\nhidden\nendif::[]\n\nAfter."));
-        assertEquals( // with no endif at all, the branch is empty and the lines after it are read as usual
+        assertEquals( // No directive was opened, so all physical text remains ordinary paragraph content.
                 List.of(
-                        new Paragraph(List.of(
-                                new Text(List.of(), "text ", Map.of()),
-                                new ConditionalBlock(new ConditionalBlock.Ifdef("foo"), List.of(), List.of(), Map.of()),
-                                new Text(List.of(), " hidden", Map.of())), Map.of()),
+                        new Text(List.of(), "text ifdef::foo[]\nhidden", Map.of()),
                         new Text(List.of(), "After.", Map.of())),
                 parseBodyWith(Map.of(), "text ifdef::foo[]\nhidden\n\nAfter."));
     }
@@ -6474,7 +6533,7 @@ class ParserTest {
                 new Parser().parseBody(new Reader(List.of("* item", "+", "-----", "code", "-----", "* next")), null).children());
         final var table = (Table) new Parser().parseBody(new Reader(List.of(
                 "[cols=\"1\"]", "|===", "a|", "-----", "----", "cell", "----", "-----", "|===")), null).children().get(0);
-        assertEquals(List.of(List.of(new Code("----\ncell\n----\n", Map.of(), false, List.of()))), table.elements());
+        assertEquals(List.of(List.of(new Code("----\ncell\n----\n", Map.of("table-cell-style", "a"), false, List.of()))), table.elements());
         assertEquals(List.of(new OpenBlock(List.of(new Code("xattr -r\n", Map.of("language", "bash"), false, List.of())), Map.of("", "example"))),
                 new Parser().parseBody(new Reader(List.of("====", "[source,bash]", "-----", "xattr -r", "-----", "====")), null).children());
     }
@@ -6569,9 +6628,8 @@ class ParserTest {
         // the same in a description list, whose reading of the attached blocks is its own
         assertEquals(List.of(
                         new DescriptionList(Map.of(new Text(List.of(), "term", Map.of()), new Paragraph(List.of(
-                                new Text(List.of(), "desc +", Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), "desc", Map.of())), Map.of()),
                                 new HorizontalRule(Map.of()),
-                                new Text(List.of(), "+", Map.of()),
                                 new Code("x\n", Map.of(), false, List.of())), Map.of())), Map.of()),
                         after, section),
                 new Parser().parseBody(new Reader(List.of("term:: desc", "+", "-----", "+", "----", "x", "----", "", "after", "", "== S", "", "body")), null).children());
@@ -6601,10 +6659,8 @@ class ParserTest {
                 new Parser().parseBody(new Reader(List.of("* item", "+", "====", "example", "  ====", "more", "====", "", "after", "", "== S", "", "body")), null).children());
         assertEquals(List.of(
                         new DescriptionList(Map.of(new Text(List.of(), "term", Map.of()), new Paragraph(List.of(
-                                new Text(List.of(), "desc +", Map.of()),
-                                new Code("a\n", Map.of(), false, List.of()),
-                                new Text(List.of(), "b", Map.of()),
-                                new Code("", Map.of(), false, List.of())), Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), "desc", Map.of())), Map.of()),
+                                new Code("a\n  ----\nb\n", Map.of(), false, List.of())), Map.of())), Map.of()),
                         after, section),
                 new Parser().parseBody(new Reader(List.of("term:: desc", "+", "----", "a", "  ----", "b", "----", "", "after", "", "== S", "", "body")), null).children());
         // an indented run of dashes that no later line closes lets the next delimiter line replace the wait
@@ -6626,10 +6682,8 @@ class ParserTest {
                 new Parser().parseBody(new Reader(List.of("* item", "+", "----", "a", "----　", "b", "----", "", "after", "", "== S", "", "body")), null).children());
         assertEquals(List.of(
                         new DescriptionList(Map.of(new Text(List.of(), "term", Map.of()), new Paragraph(List.of(
-                                new Text(List.of(), "desc +", Map.of()),
-                                new Code("a\n", Map.of(), false, List.of()),
-                                new Text(List.of(), "b", Map.of()),
-                                new Code("", Map.of(), false, List.of())), Map.of())), Map.of()),
+                                new Paragraph(List.of(new Text(List.of(), "desc", Map.of())), Map.of()),
+                                new Code("a\n----\u3000\nb\n", Map.of(), false, List.of())), Map.of())), Map.of()),
                         after, section),
                 new Parser().parseBody(new Reader(List.of("term:: desc", "+", "----", "a", "----\u3000", "b", "----", "", "after", "", "== S", "", "body")), null).children());
     }
@@ -6701,9 +6755,9 @@ class ParserTest {
                 Topazes are blue.
                 """.split("\n"))), null);
         assertEquals(
-                List.of(new Text(List.of(), "Rubies are red,", Map.of()),
+                List.of(new Paragraph(List.of(new Text(List.of(), "Rubies are red,", Map.of()),
                         new LineBreak(),
-                        new Text(List.of(), "Topazes are blue.", Map.of())),
+                        new Text(List.of(), "Topazes are blue.", Map.of())), Map.of())),
                 body.children());
     }
 
@@ -6853,11 +6907,11 @@ class ParserTest {
                         new Text(List.of(), " ", Map.of()),
                         new Link("https://x.org/", new Text(List.of(), "X", Map.of("", "X", "nowrap", "true")), Map.of())), Map.of()),
                 new Paragraph(List.of(
-                        new Text(List.of(), "Line one ", Map.of()),
+                        new Text(List.of(), "Line one\n", Map.of()),
                         new Text(List.of(), "", Map.of("id", "b", "anchor", "")),
                         new Text(List.of(), " ", Map.of()),
                         new Link("https://y.org/", new Text(List.of(), "Y", Map.of("", "Y", "nowrap", "true")), Map.of()),
-                        new Text(List.of(), " line three.", Map.of())), Map.of())), body.children());
+                        new Text(List.of(), "\nline three.", Map.of())), Map.of())), body.children());
     }
 
     @Test
@@ -6973,19 +7027,19 @@ class ParserTest {
     }
 
     @Test
-    void inlineCodeSpanWrappedAcrossALine() { // asciidoctor folds the paragraph's lines to spaces before its inline scan, so a span may close on a later line
+    void inlineCodeSpanWrappedAcrossALine() { // Ruby 2.0.26 retains the physical LF inside the code span
         final var body = new Parser().parseBody(new Reader(List.of("""
                 use `WITH GRANT
                 OPTION` then end.
                 """.split("\n"))), null);
         assertEquals(List.of(new Paragraph(List.of(
                 new Text(List.of(), "use ", Map.of()),
-                new Code("WITH GRANT OPTION", Map.of(), true, List.of()),
+                new Code("WITH GRANT\nOPTION", Map.of(), true, List.of()),
                 new Text(List.of(), " then end.", Map.of())), Map.of())), body.children());
     }
 
     @Test
-    void unmatchedBacktickStillFoldsAndKeepsTheFollowingLines() { // a span that never closes joins the lines the same way, and the paragraph ends cleanly
+    void unmatchedBacktickRetainsLineFeedsAndKeepsTheFollowingLines() { // an unclosed span retains the LF and the paragraph ends cleanly
         final var body = new Parser().parseBody(new Reader(List.of("""
                 some ` literal
                 text on the next line
@@ -6993,7 +7047,7 @@ class ParserTest {
                 tail.
                 """.split("\n"))), null);
         assertEquals(List.of( // the joined single text has no style, so its paragraph unwraps; the tail block still parses
-                new Text(List.of(), "some ` literal text on the next line", Map.of()),
+                new Text(List.of(), "some ` literal\ntext on the next line", Map.of()),
                 new Text(List.of(), "tail.", Map.of())),
                 body.children());
     }
@@ -7032,14 +7086,9 @@ class ParserTest {
     }
 
     @Test
-    void subscriptAndSuperscriptAroundWordsWithBlanksOutside() { // blanks outside the pair are fine
+    void subscriptAndSuperscriptWithInternalBlanksStayLiteral() { // outside blanks cannot make internal blanks valid
         final var body = new Parser().parseBody(new Reader(List.of("bla bla ~foo bar~ dummy and ^sup here^.")), null);
-        assertEquals(List.of(new Paragraph(List.of(
-                new Text(List.of(), "bla bla ", Map.of()),
-                new Text(List.of(SUB), "foo bar", Map.of()),
-                new Text(List.of(), " dummy and ", Map.of()),
-                new Text(List.of(SUP), "sup here", Map.of()),
-                new Text(List.of(), ".", Map.of())), Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "bla bla ~foo bar~ dummy and ^sup here^.", Map.of())), body.children());
     }
 
     @Test
@@ -7054,12 +7103,9 @@ class ParserTest {
     }
 
     @Test
-    void subscriptAndSuperscriptSkipAClosingMarkAfterABlank() { // the pair closes on the next mark that can close
+    void subscriptAndSuperscriptDoNotSpanInternalBlanks() {
         final var body = new Parser().parseBody(new Reader(List.of("H~2 O~ and more~ here")), null);
-        assertEquals(List.of(new Paragraph(List.of(
-                new Text(List.of(), "H", Map.of()),
-                new Text(List.of(SUB), "2 O", Map.of()),
-                new Text(List.of(), " and more~ here", Map.of())), Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "H~2 O~ and more~ here", Map.of())), body.children());
     }
 
     @Test
@@ -7070,12 +7116,9 @@ class ParserTest {
     }
 
     @Test
-    void markdownStrikethroughNeedsContinuousText() { // ~~ does not open, the single marks fall back on the sub pairing
+    void markdownStrikethroughNeedsContinuousText() { // neither ~~ nor subscript can pair across these blanks
         final var body = new Parser().parseBody(new Reader(List.of("This is ~~deleted text ~~ here.")), null);
-        assertEquals(List.of(new Paragraph(List.of(
-                new Text(List.of(), "This is ~", Map.of()),
-                new Text(List.of(SUB), "deleted text ~", Map.of()),
-                new Text(List.of(), " here.", Map.of())), Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "This is ~~deleted text ~~ here.", Map.of())), body.children());
     }
 
     @Test
@@ -7211,19 +7254,19 @@ class ParserTest {
     void ruleLineFollowedByANonAsciiWhiteSpaceContinuesTheParagraph() { // one paragraph as in asciidoctor, which also keeps the u3000 of the line join; it looped forever
         final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
                 "text", "'''\u3000", "more")), null));
-        assertEquals(List.of(new Text(List.of(), "text ''' more", Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "text\n'''\u3000\nmore", Map.of())), body.children());
     }
 
     @Test
     void ruleLineEndingWithAControlCharacterContinuesTheParagraph() { // as asciidoctor, which strips only ascii white space
         final var body = new Parser().parseBody(new Reader(List.of("text", "'''\u0001", "more")), null);
-        assertEquals(List.of(new Text(List.of(), "text '''\u0001 more", Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "text\n'''\u0001\nmore", Map.of())), body.children());
     }
 
     @Test
     void ruleLineEndingWithAnInformationSeparatorContinuesTheParagraph() { // one paragraph as in asciidoctor, which also keeps the u001c of the line join; strip() removed it, so master read a rule
         final var body = new Parser().parseBody(new Reader(List.of("text", "'''\u001c", "more")), null);
-        assertEquals(List.of(new Text(List.of(), "text ''' more", Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "text\n'''\u001c\nmore", Map.of())), body.children());
     }
 
     @Test
@@ -7232,14 +7275,14 @@ class ParserTest {
                 "a", "", "\u0001////", "x")), null));
         assertEquals(List.of(
                 new Text(List.of(), "a", Map.of()),
-                new Text(List.of(), "\u0001//// x", Map.of())), body.children());
+                new Text(List.of(), "\u0001////\nx", Map.of())), body.children());
     }
 
     @Test
     void commentDelimiterAfterABlankInAParagraphIsText() { // as asciidoctor; it looped forever
         final var body = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> new Parser().parseBody(new Reader(List.of(
                 "text", "more", " ////", "end")), null));
-        assertEquals(List.of(new Text(List.of(), "text more //// end", Map.of())), body.children());
+        assertEquals(List.of(new Text(List.of(), "text\nmore\n ////\nend", Map.of())), body.children());
     }
 
     @Test
@@ -7255,7 +7298,7 @@ class ParserTest {
                 "a", "", "\u3000////", "x")), null));
         assertEquals(List.of(
                 new Text(List.of(), "a", Map.of()),
-                new Text(List.of(), "\u3000//// x", Map.of())), body.children());
+                new Text(List.of(), "\u3000////\nx", Map.of())), body.children());
     }
 
     @Test
@@ -7265,7 +7308,7 @@ class ParserTest {
         assertEquals(List.of(
                 new UnOrderedList(List.of(new Paragraph(List.of(
                         new Paragraph(List.of(new Text(List.of(), "item", Map.of())), Map.of()),
-                        new Paragraph(List.of(new Text(List.of(), "----- b", Map.of())), Map.of())), Map.of())), Map.of()),
+                        new Paragraph(List.of(new Text(List.of(), "-----\u3000\nb", Map.of())), Map.of())), Map.of())), Map.of()),
                 new Text(List.of(), "after", Map.of())), body.children());
     }
 
@@ -7476,7 +7519,7 @@ class ParserTest {
                     default -> Optional.empty();
                 });
         assertEquals(
-                List.of(new Text(List.of(), "keep me keep me too", Map.of())),
+                List.of(new Text(List.of(), "keep me\nkeep me too", Map.of())),
                 body.children());
     }
 
@@ -7496,7 +7539,7 @@ class ParserTest {
                     default -> Optional.empty();
                 });
         assertEquals(
-                List.of(new Text(List.of(), "keep me keep me too", Map.of())),
+                List.of(new Text(List.of(), "keep me\nkeep me too", Map.of())),
                 body.children());
     }
 
@@ -7517,7 +7560,7 @@ class ParserTest {
                     default -> Optional.empty();
                 });
         assertEquals(
-                List.of(new Text(List.of(), "content a content b", Map.of())),
+                List.of(new Text(List.of(), "content a\ncontent b", Map.of())),
                 body.children());
     }
 
@@ -7537,7 +7580,7 @@ class ParserTest {
                     default -> Optional.empty();
                 });
         assertEquals(
-                List.of(new Text(List.of(), "keep me content a keep me too", Map.of())),
+                List.of(new Text(List.of(), "keep me\ncontent a\nkeep me too", Map.of())),
                 body.children());
     }
 
@@ -7577,7 +7620,7 @@ class ParserTest {
                     default -> Optional.empty();
                 });
         assertEquals(
-                List.of(new Text(List.of(), "keep me keep me too", Map.of())),
+                List.of(new Text(List.of(), "keep me\nkeep me too", Map.of())),
                 body.children());
     }
 

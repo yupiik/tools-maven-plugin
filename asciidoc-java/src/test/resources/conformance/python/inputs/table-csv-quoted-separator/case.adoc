@@ -1,0 +1,6 @@
+[format="csv",cols="1,1",options="header"]
+|===
+A,B
+"x,y",z
+last,
+|===

@@ -1,0 +1,2 @@
+[sidebar]
+This sidebar is short, so a styled paragraph will do.

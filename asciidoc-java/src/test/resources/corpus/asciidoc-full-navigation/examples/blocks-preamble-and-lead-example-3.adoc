@@ -1,0 +1,2 @@
+[.normal]
+This is a normal paragraph, regardless of its position in the document.

@@ -1,0 +1,3 @@
+[unordered,subject-stop=)]
+alpha:: partially feature complete, unstable, and subject to change
+beta:: feature complete and undergoing testing

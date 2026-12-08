@@ -24,6 +24,7 @@ import io.yupiik.asciidoc.model.Paragraph;
 import io.yupiik.asciidoc.model.Section;
 import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.UnOrderedList;
+import io.yupiik.asciidoc.parser.substitution.InlineSource;
 import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
 
 import java.util.ArrayList;
@@ -127,6 +128,10 @@ public class BespokeSlideRenderer extends AsciidoctorLikeHtmlRenderer {
 
     @Override
     public void visitParagraph(final Paragraph element) {
+        if (element.options().containsKey(InlineSource.QUOTED_CODE)) {
+            super.visitParagraph(element);
+            return;
+        }
         final var styles = sibling.spanStyles(element);
         if (!styles.isEmpty()) {
             visitStyledSpan(element, styles);

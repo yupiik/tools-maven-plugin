@@ -1,0 +1,2 @@
+= Document Title
+:imagesdir: new/path/to/images

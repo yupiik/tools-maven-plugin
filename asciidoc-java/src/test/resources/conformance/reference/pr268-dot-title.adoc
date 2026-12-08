@@ -1,0 +1,8 @@
+Caption +
+.not a block title
+
+ .indented
+
+...
+
+. A numbered item

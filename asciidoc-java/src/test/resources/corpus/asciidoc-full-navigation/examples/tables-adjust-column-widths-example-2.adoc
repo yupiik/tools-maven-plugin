@@ -1,0 +1,8 @@
+[cols="6,1,3"]
+|===
+|Column 1 |Column 2 |Column 3
+
+|This column has a proportional width of 6
+|This column has a proportional width of 1
+|This column has a proportional width of 3
+|===

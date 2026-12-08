@@ -1,0 +1,6 @@
+= Book Title
+:doctype: book
+
+= Part I
+
+...

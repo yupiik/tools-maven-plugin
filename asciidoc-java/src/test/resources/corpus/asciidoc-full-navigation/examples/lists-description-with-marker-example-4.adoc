@@ -1,0 +1,4 @@
+[unordered.stack]
+boolean:: use true and false, not 1 and 0 or T and F
+number:: use Arabic numerals without punctuation (other than the decimal point to make a floating point number)
+enumerated value:: use only one of the allowed values, respecting case

@@ -1,0 +1,10 @@
+. {empty}
++
+----
+print("one")
+----
+. {empty}
++
+----
+print("one")
+----

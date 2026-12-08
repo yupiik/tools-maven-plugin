@@ -1,0 +1,1 @@
+asciidoc: WARNING: case.adoc: line 6: missing style: [blockdef-listing]: listing

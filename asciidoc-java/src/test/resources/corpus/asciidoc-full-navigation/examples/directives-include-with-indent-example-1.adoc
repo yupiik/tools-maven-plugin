@@ -1,0 +1,6 @@
+[source,ruby,indent=0]
+----
+    def names
+      @name.split ' '
+    end
+----

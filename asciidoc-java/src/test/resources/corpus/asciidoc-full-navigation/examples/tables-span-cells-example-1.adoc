@@ -1,0 +1,11 @@
+|===
+|Column 1, header row |Column 2, header row |Column 3, header row |Column 4, header row
+
+3+|This cell spans columns 1, 2, and 3 because its specifier contains a span of `3+`
+|Cell in column 4, row 2
+
+|Cell in column 1, row 3
+|Cell in column 2, row 3
+|Cell in column 3, row 3
+|Cell in column 4, row 3
+|===

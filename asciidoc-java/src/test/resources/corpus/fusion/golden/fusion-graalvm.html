@@ -1,0 +1,149 @@
+<div id="preamble">
+<div class="sectionbody">
+<div class="quoteblock abstract">
+<blockquote>
+This page details GraalVM native image.
+</blockquote>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_compilation">Native compilation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To convert your application to a native binary - assuming your dependencies are native friendly like Fusion framework, you can use Apache Geronimo Arthur maven plugin.</p>
+</div>
+<div class="paragraph">
+<p>Assuming you use this main for example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-java" data-lang="java">package demo.fusion;
+
+import io.yupiik.fusion.framework.api.ConfiguringContainer;
+import io.yupiik.fusion.framework.api.lifecycle.Start;
+import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
+import io.yupiik.fusion.framework.build.api.event.OnEvent;
+import io.yupiik.fusion.framework.build.api.lifecycle.Init;
+
+@ApplicationScoped
+public class Greeter {
+    @Init
+    protected void init() {
+        System.out.println("&gt; Init");
+    }
+
+    public void onStart(@OnEvent final Start start) {
+        System.out.println("&gt; start: " + start);
+    }
+
+    public static void main(final String... args) {
+        try (final var container = ConfiguringContainer.of().start()) {
+            // no-op
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can just add this plugin:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
+  &lt;groupId&gt;org.apache.geronimo.arthur&lt;/groupId&gt;
+  &lt;artifactId&gt;arthur-maven-plugin&lt;/artifactId&gt;
+  &lt;version&gt;1.1.6&lt;/version&gt;
+  &lt;configuration&gt;
+    &lt;graalVersion&gt;22.3.2&lt;/graalVersion&gt;
+    &lt;main&gt;demo.fusion.Greeter&lt;/main&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And run <code>mvn package arthur:native-image</code> and you will get your binary in <code>target/</code>.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+the exact <code>arthur-maven-plugin</code> and <code>graalVersion</code> to use depend on the GraalVM release you target - check the table in the <a href="https://github.com/apache/geronimo-arthur">arthur documentation</a> for the pairing you need.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_native_image_metadata">Native-image metadata</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When native image generation is enabled (<code>fusion.generateNativeImage</code>, on by default), the Fusion annotation processor generates <code>META-INF/native-image/&lt;group&gt;/&lt;artifact&gt;/reachability-metadata.json</code>.
+It registers the existing runtime <code>FusionModule</code> service descriptor and the configured JSON Schema and OpenRPC resource paths, including custom paths outside <code>META-INF/fusion</code>.
+Disabled schema or OpenRPC generation does not register the corresponding resource.
+Only the module descriptor and enabled schema/OpenRPC resources are included automatically; register other application resources explicitly when needed.
+Generated CRDs are deployment documents, not automatically registered native runtime inputs; register them explicitly if application code reads them as resources.
+Resource data remains at its configured location; only native-image configuration belongs under <code>META-INF/native-image</code>.
+<code>fusion-http-server</code> additionally ships its own reachability metadata for its GraalVM-friendly Tomcat wiring.</p>
+</div>
+<div class="paragraph">
+<p>If you write your own GraalVM reachability metadata, point the Arthur plugin (or <code>native-image</code> options) at your jar&#8217;s <code>META-INF/native-image</code> directory so the generator and the plugin metadata are merged.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>if you are a purist, and depending your needs and Arthur version you can need to add the following configuration to avoid warnings:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-xml" data-lang="xml">&lt;enableAllSecurityServices&gt;false&lt;/enableAllSecurityServices&gt;
+&lt;allowIncompleteClasspath&gt;false&lt;/allowIncompleteClasspath&gt;</code></pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>if you want a JUL implementation which is GraalVM friendly you can use <a href="https://www.yupiik.io/yupiik-logging/">yupiik Logging</a> (<code>yupiik-logging-jul</code> dependency concretely which works smoothly with GraalVM and enables a runtime system property logging control) and configure it in Arthur Maven Plugin (or GraalVM <code>native-image</code>) using:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code>&lt;customOptions&gt;
+  &lt;customOption&gt;-Djava.util.logging.manager=io.yupiik.logging.jul.YupiikLogManager&lt;/customOption&gt;
+&lt;/customOptions&gt;</code></pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_application_assembly">Application assembly</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Preserve and merge the <code>FusionModule</code> ServiceLoader descriptor when shading or assembling the application.
+Native-image ServiceLoader analysis must remain enabled so provider classes and constructors are retained; resource registration alone does not instantiate providers.
+Processor work state does not belong in native-image inputs or the application JAR.
+See <a href="setup.html">compiler setup</a> and <a href="tooling.html#manual-binding-lookup">standalone factories</a> for packaging requirements.</p>
+</div>
+</div>
+</div>

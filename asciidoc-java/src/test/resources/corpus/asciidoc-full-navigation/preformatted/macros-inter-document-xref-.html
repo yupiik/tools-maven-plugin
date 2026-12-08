@@ -1,0 +1,13 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The section &lt;&lt;anchors&gt;&gt; describes how automatic anchors work.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">Refer to link:document-b.html#section-b[Section B] for more information.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">Refer to xref:document-b.adoc#section-b[Section B] for more information.</code></pre>
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;a href="document-b.html#section-b"&gt;Section B&lt;/a&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;a href="#section-b"&gt;Section B&lt;/a&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+ifdef::env-name[:relfilesuffix: .adoc]
+
+See the xref:README.adoc[README].
+
+We could also write the link as link:README{relfilesuffix}[README].</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:relfileprefix: ../
+:relfilesuffix: /</code></pre>

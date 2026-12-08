@@ -1,0 +1,10 @@
+|===
+a|
+cell text
+
+////
+A comment block in a table.
+
+Notice the cell has the "a" (AsciiDoc) style.
+////
+|===

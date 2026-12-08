@@ -1,0 +1,4 @@
+* .gitignore
+* [a]b[c]
+* [[one]][[two]]anchored
+* https://example.org[Example]

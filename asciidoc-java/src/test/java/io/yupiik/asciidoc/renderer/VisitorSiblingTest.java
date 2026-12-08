@@ -112,7 +112,8 @@ class VisitorSiblingTest { // the options come from the parser, so a change of t
             assertEquals(expected.getValue(), sibling.generatedId(section.title(), none), expected.getKey());
         }
         final var defined = (Section) new Parser().parse("= Doc\n\n== Plus{plus}here\n", new Parser.ParserContext(null)).body().children().get(0);
-        assertEquals("_plus_and_here", sibling.generatedId(defined.title(), key -> "plus".equals(key) ? " and " : null));
+        // Title attributes are expanded during parsing; a later renderer context does not replace them again.
+        assertEquals("_plushere", sibling.generatedId(defined.title(), key -> "plus".equals(key) ? " and " : null));
     }
 
     @Test

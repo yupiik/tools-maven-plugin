@@ -1,0 +1,3 @@
+``npm```'s job is to manage the dependencies for your application.
+
+A ``std::vector```'s size is the number of items it contains.

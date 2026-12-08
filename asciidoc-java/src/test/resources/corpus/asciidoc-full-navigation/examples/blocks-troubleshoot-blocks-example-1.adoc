@@ -1,0 +1,4 @@
+****
+This is a valid delimited block.
+It will be styled as a sidebar.
+****

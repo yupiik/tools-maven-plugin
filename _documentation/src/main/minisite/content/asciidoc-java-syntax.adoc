@@ -8,6 +8,24 @@ This page lists what the `asciidoc-java` parser reads, grouped by the part of a 
 Asciidoctor is the reference: where a construct has several readings, the parser takes Asciidoctor's, and the notes below say so when the detail matters.
 The xref:asciidoc-java.adoc[overview] introduces the module, and the xref:asciidoc-java-html.adoc[HTML] and xref:asciidoc-java-markdown.adoc[Markdown] pages say what each renderer writes for these constructs.
 
+== Syntax profiles
+
+`new Parser()` uses `Parser.SyntaxProfile.BROAD`, which preserves the library's AsciiDoc extensions and supported mixed Markdown syntax.
+Select `ASCIIDOCTOR` explicitly when reading native AsciiDoc:
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=syntax-profile,indent=0]
+----
+
+The stock MiniSite Java adapter selects `ASCIIDOCTOR` for both header extraction and conversion.
+This selection narrows syntax recognition; it does not change include security, configured-attribute precedence or recovery policy, and is not a promise of complete Asciidoctor parity.
+In BROAD, single-dollar math and generic named macros are extensions; native AsciiDoc uses explicit `stem:[]`, `asciimath:[]` or `latexmath:[]` for inline math.
+In ASCIIDOCTOR, paired `$$...$$` protects its content from formatting and escapes HTML special characters; it is not implicit math, and a pair can span physical lines and apparent backtick boundaries in the same paragraph.
+Unpaired dollars remain literal in that profile.
+Use the profile that matches the source rather than rewriting valid shell examples to avoid dollar signs.
+See <<_markdown_syntax,Markdown syntax>> for the mixed-syntax extensions.
+
 == Document header
 
 * The document title (`= Document Title`), followed by the author line and the revision line.
@@ -15,9 +33,14 @@ The xref:asciidoc-java.adoc[overview] introduces the module, and the xref:asciid
 * The revision line (`v1.0, 2013-01-01: the remark`; a revision number without a date needs the `v` prefix).
 * The attributes deduced from the header (`authorcount`, `authors`, `firstname`, `middlename`, `lastname`, `authorinitials`, `revnumber`, `revdate`, `revremark` and their `_<n>` variants), the attribute entries of the document winning over the values deduced from the author line; `Author` also exposes the deduced names.
 * Attribute entries (`:name: value`, `:!name:` to unset) and conditionals in the header, see <<_includes_and_conditionals,Includes and conditionals>>.
+An ASCII tab can separate an attribute name from its value; this does not broaden header normalization to arbitrary Unicode whitespace.
 * The man page doctype (`= commandname(1)`).
 
 IMPORTANT: As in Asciidoctor, the document header ends on the first empty line, so the line after the title is always the author line unless it is an attribute entry or a preprocessor directive such as `ifeval::[{version} > 1]`. A section or a list that follows the title without an empty line becomes an author.
+
+Header attribute assignments evaluate their attribute substitutions when committed, including counter effects before a missing-attribute policy suppresses the assigned text.
+The resulting values and counter seeds are available to subsequent header directives and body rendering.
+Configured Java attributes remain overridable defaults in both syntax profiles: document assignments and explicit unsets can override them, unlike Ruby's hard external attributes.
 
 == Sections and titles
 
@@ -29,53 +52,92 @@ IMPORTANT: As in Asciidoctor, the document header ends on the first empty line, 
 
 === Section ids
 
+A trailing `[[service_binding]]` in `== Service Binding [[service_binding]]` supplies the section ID and is removed from the title, unless preceding block metadata already supplies an explicit ID.
+This follows the pinned Ruby reference; the pinned Python processor instead retains an inline anchor inside an automatically identified heading.
+
 A section without an explicit id gets the id Asciidoctor gives it: the title in lower case, without its markup and punctuation, after `idprefix` (`_` by default), with each run of spaces, dots and hyphens replaced by `idseparator` (`_` by default).
 When an earlier section or block already has that id, the separator and a number follow it: `_same_2`, `_same_3`.
 A title with a typographic replacement such as `--`, a footnote or a counter can still get another id than in Asciidoctor.
+An explicit `:sectids!:` disables generated IDs for subsequent headings without disabling explicit IDs or reserving automatic collision numbers.
+Reassigning `:sectids:` enables generation again for later headings; HTML, TOC, Markdown and FO honor the parsed decision.
 With an empty `:idprefix:` and `:idseparator: -`, `== Vert.x and the Getting-started guide` gets `vert-x-and-the-getting-started-guide`; up to version 1.2.16, it got `vertxandthegettingstartedguide`.
 
 == Paragraphs and inline text
 
-* Paragraphs and text formatting (`*bold*`, `_italic_`, `+monospace+`), the inline role `[.role]#text#` and the `%` option prefix.
-* Attributes and substitutions (`{name}` references, `\{name}` to escape one). When neither the document nor the configuration defines an attribute, the renderers leave its reference literal.
+* Paragraphs and text formatting (`*bold*`, `_italic_` and backtick-delimited monospace), the inline role `[.role]#text#` and the `%` option prefix.
+* Attributes and substitutions (`{name}` references, `\{name}` to escape one). By default, when neither the document nor the configuration defines an attribute, the renderers leave its reference literal.
 * Inline passthroughs in a code span: the text between single, double or triple plus signs inside the backticks is written as it is, without attribute substitution, and so is a double-plus run inside a longer code span; a span opening with a passthrough ends after it, so that passthrough can hold a backtick.
 * Footnotes, index terms and counters.
-* Inline STEM (`$...$`, `stem:[...]`).
+The default HTML renderer advances numeric and alphabetic counters, including carry such as `Z` to `AA`; `counter2` advances the counter without displaying its value.
+An initial counter value initializes a new counter rather than resetting an existing one, as in the pinned Ruby reference.
+* Inline STEM (`stem:[...]`, `asciimath:[...]`, `latexmath:[...]`); `$...$` is a BROAD extension, not native AsciiDoc math.
 * Bare email autolinks (`user@example.com`).
+
+=== Normal-block macro selection
+Supported paragraph, listing and literal leaf paths retain an ordered substitution program for selected combinations of special characters, quotes, attributes, replacements, macros and post-replacements.
+An explicit list replaces the defaults; `attributes+` prepends a family, `+attributes` appends it and `-macros` removes it.
+The original source, protected ranges and attribute invocation boundaries are retained instead of reconstructing a program from rendered HTML.
+
+For normal text blocks, `[subs="-macros"]` or `[subs="normal,-macros"]` removes the complete inline macro family while retaining normal quotes, attributes and replacements.
+Links, images, footnotes, index terms, anchors, cross references, autolinks and inline passthrough extraction then remain literal source rather than executing individually.
+Adding macros back with `-macros,+macros` restores normal recognition.
+This selection does not disable include or conditional preprocessing and does not establish support for every family/content-model combination.
+Callout-bearing and unknown extension selections retain their own consumer paths rather than silently losing unsupported families.
+Selective inline `pass:` substitutions have their own ordered execution plan and are not the same operation as selecting a normal block's grammar families.
+If an unresolved reference is supplied later through renderer attributes, normal-minus-macros retains the owning block's family selection through nested values and cycle handling.
+Those late values are parsed as lexical inline content without invoking source expansion or block parsing.
+This preserves the Java renderer-time attribute API; it does not claim that Ruby performs attribute substitution at the same time or recursively recognizes the same inserted formatting.
 
 == Lists
 
 * Unordered lists (`*`) and ordered lists (`.`), nested at any depth, `[start=NN]` on an ordered list, also when spaces or a tab come before the marker.
+An ASCII list marker immediately after ordinary paragraph text, without a separating blank or another established list context, remains paragraph text in both syntax profiles.
+The native U+2022 bullet followed by a space or tab is also supported; arbitrary Unicode punctuation is not treated as an interchangeable list marker.
 * Description lists, with the `[qanda]` and `[horizontal]` styles.
+Consecutive empty terms such as `A::` and `B::` can share one description; the built-in visitors and renderers process that shared answer once.
+A `+` continuation attaches a separate paragraph or block to its description; a subsequent sibling description remains in the list, while an unattached block is dispatched separately.
+An include-fragment envelope does not by itself attach the paragraph or section following a completed description listing.
 * Callout lists after a code block, see <<_blocks,Blocks>>.
 
 == Links, cross references and anchors
 
-* Links (`link:url[text]`) and bare URLs; as in Asciidoctor, a bare URL between angle brackets, `<https://example.com>`, ends at the first `>` and loses both brackets.
-* The text of a link, `link:url[text]`, `https://url[text]` or `xref:id[text]`, is an attribute list only when it holds a `=`, as in Asciidoctor: `link:url[a, b]` keeps `a, b`, `link:url[example]` keeps `example` and `link:#id[a."b".c]` keeps its double quotes, while `link:url["a, b",role=x]` gives the text `a, b` and the role `x`. In that list a `name=value` is read only when the name starts with a word character and holds word characters, `-` or `.`, so the text of `link:url[+`a=b`+,role=x]` stays `a=b`, and the `.role`, `#id` and `%option` shorthands of a block attribute line do not apply, so `link:url[.foo,role=x]` keeps the text `.foo`. A macro nested in the text keeps its brackets and a passthrough (`+text+`, `++text++` or `+++text+++`) its `]`, `,` and `=` (its signs stay in the text outside backticks), so `link:url[image:a.png[alt,width=100]]` is the image inside the link, `` link:#id[`+a[i].b+`] `` the whole property name and `link:url[a, +b=c+]` the whole text, while a lone `[` is text and the text ends at the first `]`, as in Asciidoctor. The positional values are numbered across the named ones, so `link:url[role=x,Text]` shows the URL, and a value after the text is not an option, so `link:url[text, noopener, role=x]` needs `opts=noopener`. A `mailto:` text is split at its commas only when it holds one: the second value is the subject and the third the body, written as `?subject=...&body=...` on the link, as Asciidoctor does.
-* Cross references (`<<id>>`, `<<id,text>>`, `<<page.adoc#id,text>>`, `xref:page.adoc#id[text]`). As Asciidoctor reads the `<<...>>` form, the part before a `#` is always a page, whatever its extension, and a target without `#` is always an id, so `<<page.adoc>>` links the id `page.adoc` where `xref:page.adoc[]` links the page.
+* Links (`+link:url[text]+`) and bare URLs; as in Asciidoctor, a bare URL between angle brackets, `<https://example.com>`, ends at the first `>` and loses both brackets.
+* The text of a link, `+link:url[text]+`, `https://url[text]` or `xref:id[text]`, is an attribute list only when it holds a `=`, as in Asciidoctor: `+link:url[a, b]+` keeps `a, b`, `+link:url[example]+` keeps `example` and `link:#id[a."b".c]` keeps its double quotes, while `+link:url["a, b",role=x]+` gives the text `a, b` and the role `x`. In that list a `name=value` is read only when the name starts with a word character and holds word characters, `-` or `.`, so the text of `++link:url[+`a=b`+,role=x]++` stays `a=b`, and the `.role`, `#id` and `%option` shorthands of a block attribute line do not apply, so `+link:url[.foo,role=x]+` keeps the text `.foo`. A macro nested in the text keeps its brackets and a passthrough (`+text+`, `++text++` or `+++text+++`) its `]`, `,` and `=` (the passthrough signs are removed from the label), so `+link:url[image:a.png[alt,width=100]]+` is the image inside the link, `` link:#id[`+a[i].b+`] `` the whole property name and `++link:url[a, +b=c+]++` the whole text, while a lone `[` is text and the text ends at the first `]`, as in Asciidoctor. The positional values are numbered across the named ones, so `+link:url[role=x,Text]+` shows the URL, and a value after the text is not an option, so `+link:url[text, noopener, role=x]+` needs `opts=noopener`. A `mailto:` text is split at its commas only when it holds one: the second value is the subject and the third the body, written as `?subject=...&body=...` on the link, as Asciidoctor does.
+* Cross references (`<<id>>`, `<<id,text>>`, `+<<page.adoc#id,text>>+`, `+xref:page.adoc#id[text]+`). As Asciidoctor reads the `<<...>>` form, the part before a `#` is always a page, whatever its extension, and a target without `#` is always an id, so `<<page.adoc>>` links the id `page.adoc` where `+xref:page.adoc[]+` links the page.
 * Block ids, written `[#id]`, `[id=name]` or as an anchor line `[[id]]` (`[[id, reftext]]` with a reference text) above a block or the document title.
 * Inline anchors, `[[id]]` or `[[id, reftext]]`, written as an empty `<a id>` when text follows them on the line, as Asciidoctor does; at the end of a line, the anchor stays the id of the text before it.
 * Bibliography and glossary entries (`[[[ref]]]`).
 
 == Images, media and other macros
 
-* Images (`image:path[alt]`), audio and video with controls, YouTube and Vimeo embeds.
+* Images (`+image:path[alt]+`), audio and video with controls, YouTube and Vimeo embeds.
+Parsed images retain the effective `imagesdir` at their source position, so a body or included-file assignment affects subsequent images rather than earlier ones.
+An explicit `:imagesdir!:` suppresses the inherited prefix until reassignment, while an unconfigured image still permits renderer-configuration fallback.
+Manually constructed image nodes without a projected directory retain that renderer fallback.
 * The `icon:`, `btn:`, `kbd:`, `menu:`, `xref:`, `footnote:` and `toc::[]` macros. The keys of `kbd:` are split on the first `,` or `+` after the first character, so `kbd:[Ctrl,Shift]` and `kbd:[Ctrl+Shift]` are both two keys and `kbd:[Ctrl++]` is `Ctrl` and `+`.
+* Index terms: `((visible))` and `indexterm2:[visible]` keep visible content; `(((hidden)))` and `indexterm:[hidden]` do not produce visible HTML or invented anchors.
+This does not implement a generated back-of-book index.
 * An inline macro starts where its name stands, as in Asciidoctor: the target is the run without blanks before the `[`, up to its first colon, and the name is the run of word characters and hyphens before that colon, so `Environment variable: env_var:X[]` keeps `Environment variable: ` as text, `name.footnote:[..]` is a footnote and `Time: 10:00 [foo]` holds no macro. The parser has no registry of names, so every name is read the same way: `hyperlink:x[y]` is a macro named `hyperlink`, where Asciidoctor reads `hyper` then a link.
-* The macros of the `blank-target-macros` attribute also take a target holding blanks, as `image:my file.png[alt]`, see <<_parser_attributes,Parser attributes>>.
+* The macros of the `blank-target-macros` attribute also take a target holding blanks, as `+image:my file.png[alt]+`, see <<_parser_attributes,Parser attributes>>.
 * A macro with another name, such as `tooltip:foo[a hint]`, stays in the model as a `Macro` element. What each renderer writes for it, text by default, is on the pages of xref:asciidoc-java-html.adoc#_unknown_macros[the HTML renderer] and xref:asciidoc-java-markdown.adoc#_unknown_macros_and_includes[the Markdown renderer].
 * Mermaid diagrams, and `ascii2svg` diagrams rendered by the xref:ascii2svg.adoc[ascii2svg] module.
 
 == Blocks
 
 * Source blocks (`[source,...]`), listing blocks, example blocks, open blocks, quote blocks and sidebars.
+An undelimited `[source,properties]` or `[listing]` paragraph is raw code, and `[literal]` selects literal content rather than inline formatting.
+The raw paragraph ends at its next physical blank line.
+A source- or listing-styled `--` block also retains raw content, including comments, blank lines and apparent inner fences.
+Attribute-looking lines inside active raw content do not become assignments; include and conditional directives still use the established preprocessing path.
 * A listing (`----`), literal (`....`) or passthrough (`++++`) delimiter can be longer, as `-----`, and only the same line closes the block, as in Asciidoctor, so a `[source,asciidoc]` block delimited by `-----` can show a `----` block. A longer delimiter that no later line of the same block closes opens no block, so `-----` alone stays a horizontal rule, as in CommonMark, see <<_differences_from_asciidoctor,Differences from Asciidoctor>>.
 * Admonitions (`NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, `CAUTION:`), as a paragraph or as a delimited block.
 * Block STEM (`[stem]`, `[latexmath]`, `[asciimath]`) and passthrough blocks.
-* Callouts: `<1>` markers in a code block and the callout list after it. A block whose markers do not match its list fails the parse, unless the `callout-mismatch` attribute asks to keep it, see <<_parser_attributes,Parser attributes>>.
+* Callouts: `<1>` markers in a code block and the callout list after it.
+A block whose markers do not match its list fails the parse, unless the `callout-mismatch` attribute asks to keep it, see <<_parser_attributes,Parser attributes>>.
+Repeated descriptions for an existing callout number are retained in source order with recoverable diagnostics, without inventing additional source markers.
+This does not change the independent strict/ignore policy for unmatched callouts or the marker semantics of manually constructed `Code` records.
 * Shorthands on a block style, `[NOTE#note.important%collapsible]` giving the style `NOTE`, the id `note`, the role `important` and the option `collapsible`, and chained options, `[%collapsible%open]`. A line without a style keeps the whole shorthand as one value, so `[#io.yupiik.test.MyObject]` is that id. As in Asciidoctor, a shorthand holds no blank, so `[a b%c]` is the style `a b%c`, and the positional values are numbered across the named ones, so `[role=x,Text]` has no style and `[source,title=x,java]` no language (Asciidoctor reads none either); a bare value after a named attribute sets nothing, so `[cols="1,1", noheader]` keeps its header, as in Asciidoctor, unless a value came before the named ones: `[source,java,title=x,linenums]` keeps its line numbers as before. A value after the style is a shorthand only when it starts with one, so `[a, 50%]` keeps `50%`, `[source,java%linenums]` is the language `java%linenums` and `[source,java,%nowrap]` sets the option (Asciidoctor reads the shorthands in the style only).
-* Quoted values of named attributes, `[title="One, two"]` or `[title='One, two']`, on a block attribute line as in a macro (`link:url[text,window='_blank']`): as in Asciidoctor, the quotes are not part of the value and keep its commas, `\'` is a quote inside single quotes, and a single quote that is never closed stays text. A single-quoted positional value, such as `xref:page.adoc['Getting started']`, keeps its quotes. A `\"` inside a double-quoted value is a quote, an unclosed quote is text, `name=` and `name=""` set an empty value (as in Asciidoctor; `alt=""` marks a decorative image), an unquoted `name=None` sets nothing, the text after a closing quote is the next value (`mailto:a@b.c["Hi" there, Subject]` has the subject `there` and the body `Subject`), and a named value never reads the `%` option shorthand, so `[cols="15%,15%",options="header"]` is two columns with a header row.
+* Quoted values of named attributes, `[title="One, two"]` or `[title='One, two']`, on a block attribute line as in a macro (`+link:url[text,window='_blank']+`): as in Asciidoctor, the quotes are not part of the value and keep its commas, `\'` is a quote inside single quotes, and a single quote that is never closed stays text. A single-quoted positional value, such as `+xref:page.adoc['Getting started']+`, keeps its quotes. A `\"` inside a double-quoted value is a quote, an unclosed quote is text, `name=` and `name=""` set an empty value (as in Asciidoctor; `alt=""` marks a decorative image), an unquoted `name=None` sets nothing, the text after a closing quote is the next value (`mailto:a@b.c["Hi" there, Subject]` has the subject `there` and the body `Subject`), and a named value never reads the `%` option shorthand, so `[cols="15%,15%",options="header"]` is two columns with a header row.
 * A collapsible example block (`[%collapsible]`, or `opts=collapsible` on a `====` block), `%open` opening it. As in Asciidoctor, the option collapses an example block only, not an open block or a sidebar.
 
 == Tables
@@ -84,17 +146,37 @@ With an empty `:idprefix:` and `:idseparator: -`, `== Vert.x and the Getting-sta
 * The header option, `autowidth`, `stripes` and the column specifiers of `cols`, read as in Asciidoctor: a multiplier (`3*`), a horizontal alignment (`<`, `^` or `>`), a vertical alignment (`.<`, `.^` or `.>`), a width (`10`, `10%` or `~` for an autowidth column) and a style letter, in that order, so `cols="80,.^10,.^10"` is three columns of widths 80%, 10% and 10% whose two last columns center their cells vertically (`valign-middle`). A specifier that does not have this form is dropped, as Asciidoctor does.
 * Markdown pipe tables (`|---|`).
 * A conditional inside a table is evaluated while the rows are read, see <<_includes_and_conditionals,Includes and conditionals>>.
+* `format=csv`, `format=tsv` and `format=dsv` select delimited data instead of pipe-separated cells.
+CSV and TSV support quoted separators, doubled quotes, multiline quoted fields and empty fields; DSV supports escaped separators and continued records.
+TSV follows the pinned Ruby terminal-tab trimming and incomplete-row recovery in both syntax profiles; an explicitly quoted empty field remains a field.
+The `separator` attribute selects a custom separator.
+These supported cases do not establish parity for every malformed CSV record or incomplete row.
+* A blank immediately after the first physical pipe-table row enables an implicit header, unless `noheader` disables it.
+A leading blank does not create an implicit header, and the explicit `header` option does not require that blank.
+* An AsciiDoc-styled cell can contain a nested table using `!===` and `!` cells.
+This recognition is scoped to AsciiDoc cells; it does not enable bang tables at document level.
 
 == Includes and conditionals
 
 * Include directives (`include::file.adoc[]`) with `tag`, `tags`, `lines`, `leveloffset` and `indent` filtering. As in Asciidoctor, an empty `indent=` removes the indentation, as `indent=0` does. The `ContentResolver` of the `ParserContext` reads the target. A missing target fails the parse, unless the include is optional (`opts=optional`) or the document sets `:missing-include: ignore`, see <<_parser_attributes,Parser attributes>>. The parser reads the `include` lines of every included file, where Asciidoctor reads them only in a file whose name ends with `.adoc`, `.asciidoc`, `.asc`, `.ad` or `.txt`. To show a file of another format with its own `include` lines as text, such as a sample document in a code block, give the `Parser` constructor a max depth of 1 for its extension, as `include-extension-adoctxt-maxdepth` with the value `1`, see <<_parser_attributes,Parser attributes>>. To read the `include` lines as Asciidoctor does, give it `include-extension-maxdepth` with `1` and a max depth of `64`, the default `max-include-depth` of Asciidoctor, for `adoc`, `asciidoc`, `asc`, `ad` and `txt`; the conditional lines of a file of another extension, included outside a verbatim block, are still read, where Asciidoctor keeps them as text. The parser resolves includes, so an `include` macro never reaches a renderer.
 * Conditionals (`ifdef::[]`, `ifndef::[]`, `ifeval::[]` with `else::[]` and `elsif::[]`), in the document header as in the body, the condition of `ifeval` written in its brackets as Asciidoctor requires (`ifeval::[{version} > 1]`, the spaces around the operator optional as in `ifeval::[{version}>1]`), the inline form `ifdef::name[content]`, and multi-attribute conditions (`name1,name2` for an or, `name1+name2` for an and).
-* The parser evaluates the directives before it reads the lines, in one pass over the body and one over each included document, with the attributes known at each directive (the document attributes, the attribute entries before the directive, then its own), as Asciidoctor's preprocessor does. The lines of a comment block are not evaluated. A list goes on over a directive, the lines of the branch that holds are read as any other lines of the body, in a list item, a description, a table or a verbatim block too, and conditional lines inside a paragraph stay in that paragraph, joined with a space like its other lines. An attribute given only to a renderer does not change these directives. A directive inside a line, `text ifdef::name[shown] more`, stays a `ConditionalBlock` that the renderer evaluates; when its block form, `text ifdef::name[]`, has no `endif::[]`, its branch is empty and the lines after it are read as usual, with a warning.
-* To show a directive as text, escape it, `\ifdef::name[]`: the line is shown without its backslash, as in Asciidoctor. Three differences from Asciidoctor: a directive among the lines an include brings into a verbatim block is not read; an attribute entry of an included document counts for the directives of that document, not for the ones after the include line, which the parser evaluated before it resolved the include; and an attribute entry counts from its line on, as the parser reads it, where Asciidoctor applies an entry of an open, example, sidebar or quote block only after the block, never applies the entry of a table cell to the document, and keeps an entry line right after a paragraph or list item line as text. An include of the header is resolved before the body is evaluated, so its entries count everywhere in the body.
+* Whole-line directives are evaluated in source order using the document attributes available at each directive.
+Default include expansion feeds the enclosing source stream, so included lines can continue a paragraph, list or delimited block instead of being parsed as an isolated document.
+Assignments in an expanded include are visible to subsequent conditionals and include targets.
+Comment blocks suppress directive processing, while attribute-looking lines in verbatim content do not become assignments.
+An attribute given only to a renderer does not change preprocessing.
+A directive inside ordinary text, such as `text ifdef::name[shown] more`, stays literal instead of starting another conditional scope.
+Malformed directives with trailing text stay literal; missing-target directives and unmatched complete closing directives are diagnosed through the warning callback and consumed according to the supported recovery rules.
+An inline directive's selected body is not recursively executed as another preprocessor directive.
+* To show a directive as text, escape it, `\ifdef::name[]`: the line is shown without its backslash, as in Asciidoctor.
+The protected AST-returning `doInclude` overloads have been removed.
+Use `ContentResolver` or `RelativeContentResolver` to supply included source; custom AST insertion is not an include extension path.
+Exact attribute scoping inside compound blocks and table cells, and all malformed-directive recovery cases, are not covered by a blanket Asciidoctor-compatibility claim; see xref:asciidoc-java-conformance.adoc[the conformance evidence and limitations].
 
 == Markdown syntax
 
-The parser also reads a subset of CommonMark, mixed freely with the AsciiDoc syntax.
+In the default BROAD profile, the parser also reads a subset of CommonMark, mixed with AsciiDoc syntax.
+ASCIIDOCTOR declines the BROAD-only Markdown productions; syntax shared by both languages, such as backtick code spans, still works.
 
 [cols="1,2",options="header"]
 |===
@@ -106,7 +188,7 @@ The parser also reads a subset of CommonMark, mixed freely with the AsciiDoc syn
 |`` `code` ``
 |Inline code.
 
-|`[text](url)`, `![alt](url)`
+|`+[text](url)+`, `+![alt](url)+`
 |A link, an image.
 
 |`# Heading`
@@ -128,7 +210,22 @@ The parser also reads a subset of CommonMark, mixed freely with the AsciiDoc syn
 == Parser attributes
 
 These attributes change how the parser reads a document.
-Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document. The three `include-extension...` attributes are read once, from the `Parser` constructor only: set in the document, they change nothing.
+Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser` constructor to apply them to every document.
+Exception: include allowlists and depth policies are constructor-only settings, supplied in the global attributes passed to `Parser` (or `Parser.Configuration`).
+Assignments, blank values and removals in a document header, body or expanded include cannot widen, narrow or disable that policy.
+Depth selection follows this order: extension-specific constructor value, common constructor value, default maximum depth of 64.
+A blank constructor depth falls through to the next value; zero or a negative constructor depth explicitly means unlimited, and a nonnumeric constructor depth fails with the attribute name when the parser is created.
+Blocked directives stay literal and do not call the resolver; a file at the depth limit is resolved, but its own include directives stay literal without resolver calls.
+These include-policy names are Java extensions, not Ruby Asciidoctor attributes.
+
+For example, configure an extension allowlist and a maximum depth before parsing:
+
+[source,java]
+----
+final var parser = new Parser(Map.of(
+        "include-extensions", "adoc,txt",
+        "include-extension-maxdepth", "8"));
+----
 
 [cols="1,1,4",options="header"]
 |===
@@ -136,44 +233,56 @@ Set them in the document (`:keep-paragraphs: false`) or pass them to the `Parser
 
 |`blank-target-macros`
 |`image,icon,menu,xref`
-|The inline macros whose target can hold blanks, as `image:my file.png[alt]`; every other target stops at a blank, as in Asciidoctor. Add `link` for a document whose links hold blanks in their target. An empty value stops every target at a blank.
+|The inline macros whose target can hold blanks, as `+image:my file.png[alt]+`; every other target stops at a blank, as in Asciidoctor. Add `link` for a document whose links hold blanks in their target. An empty value stops every target at a blank.
 
 |`callout-mismatch`
 |unset
 |`ignore` keeps a code block whose callout markers do not match the callout list after it, without the unmatched markers and items. By default the parser fails on such a block.
 
 |`include-extension-maxdepth`
-|unset
-|The depth from which an included file has its own `include` lines kept as text, the file the document includes being at depth 1: with `1`, the document includes `App.java` and the `include` lines inside `App.java` stay text; with `2`, they are read and the `include` lines of the files they bring stay text. Unset or under 1, as `-1`, there is no limit. The limit is for an include anywhere in the document, in a block or not, and it does not change how the conditional lines of an included file are read.
+|`64`
+|Constructor-only: the depth from which an included file has its own `include` lines kept as text, the file the document includes being at depth 1: with `1`, the document includes `App.java` and the `include` lines inside `App.java` stay text; with `2`, they are read and the `include` lines of the files they bring stay text. Unset or blank uses 64; under 1, as `-1`, explicitly removes the limit. The limit is for an include anywhere in the document, in a block or not, and it does not change how the conditional lines of an included file are read.
 
 |`include-extension-<extension>-maxdepth`
 |unset
-|The same limit for the files of this extension, as `include-extension-java-maxdepth` with the value `1`; it comes before `include-extension-maxdepth`, so `-1` removes the limit for one extension. The extension is what follows the last dot of the file name, with its case kept. Each included file follows the limit of its own extension, wherever it is in the chain: with `include-extension-maxdepth` set to `1` and `include-extension-adoc-maxdepth` set to `-1`, the `include` lines of `part.adoc` are read at any depth, and the `include` lines of `App.java` stay text, whether the document or `part.adoc` includes it.
+|Constructor-only: the same limit for the files of this extension, as `include-extension-java-maxdepth` with the value `1`; it comes before `include-extension-maxdepth`, so `-1` removes the limit for one extension. The extension is what follows the last dot of the file name, with its case kept. Each included file follows the limit of its own extension, wherever it is in the chain: with `include-extension-maxdepth` set to `1` and `include-extension-adoc-maxdepth` set to `-1`, the `include` lines of `part.adoc` are read at any depth, and the `include` lines of `App.java` stay text, whether the document or `part.adoc` includes it.
 
 |`include-extensions`
 |unset
-|The extensions an `include` line is read for, as `adoc,asciidoc,asc,ad,txt`: with this value, `include::App.java[]` is not an include any more and the line stays text, in the document as in an included file; in the header, such a text line ends the header, as any line that is not an attribute entry. Unset, empty or with `*` in the list, every `include` line is read.
+|Constructor-only: the extensions an `include` line is read for, as `adoc,asciidoc,asc,ad,txt`: with this value, `include::App.java[]` is not an include any more and the line stays text, in the document as in an included file; in the header, such a text line ends the header, as any line that is not an attribute entry. Leading dots are optional (`.adoc,.txt`), `.` allows extensionless files, and matching is case-sensitive. Unset, empty, comma-only or with `*` in the constructor list, every extension is allowed, subject to the depth policy.
 
 |`keep-paragraphs`
 |`true`
 |Each paragraph of the blocks of an admonition block, a list item, a callout item or an `a\|` table cell stays a `Paragraph`, also when it holds one text. `false` gives the model of the versions before this attribute: the parser replaces such a paragraph with its text, so `* **First**` followed by a `+` continuation paragraph `Second` gives the same model as `* **First**Second`.
+
+|`inline-macro-raw-content`
+|empty
+|Comma-separated custom inline macro names whose bracket content is treated as RAW content: surrounding whitespace is removed and escaped closing brackets are unescaped, but commas, equals signs and quotes are not parsed as attributes. The target stays in `Macro.label()` and the content in `Macro.options().get("")`. This does not register or execute an extension. Unknown macros otherwise preserve opaque bracket text, while built-in macros retain their own option parsing. An empty document value disables a constructor list.
+
+|`unstyled-hash-format`
+|`mark`
+|`unquoted` removes unstyled hash delimiters while preserving nested formatting. Role-bearing spans keep Ruby-style classes. This independent setting does not select an alternate quotation grammar.
 
 |`missing-include`
 |unset
 |`ignore` keeps parsing when the target of an `include::[]` does not exist: the include leaves no text and the warning listener of the parser (`Parser.Configuration.setWarning`) is told, where Asciidoctor writes an `Unresolved directive` line in the output. By default a missing target fails the parse, unless that include is optional (`opts=optional`).
 |===
 
+The visible replacement attributes `\{plus}`, `\{nbsp}` and `\{empty}` supply a plus sign, a nonbreaking space and empty content respectively.
+They are replacements rather than formatting delimiters introduced by attribute expansion, and escaped references or passthroughs without attribute substitution preserve their literal source.
+Explicit document values override these replacements; removing those values restores the intrinsic replacement.
+This is not a claim that every built-in environment or processor attribute is supplied.
+
 == Differences from Asciidoctor
 
 The parser aims at Asciidoctor's reading of every construct; these differences are known:
 
-* The parser has no registry of macro names, so `hyperlink:x[y]` is a macro named `hyperlink`, where Asciidoctor reads `hyper` then a link.
+* In the `BROAD` syntax profile, unregistered generic macro names remain supported: `hyperlink:x[y]` is a macro named `hyperlink`.
+In `ASCIIDOCTOR`, the built-in suffix is recognized as Ruby recognizes it, yielding `hyper` followed by a link.
+Generic recognition alone does not register or execute an external processor.
 * A section title with a typographic replacement such as `--`, a footnote or a counter can get another id than in Asciidoctor, see <<_section_ids,Section ids>>.
-* The HTML renderer writes an icon macro as an `<i>` tag whatever the `icons` attribute says, where Asciidoctor writes the text `[name]` without `icons` and an image with `icons=image`, see xref:asciidoc-java-html.adoc#_icons_and_icon_fonts[Icons and icon fonts].
 * A missing include that `:missing-include: ignore` tolerates leaves no text, where Asciidoctor, which has no such attribute, writes an `Unresolved directive` line; a missing include with `opts=optional` leaves no text in both.
-* The HTML renderer writes the table of contents at the top of the document for any value of `toc` but `none`, and again at each `toc::[]` macro, where Asciidoctor places it once, at the top, after the preamble or at the macro, see xref:asciidoc-java-html.adoc#_attributes_the_renderer_reads[Attributes the renderer reads].
-* With `icons` set to another value than `font`, the HTML renderer reads the callout and admonition images under that value (`image/callouts/1.png`, `image/note.png`), where Asciidoctor reads them under `iconsdir` (`./images/icons/note.png`); the `title` and `alt` of an admonition icon are the label in upper case (`NOTE`), where Asciidoctor writes `Note`.
-* The HTML renderer writes an icon with the classes of the icon font the site picks, Font Awesome 5 by default (`fas fa-lock`), where Asciidoctor writes the version 4 classes (`fa fa-lock`); a name written with its classes, `icon:fas fa-gift[]`, is kept as it is, where Asciidoctor writes `fa fa-fas fa-gift`, see xref:asciidoc-java-html.adoc#_icons_and_icon_fonts[Icons and icon fonts].
+* The HTML serializer uses Ruby HTML5 TOC placement, icon modes and the Font Awesome 4 default, see xref:asciidoc-java-html.adoc[HTML rendering].
 * A delimiter longer than four characters (`-----`, `.....`, `+++++`) that no later line of its block closes opens no block, where Asciidoctor reads a block up to the end of the block that holds it; two such lines of one block always delimit a block, even when both were meant as horizontal rules. The conditional directives read the lines of such a block as lines of the document.
-* With `:sectnums:`, the entries of the table of contents have no section number (`One` for the heading `1. One`), where Asciidoctor numbers them.
+* The HTML serializer uses the computed section number prefixes in TOC entries.
 * Constructs that are not listed on this page are not implemented yet; a document using one renders them as text or fails, and an issue on the bugtracker is welcome.

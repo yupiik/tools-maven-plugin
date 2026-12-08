@@ -15,6 +15,8 @@
  */
 package io.yupiik.asciidoc.renderer;
 
+import io.yupiik.asciidoc.parser.block.DescriptionEntries;
+
 import io.yupiik.asciidoc.model.Admonition;
 import io.yupiik.asciidoc.model.Anchor;
 import io.yupiik.asciidoc.model.Attribute;
@@ -119,6 +121,15 @@ public interface Visitor<R> {
     default void visitConditionalBlock(final ConditionalBlock element) {
         if (element.evaluator().test(context())) {
             element.children().forEach(this::visitElement);
+            return;
+        }
+        if (element.elseBranches() != null) {
+            for (final var branch : element.elseBranches()) {
+                if (branch.evaluator().test(context())) {
+                    branch.children().forEach(this::visitElement);
+                    return;
+                }
+            }
         }
     }
 
@@ -159,9 +170,11 @@ public interface Visitor<R> {
     }
 
     default void visitDescriptionList(final DescriptionList element) {
-        element.children().forEach((key, value) -> {
-            visitElement(key);
-            visitElement(value);
+        DescriptionEntries.groups(element.children()).forEach(group -> {
+            group.terms().forEach(this::visitElement);
+            if (group.description() != null) {
+                visitElement(group.description());
+            }
         });
     }
 

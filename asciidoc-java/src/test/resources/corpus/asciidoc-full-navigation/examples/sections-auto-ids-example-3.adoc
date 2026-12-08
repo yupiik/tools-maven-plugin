@@ -1,0 +1,7 @@
+== ID generation on
+
+:!sectids:
+== ID generation off
+:sectids:
+
+== ID generation on again

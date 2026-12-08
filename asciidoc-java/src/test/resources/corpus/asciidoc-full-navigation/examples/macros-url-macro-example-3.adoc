@@ -1,0 +1,1 @@
+Use http://example.com?menu=<value>[] to open to the menu named `<value>`.

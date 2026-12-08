@@ -1,0 +1,1 @@
+Select "Zoom > Reset" to reset the zoom level.

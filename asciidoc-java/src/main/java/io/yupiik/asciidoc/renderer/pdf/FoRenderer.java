@@ -15,6 +15,10 @@
  */
 package io.yupiik.asciidoc.renderer.pdf;
 
+import io.yupiik.asciidoc.parser.block.CalloutParser;
+import io.yupiik.asciidoc.parser.block.DescriptionEntries;
+
+import io.yupiik.asciidoc.parser.engine.ParsingOptions;
 import io.yupiik.asciidoc.model.Admonition;
 import io.yupiik.asciidoc.model.Anchor;
 import io.yupiik.asciidoc.model.Attribute;
@@ -46,6 +50,9 @@ import io.yupiik.asciidoc.renderer.VisitorSibling;
 import io.yupiik.asciidoc.renderer.VisitorState;
 import io.yupiik.language.tokenizer.Kind;
 import io.yupiik.language.tokenizer.SyntaxHighlighter;
+import io.yupiik.regex.api.GeneratedPattern;
+import io.yupiik.regex.api.Regex;
+import io.yupiik.regex.api.RegexFlags;
 
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
@@ -79,10 +86,24 @@ public final class FoRenderer implements Visitor<String> {
     public static final String SYNTAX_HIGHLIGHTING_ATTRIBUTE = "pdf-syntax-highlighting";
     public static final String SECTION_FOOTER_ATTRIBUTE = "pdf-section-footer";
 
-    private static final Pattern SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:.*", Pattern.DOTALL);
-    private static final Pattern LENGTH = Pattern.compile("[0-9]+(?:\\.[0-9]+)?(?:%|pt|pc|px|mm|cm|in|em)?");
-    private static final Pattern ENTITIES = Pattern.compile("&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos|nbsp|vert|lbrack|rbrack|num);");
+    private static final Regex SCHEME = FoRenderer_PatternsImpl.INSTANCE.scheme();
+    private static final Regex LENGTH = FoRenderer_PatternsImpl.INSTANCE.length();
+    private static final Regex ENTITIES = FoRenderer_PatternsImpl.INSTANCE.entities();
+    // Compatibility exception: regex-api grapheme execution requires Java 21, but PDF supports Java 17.
+    // Keep the JDK's extended-grapheme segmentation rather than failing or splitting clusters on Java 17.
     private static final Pattern GRAPHEME = Pattern.compile("\\X");
+
+    // Package access is required by the generated top-level implementation.
+    interface Patterns {
+        @GeneratedPattern(value = "^[a-zA-Z][a-zA-Z0-9+.-]*:.*", flags = RegexFlags.DOTALL)
+        Regex scheme();
+
+        @GeneratedPattern("[0-9]+(?:\\.[0-9]+)?(?:%|pt|pc|px|mm|cm|in|em)?")
+        Regex length();
+
+        @GeneratedPattern("&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos|nbsp|vert|lbrack|rbrack|num);")
+        Regex entities();
+    }
 
     private final PdfConfiguration configuration;
     private final Path baseDirectory;
@@ -104,6 +125,11 @@ public final class FoRenderer implements Visitor<String> {
     private boolean tableHeader;
     private String endId;
     private boolean complete;
+    private Element bibliographyItem;
+    private Element bibliographyHead;
+    private boolean bibliographySection;
+    private boolean bibliographyList;
+    private int bibliographyListDepth;
     private boolean syntaxHighlighting;
     private boolean sectionFooter;
 
@@ -164,14 +190,20 @@ public final class FoRenderer implements Visitor<String> {
 
             @Override
             public void visitSection(final Section section) {
-                occupied.add(substitute(state.sectionId(section.options(), section.title())));
+                final var id = state.sectionId(section.options(), section.title());
+                if (id != null) {
+                    occupied.add(substitute(id));
+                }
                 visitElement(section.title());
                 Visitor.super.visitSection(section);
             }
 
             @Override
             public void visitFloatingTitle(final FloatingTitle title) {
-                occupied.add(substitute(state.sectionId(title.options(), title.title())));
+                final var id = state.sectionId(title.options(), title.title());
+                if (id != null) {
+                    occupied.add(substitute(id));
+                }
                 visitElement(title.title());
             }
 
@@ -184,7 +216,7 @@ public final class FoRenderer implements Visitor<String> {
 
             @Override
             public void visitCode(final Code code) {
-                code.callOuts().forEach(callout -> visitElement(callout.text()));
+                CalloutParser.descriptions(code).forEach(callout -> visitElement(callout.text()));
             }
 
             @Override
@@ -194,8 +226,9 @@ public final class FoRenderer implements Visitor<String> {
 
             @Override
             public void visitDescriptionList(final DescriptionList list) {
-                list.children().forEach((term, description) -> {
-                    visitElement(term);
+                DescriptionEntries.groups(list.children()).forEach(entry -> {
+                    final var description = entry.description();
+                    entry.terms().forEach(this::visitElement);
                     if (description != null) {
                         visitElement(description);
                     }
@@ -451,6 +484,23 @@ public final class FoRenderer implements Visitor<String> {
 
     @Override
     public void visitElement(final Element element) {
+        final boolean previousList = bibliographyList;
+        final boolean previousSection = bibliographySection;
+        if (!(element instanceof Section || element instanceof UnOrderedList || element instanceof OrderedList)) {
+            bibliographySection = false;
+        }
+        if (sibling.isStyledSpan(element) || (element != bibliographyItem && element != bibliographyHead && !sibling.isInline(element, context()))) {
+            bibliographyList = false;
+        }
+        try {
+            visitScopedElement(element);
+        } finally {
+            bibliographyList = previousList;
+            bibliographySection = previousSection;
+        }
+    }
+
+    private void visitScopedElement(final Element element) {
         // A conditional's invisible branches must not contribute destinations or block wrappers.
         if (element instanceof ConditionalBlock block) {
             visitConditionalBlock(block);
@@ -510,6 +560,8 @@ public final class FoRenderer implements Visitor<String> {
         if (section.options().containsKey("pdf-source")) {
             sourceDocument = documentPath(substitute(section.options().get("pdf-source")));
         }
+        final boolean previousBibliography = bibliographySection;
+        bibliographySection = "bibliography".equals(section.options().get(""));
         currentSections.add(sibling.titleText(section.title(), context()));
         try {
             heading(section.level(), section.options(), section.title(), true);
@@ -517,6 +569,7 @@ public final class FoRenderer implements Visitor<String> {
         } finally {
             currentSections.remove(currentSections.size() - 1);
             sourceDocument = previous;
+            bibliographySection = previousBibliography;
         }
     }
 
@@ -552,6 +605,8 @@ public final class FoRenderer implements Visitor<String> {
 
     private void indexDestinations(final Body body, final Set<String> occupied) {
         new Visitor<Void>() {
+            private final List<Element> parents = new ArrayList<>();
+
             @Override
             public ConditionalBlock.Context context() {
                 return FoRenderer.this.context();
@@ -561,12 +616,21 @@ public final class FoRenderer implements Visitor<String> {
             public void visitElement(final Element element) {
                 final var id = sibling.id(sibling.blockOptions(element));
                 if (id != null && !(element instanceof Section) && !(element instanceof FloatingTitle)) {
-                    record(element, substitute(id), sibling.referenceText(element));
+                    record(element, substitute(id), sibling.referenceText(element, parents));
                 }
-                Visitor.super.visitElement(element);
+                parents.add(element);
+                try {
+                    Visitor.super.visitElement(element);
+                } finally {
+                    parents.remove(parents.size() - 1);
+                }
             }
 
             private String record(final Element element, final String id, final String text) {
+                if (id == null) {
+                    destinations.put(element, null);
+                    return null;
+                }
                 final var document = includedDocuments.get(sourceDocument);
                 final var destination = document == null ? id : document.prefix() + "anchor_" + id;
                 destinations.put(element, destination);
@@ -581,8 +645,9 @@ public final class FoRenderer implements Visitor<String> {
 
             private String title(final Map<String, String> options, final Element title) {
                 final var document = includedDocuments.get(sourceDocument);
-                final var localId = document == null ? null : document.sectionIds().get(title);
-                return record(title, substitute(localId == null ? state.sectionId(options, title) : localId),
+                final var id = document != null && document.sectionIds().containsKey(title) ?
+                        document.sectionIds().get(title) : state.sectionId(options, title);
+                return record(title, id == null ? null : substitute(id),
                         sibling.titleText(title, context()));
             }
 
@@ -608,7 +673,9 @@ public final class FoRenderer implements Visitor<String> {
                     } else {
                         id = title(section.options(), section.title());
                     }
-                    sections.add(new VisitorState.TocSection(section.level() - 1, id, text));
+                    if (id != null) {
+                        sections.add(new VisitorState.TocSection(section.level() - 1, id, text));
+                    }
                     visitElement(section.title());
                     Visitor.super.visitSection(section);
                 } finally {
@@ -631,13 +698,14 @@ public final class FoRenderer implements Visitor<String> {
 
             @Override
             public void visitCode(final Code code) {
-                code.callOuts().forEach(callout -> visitElement(callout.text()));
+                CalloutParser.descriptions(code).forEach(callout -> visitElement(callout.text()));
             }
 
             @Override
             public void visitDescriptionList(final DescriptionList list) {
-                list.children().forEach((term, description) -> {
-                    visitElement(term);
+                DescriptionEntries.groups(list.children()).forEach(entry -> {
+                    final var description = entry.description();
+                    entry.terms().forEach(this::visitElement);
                     if (description != null) {
                         visitElement(description);
                     }
@@ -716,7 +784,11 @@ public final class FoRenderer implements Visitor<String> {
 
     private void heading(final int level, final Map<String, String> options, final Element title, final boolean section) {
         fo.append("<fo:block font-weight=\"bold\" space-before=\"14pt\" space-after=\"7pt\" keep-with-next=\"always\"");
-        destination(destinations.getOrDefault(title, substitute(state.sectionId(options, title))));
+        final var sectionId = destinations.containsKey(title) ? null : state.sectionId(options, title);
+        final var id = destinations.containsKey(title) ? destinations.get(title) : sectionId == null ? null : substitute(sectionId);
+        if (id != null) {
+            destination(id);
+        }
         property("font-size", Math.max(11, 24 - level * 3) + "pt");
         property("color", theme.text());
         if (level == 1) {
@@ -769,7 +841,19 @@ public final class FoRenderer implements Visitor<String> {
     public void visitText(final Text text) {
         fo.append("<fo:inline");
         styles(text.style());
-        fo.append('>').append(bodyText(entities(substitute(text.value())))).append("</fo:inline>");
+        fo.append('>');
+        if (text.options().containsKey("bibliography")) {
+            final boolean outside = ParsingOptions.anchorSyntax(text.options()) == ParsingOptions.AnchorSyntax.BIBLIOGRAPHY &&
+                    (!bibliographyList || !text.style().isEmpty());
+            fo.append('[');
+            if (!outside) {
+                fo.append(xml(entities(text.options().getOrDefault("reftext", text.options().get("id")))));
+            }
+            fo.append(']');
+        } else {
+            fo.append(bodyText(entities(substitute(text.value()))));
+        }
+        fo.append("</fo:inline>");
     }
 
     private void styles(final List<Text.Style> styles) {
@@ -843,7 +927,7 @@ public final class FoRenderer implements Visitor<String> {
             plainCode(code);
         }
         fo.append("</fo:block>");
-        final var descriptions = code.callOuts();
+        final var descriptions = CalloutParser.descriptions(code);
         if (!descriptions.isEmpty()) {
             fo.append("<fo:list-block provisional-distance-between-starts=\"24pt\" provisional-label-separation=\"6pt\" space-after=\"7pt\">");
             for (final var callout : descriptions) {
@@ -903,8 +987,11 @@ public final class FoRenderer implements Visitor<String> {
 
     private void callouts(final Code code, final int line) {
         if (line < code.lineCallOuts().size()) {
-            for (final var callout : code.lineCallOuts().get(line)) {
-                fo.append(" (").append(callout.number()).append(')');
+            final var references = code.lineCallOuts().get(line);
+            for (int index = 0; index < references.size(); index++) {
+                if (CalloutParser.marker(references, index)) {
+                    fo.append(" (").append(references.get(index).number()).append(')');
+                }
             }
         }
     }
@@ -951,13 +1038,30 @@ public final class FoRenderer implements Visitor<String> {
 
     @Override
     public void visitUnOrderedList(final UnOrderedList list) {
-        list(list.children(), null);
+        final boolean previous = bibliographyList;
+        final var style = list.options().get("");
+        bibliographyList = "bibliography".equals(style) || (style == null && bibliographySection && bibliographyListDepth == 0);
+        bibliographyListDepth++;
+        try {
+            list(list.children(), null);
+        } finally {
+            bibliographyListDepth--;
+            bibliographyList = previous;
+        }
     }
 
     @Override
     public void visitOrderedList(final OrderedList list) {
         final var start = sibling.listStart(list.options());
-        list(list.children(), start == null ? 1 : start);
+        final boolean previous = bibliographyList;
+        bibliographyList = "bibliography".equals(list.options().get(""));
+        bibliographyListDepth++;
+        try {
+            list(list.children(), start == null ? 1 : start);
+        } finally {
+            bibliographyListDepth--;
+            bibliographyList = previous;
+        }
     }
 
     private void list(final List<Element> children, final Integer start) {
@@ -974,7 +1078,17 @@ public final class FoRenderer implements Visitor<String> {
                 fo.append(start == null ? "&#8226;" : number++ + ".");
             }
             fo.append("</fo:block></fo:list-item-label><fo:list-item-body start-indent=\"body-start()\"><fo:block>");
-            visitElement(child);
+            final var previousItem = bibliographyItem;
+            final var previousHead = bibliographyHead;
+            bibliographyItem = child;
+            bibliographyHead = child instanceof Paragraph paragraph && !paragraph.children().isEmpty() &&
+                    paragraph.children().get(0) instanceof Paragraph ? paragraph.children().get(0) : child;
+            try {
+                visitElement(child);
+            } finally {
+                bibliographyItem = previousItem;
+                bibliographyHead = previousHead;
+            }
             fo.append("</fo:block></fo:list-item-body></fo:list-item>");
         }
         fo.append("</fo:list-block>");
@@ -982,10 +1096,14 @@ public final class FoRenderer implements Visitor<String> {
 
     @Override
     public void visitDescriptionList(final DescriptionList list) {
-        list.children().forEach((term, description) -> {
-            fo.append("<fo:block font-weight=\"bold\" keep-with-next=\"always\">");
-            inline(term);
-            fo.append("</fo:block><fo:block start-indent=\"14pt\" space-after=\"6pt\">");
+        DescriptionEntries.groups(list.children()).forEach(entry -> {
+            final var description = entry.description();
+            for (final var term : entry.terms()) {
+                fo.append("<fo:block font-weight=\"bold\" keep-with-next=\"always\">");
+                inline(term);
+                fo.append("</fo:block>");
+            }
+            fo.append("<fo:block start-indent=\"14pt\" space-after=\"6pt\">");
             if (description != null) {
                 visitElement(description);
             }
@@ -1182,14 +1300,21 @@ public final class FoRenderer implements Visitor<String> {
         property("color", theme.secondary());
         property("text-decoration", "underline");
         property("internal-destination", id);
-        fo.append('>').append(bodyText(substitute(label == null || label.isBlank()
-                ? referenceText == null ? "[" + id + "]" : referenceText : label))).append("</fo:basic-link>");
+        fo.append('>').append(bodyText(entities(substitute(label == null || label.isBlank()
+                ? referenceText == null ? "[" + id + "]" : referenceText : label)))).append("</fo:basic-link>");
     }
 
     @Override
     public void visitMacro(final Macro macro) {
         switch (macro.name()) {
-            case "xref" -> crossReference(macro.label(), macro.options().get(""));
+            case "xref" -> {
+                final var label = macro.options().get("");
+                if (ParsingOptions.anchorSyntax(macro.options()) == ParsingOptions.AnchorSyntax.SHORTHAND_REFERENCE) {
+                    visitAnchor(new Anchor(macro.label(), label));
+                } else {
+                    crossReference(macro.label(), label);
+                }
+            }
             case "image" -> image(macro);
             case "toc" -> {
                 if (inlineDepth > 0) {

@@ -1,0 +1,177 @@
+= Asciidoc Java: parser extensions
+:minisite-nav-prev-label: Model and visitors
+:minisite-nav-prev-link: asciidoc-java-model.html
+
+Register a block or inline parser on `Parser.Configuration` before constructing `Parser`.
+The parser snapshots the registrations and creates each registered instance once per `Parser`, not once per document or nested field.
+Instances must be safe for concurrent calls when the owning `Parser` is reused concurrently.
+Keep invocation state in local variables or the supplied invocation context, not in parser instance fields.
+
+== Imports for the examples
+
+The three examples below use these imports.
+The helper methods can be placed in the same Java class as the parsing calls.
+Their registrations are included from executable tests so the guide and the tested code stay in sync.
+
+[source,java]
+----
+import io.yupiik.asciidoc.model.Listing;
+import io.yupiik.asciidoc.model.OpenBlock;
+import io.yupiik.asciidoc.model.Text;
+import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.parser.extension.InlineStage;
+import io.yupiik.asciidoc.parser.extension.ParseAttempt;
+import io.yupiik.asciidoc.parser.extension.Precedence;
+
+import java.util.List;
+import java.util.Map;
+----
+
+== Register an inline parser
+
+An inline extension recognizes a bounded prefix and returns either a decline or a positive consumed length with an accepted builder.
+This example recognizes a simple `hello:World[]` macro during macro substitution and produces an existing `Text` element.
+
+[source,asciidoc]
+----
+Before hello:World[] after.
+----
+
+Define the registration before constructing the parser:
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-hello,indent=0]
+----
+
+Then parse the input:
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-hello-usage,indent=0]
+----
+
+The paragraph contains the plain text `Before Hello, World! after.`.
+The consumed length includes `hello:`, the target and `[]`, but not the following text.
+It counts UTF-16 characters in the supplied view, not Unicode code points or bytes.
+This deliberately small recognizer accepts a literal target and empty brackets; it is not a general options or rich-field parser.
+A missing `[]` declines without consuming input.
+For protected or formatted fields, use the `macroFields` contract described below rather than copying this substring approach.
+
+Choose `BEFORE_BUILTINS` when the extension must intercept a supported built-in start, or `AFTER_BUILTINS` when supported built-ins should win.
+The BROAD profile's generic unknown-macro fallback remains after registered macro recognition; an arbitrary name is not automatically a native ASCIIDOCTOR macro.
+`QUOTES` registrations participate in quote parsing and `MACROS` registrations participate in macro parsing.
+A disabled substitution family does not execute its registered parsers.
+Registering a macro parser is not a request to rerun quote substitution on text introduced later by attributes.
+
+== Parse nested block content
+
+Register a block parser with `registerBlockParser(id, precedence, factory)`.
+Unlike an inline registration, a block registration counts consumed lines, including its opening and closing delimiters.
+This panel extension parses its body as normal blocks, preserving inline formatting and lists:
+
+[source,asciidoc]
+----
+:::panel
+Hello *world*.
+
+* First item
+* Second item
+:::
+
+After the panel.
+----
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-panel,indent=0]
+----
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-panel-usage,indent=0]
+----
+
+The first body element is an `OpenBlock` containing a paragraph with bold `world` and an unordered list.
+`After the panel.` remains a separate paragraph outside that block.
+An immediately closing `:::` produces an empty `OpenBlock`; a missing closer makes the extension decline, leaving the built-ins to handle the input.
+This minimal recognizer ends at the first exact `:::` line and does not implement nested panel delimiters.
+
+Use `accepted.parseBlocks(from, to)` or `accepted.parseInline(from, to)` for a nonempty strict child range of the accepted input.
+The end index is exclusive: `parseBlocks(1, close)` excludes both panel delimiters.
+These methods use the originating owning parser, scanner, profile and registry rather than constructing another `Parser`.
+The empty-body branch avoids an invalid empty child range.
+The accepted child range must exclude the enclosing match rather than requesting the same range recursively.
+
+WARNING: The block hook receives already preprocessed source.
+It does not establish a raw custom fence that suppresses earlier include expansion or attribute preview.
+Use only the declared parsed-content capability; raw custom block content modes are not supported by this API.
+
+== Recognize a styled literal block
+
+A block attribute line is already consumed when a block registration runs.
+For this input, `input.options().get("")` is `foo`, `input.options().get("myopt")` is `1`, and `input.line(0)` is the opening `....`, not the attribute line:
+
+[source,asciidoc]
+----
+[foo,myopt=1]
+....
+dummy
+....
+
+After the listing.
+----
+
+Register before built-ins so the extension can intercept the built-in literal-block delimiter:
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-foo,indent=0]
+----
+
+[source,java]
+----
+include::{asciidoc-java-examples}/DocumentationExamplesTest.java[tag=extension-foo-usage,indent=0]
+----
+
+The first body element is a `Listing` with value `dummy` and the accepted options, including `myopt=1`.
+HTML renders its body as preformatted text, followed by a separate `After the listing.` paragraph.
+The example preserves `myopt` in the model; it does not assign that application-specific option a built-in rendering behavior.
+Joining body lines instead of calling `parseBlocks` keeps markup such as `*not bold*` literal in the resulting listing.
+The consumed count includes both `....` lines but excludes the preceding attribute line and following paragraph.
+An empty body is supported, while a different style, an unstyled fence or a missing closer makes the extension decline.
+This is literal model construction from preprocessed input, not a way to prevent preprocessing inside a custom raw fence.
+
+== Recognition, effects and lifetime
+
+Recognition uses immutable bounded input and attribute snapshots, not a mutable reader or resolver.
+Lookahead may repeat recognition, and deferred stages may repeat pure inline AST construction.
+Neither callback is an exactly-once effect hook: do not resolve files, publish source callbacks, mutate counters, or perform external effects there.
+A decline leaves the cursor, attributes and source consumption unchanged.
+The parser validates positive bounded consumption, strict child ranges and inline-only output.
+A selected builder failure propagates instead of silently trying another registration.
+Accepted capabilities expire in `finally`, including when the builder fails; never retain them for later calls.
+Java extensions are trusted application code, not a sandbox against arbitrary side effects or nontermination.
+
+== Protected fields and deferred rendering
+
+MACROS recognition can inspect the typed remaining source view from outside an opaque interval.
+It cannot begin inside a protected interval or consume only part of one.
+For a custom macro with protected target or label content, use `macroFields` with explicit ordered field ranges and RAW, PARSED or UNUSED modes.
+Every consumed opaque origin must belong to exactly one complete declared field.
+UNUSED requires a real processor contract that ignores that field; it is not permission to discard arbitrary hidden content or effects.
+The existing ordered execution tape and slot cursor retain these origins.
+An HTML renderer can consume a declared registered field through `writeRegisteredField(macro, key)`; UNUSED fields cannot be rendered.
+
+Originating lexical bindings also follow parsed BODY programs, selected fields, pass content, labels and footnotes.
+Deferred parsing therefore uses the originating registry, scanner and syntax profile without retaining a live reader, resolver or invocation attribute environment.
+Built-in option projections preserve that private provenance behind ordinary visible map entries.
+A generic `Map.copyOf` or `new HashMap` copy deliberately loses private provenance and is not a lossless clone of an executable parsed model.
+Manually constructed models keep their default lexical fallback behavior.
+
+== Rendering and compatibility
+
+Extensions produce the existing sealed model elements; no new public AST subtype or record component is required.
+Use the existing visitor or renderer subclass hooks when a custom Macro needs application-specific output.
+Parser registration does not introduce another renderer SPI or promise identical output across unrelated backends.
+Supported public Parser dispatch, source listeners, resolvers and protected renderer/scanner hooks remain available.

@@ -1,0 +1,231 @@
+////
+Copyright (c) 2020 - present - Yupiik SAS - https://www.yupiik.com
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
+////
+= Regex
+:minisite-index: 600
+:minisite-index-title: Regex
+:minisite-index-icon: bolt
+:minisite-index-description: Compile-time regular expressions for Java 17.
+:minisite-nav-next-label: Regex internals
+:minisite-nav-next-link: regex-internals.html
+
+`regex-api` and `regex-compiler-processor` turn regular expressions declared in Java interfaces into implementations generated at compile time, in the spirit of the https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-source-generators[.NET regular expression source generators].
+Declare a pattern with `@GeneratedPattern`, then use the generated implementation to validate values, find matches, capture groups, split text or replace matches.
+
+IMPORTANT: This module is experimental and has not established full `Pattern` semantic parity or benchmarked performance guarantees yet.
+Compiling a pattern does not prove equivalence for every matcher option; test the patterns and options your application uses.
+
+== Setup
+
+Use the same version for `regex-api` and `regex-compiler-processor`.
+The API is an application dependency; the processor is needed only during compilation.
+Building the regex modules from source requires JDK 21 or newer.
+The configurations below use JDK 21 to compile applications targeting Java 17.
+
+=== Maven
+
+Define the `yupiik-regex.version` property in your POM or parent POM with the published version you intend to use.
+Define `maven-compiler-plugin.version` with the Maven Compiler Plugin 3.x version used by your project.
+Add the API dependency and configure the processor path:
+
+[source,xml]
+----
+<dependencies>
+  <dependency>
+    <groupId>io.yupiik.regex</groupId>
+    <artifactId>regex-api</artifactId>
+    <version>${yupiik-regex.version}</version>
+  </dependency>
+</dependencies>
+
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <version>${maven-compiler-plugin.version}</version>
+      <configuration>
+        <release>17</release>
+        <proc>full</proc>
+        <annotationProcessorPaths>
+          <path>
+            <groupId>io.yupiik.regex</groupId>
+            <artifactId>regex-compiler-processor</artifactId>
+            <version>${yupiik-regex.version}</version>
+          </path>
+        </annotationProcessorPaths>
+      </configuration>
+    </plugin>
+  </plugins>
+</build>
+----
+
+Run Maven with JDK 21 or newer and compile the project normally.
+The processor generates the implementation and the compiler compiles it in the same compilation.
+If the compiler already declares other annotation processors, append this processor path rather than replacing them.
+
+=== Gradle
+
+Define `yupiik-regex.version` in `gradle.properties` with the published version you intend to use.
+In a Groovy `build.gradle`, configure the Java toolchain and the dedicated `annotationProcessor` dependency:
+
+[source,groovy]
+----
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def regexVersion = providers.gradleProperty('yupiik-regex.version').get()
+
+dependencies {
+    implementation "io.yupiik.regex:regex-api:${regexVersion}"
+    annotationProcessor "io.yupiik.regex:regex-compiler-processor:${regexVersion}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+----
+
+Use a Gradle version compatible with the selected JDK and make the toolchain available to Gradle.
+The Java plugin runs the processor during Java compilation; do not put the processor on the application's runtime classpath.
+
+=== Runtime requirements
+
+[options="header"]
+|===
+|Feature |Java 17 to 20 |Java 21 or newer
+|Ordinary matching, groups, regions, replacements, splitting and predicates |Supported |Supported
+|`splitWithDelimiters()` and named-group snapshots |Supported |Supported
+|Grapheme matching with `\X` and `\b{g}` |Requires Java 21 |Supported
+|Emoji and extended-pictographic properties |Requires Java 21 |Supported
+|===
+
+Evaluating an emoji or pictographic predicate on Java 17 to 20 throws `UnsupportedOperationException`.
+Grapheme operations also check for Java 21 or newer before segmentation.
+Use the published API JAR at runtime rather than a loose classes directory so that its Java-version-specific support is selected correctly.
+Unicode properties, named character escapes and grapheme rules follow the running JDK's Unicode database rather than a fixed bundled version.
+
+== Declaring patterns
+
+Declare patterns in an interface, one annotated method per pattern:
+
+[source,java]
+----
+include::{regex-examples}/ContactPatterns.java[tag=declaration,indent=0]
+----
+
+`ContactPatternsImpl` is generated in the same package and exposes an `INSTANCE` constant.
+The interface can reference that constant in the same compilation, as shown above, with no reflective lookup.
+Declare a non-generic interface accessible from its package, including all its enclosing types.
+Neither the interface nor any enclosing type may be private.
+Accessible nested interfaces are supported: `Outer.Inner` generates the top-level class `Outer_InnerImpl` in the same package.
+
+Choose the method signature according to how you use the pattern:
+
+* A method taking no parameters and returning `Regex` provides matching, searching, splitting, replacements and predicates.
+* A method returning `boolean` takes exactly one `CharSequence` or `String` and validates the whole input, not a substring, without constructing a matcher.
+
+The `@GeneratedPattern` annotation is source-retained and is not needed at runtime.
+Do not edit generated implementations; they are regenerated at each compilation.
+With Maven, generated source is normally under `target/generated-sources/annotations`.
+
+== Using patterns
+
+A `Regex` is immutable and thread safe, so it can live in a `static final` field or in your dependency injection container.
+A `Matcher` is stateful and must not be shared between threads.
+
+[source,java]
+----
+include::{regex-examples}/Examples.java[tag=usage,indent=0]
+----
+
+The API follows the `java.util.regex` style without extending the JRE regex classes.
+A `Regex` exposes `matcher`, `matches`, `split`, `splitAsStream`, `splitWithDelimiters`, `asPredicate`, `asMatchPredicate`, `namedGroups` and `groupCount`.
+Use `matches()` for whole-input validation and `find()` to search for successive matches.
+Matchers support groups, regions, transparent and anchoring bounds, replacements, match-result snapshots, `hitEnd()` and `requireEnd()`.
+`\G` refers to the previous successful match end, starting at the region start after reset.
+
+== Flags
+
+Use enum values from `io.yupiik.regex.api.RegexFlags`, not integer `java.util.regex.Pattern` constants.
+Use a single value or an array in `@GeneratedPattern`, for example `flags = {RegexFlags.CASE_INSENSITIVE, RegexFlags.DOTALL}`.
+`Regex.flags()` returns an immutable set of the declared flags.
+
+[options="header"]
+|===
+|Constant |Effect
+|`UNIX_LINES` |Only `\n` is a line terminator for `.`, `^` and `$`.
+|`CASE_INSENSITIVE` |Case insensitive matching, ASCII only unless `UNICODE_CASE` is set.
+|`COMMENTS` |Whitespace and `#` comments are ignored in the pattern.
+|`MULTILINE` |`^` and `$` also match at the beginning and the end of a line.
+|`LITERAL` |The pattern is matched literally.
+|`DOTALL` |`.` also matches line terminators.
+|`UNICODE_CASE` |Case insensitive matching over Unicode.
+|`UNICODE_CHARACTER_CLASS` |`\d`, `\w` and `\s` are Unicode aware.
+|===
+
+== Limitations and matching behavior
+
+* *Patterns known only at runtime are not supported.*
+There is no `Regex.compile(String)`; use `java.util.regex` when the pattern is a runtime value.
+* *Canonical equivalence is not supported yet.*
+* *Grapheme matching and emoji/pictographic properties require Java 21 or newer.*
+`\X` and `\b{g}` follow the host JDK's extended-grapheme segmentation.
+Supported properties are `\p{IsEmoji}`, `\p{IsEmoji_Presentation}`, `\p{IsEmoji_Modifier}`, `\p{IsEmoji_Modifier_Base}`, `\p{IsEmoji_Component}` and `\p{IsExtended_Pictographic}`, together with their `\P{...}` negations and character-class intersections.
+These classify individual code points, not whole emoji sequences; use `\X` for an extended grapheme cluster.
+Emoji and extended-pictographic properties are distinct: a digit such as `1` has the Emoji property but not the Extended_Pictographic property.
+
+Lookbehind assertions can have fixed, bounded-variable or unbounded lengths, for example `(?<=foo)`, `(?<=a{1,3})` and `(?<=a*)`.
+Unbounded lookbehind can scan the entire preceding region and should be used with care.
+Numeric back references can refer to later groups; an undefined or not-yet-participating group does not match.
+Named back references must refer to an earlier named group.
+Default word boundaries follow the host JDK's pre-Java-19 or Java-19-and-later convention; `UNICODE_CHARACTER_CLASS` selects Unicode word boundaries explicitly.
+
+Unsupported constructs fail compilation instead of delegating to a runtime regex engine.
+Generated matching can still backtrack exponentially on ambiguous patterns, and sufficiently deep patterns or inputs can exhaust the Java stack.
+Compilation is not protection against pathological inputs.
+Benchmark the actual pattern and workload before assuming a speedup over the JDK.
+
+== Troubleshooting
+
+`ContactPatternsImpl` cannot be resolved::
+Check the `annotationProcessorPaths` configuration in Maven or the `annotationProcessor` dependency in Gradle, and enable annotation processing in your IDE.
+On JDK 23 or newer, do not rely on implicit processor discovery from the ordinary classpath; configure the processor explicitly as above.
+
+A pattern fails the build::
+The processor validates patterns during compilation and reports the offset of the offending character with a caret under it.
+Adding only `regex-api` does not run this validation or generate implementations.
+
+`Cannot find symbol: RegexFlags`::
+Import `io.yupiik.regex.api.RegexFlags` and use its values instead of integer JDK pattern flags.
+
+Changing the generated implementation name::
+Pass `-Aregex.implSuffix=Impl` to the Java compiler to select the implementation suffix, replacing `Impl` with your desired suffix.
+Update the interface's `INSTANCE` initializer to reference the resulting class name.
+
+== Compile-time design
+
+The annotation processor emits Java matching code specialized for each declared pattern, which is then compiled with your application.
+Generated implementations do not parse patterns at runtime or call `java.util.regex`; they use the shared `regex-api` contracts and helpers.
+Generated source can be read and debugged like other Java source.
+
+Next: xref:regex-internals.adoc[Regex internals] explains generated methods, runtime helpers, multi-release packaging, tests and performance methodology.

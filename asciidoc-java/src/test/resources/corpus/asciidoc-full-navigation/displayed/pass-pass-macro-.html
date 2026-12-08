@@ -1,0 +1,18 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">pass:[content like #{variable} passed directly to the output] followed by normal content.
+
+content with only select substitutions applied: pass:c,a[__&lt;{email}&gt;__]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">A +word+, a +sequence of words+, or ++char++acters that are escaped from formatting.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">A word or phrase between single pluses, such as +/document/{id}+, is not substituted.
+However, the special characters +&lt;+ and +&gt;+ are still escaped in the output.
+
+You can also escape formatting marks, like +``+.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">Text formatting is not applied to a link target if it is surrounded by double pluses.
+For example, link:++https://example.org/now_this__link_works.html++[].
+
+You can also escape formatting marks, like all-natural++*++.
+
+An attribute reference within a word, such as dev++{conf}++, is not replaced.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The text +++&lt;del&gt;strike this&lt;/del&gt;+++ is marked as deleted.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The text pass:[&lt;del&gt;strike this&lt;/del&gt;] is marked as deleted.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The text pass:q[&lt;del&gt;strike *this*&lt;/del&gt;] is marked as deleted.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">The text pass:q,a[&lt;del&gt;strike _{docname}_&lt;/del&gt;] is marked as deleted.</code></pre>
