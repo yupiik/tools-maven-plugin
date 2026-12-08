@@ -1,0 +1,4 @@
+[source,ruby]
+----
+include::core.rb[tags=timings;parse]
+----

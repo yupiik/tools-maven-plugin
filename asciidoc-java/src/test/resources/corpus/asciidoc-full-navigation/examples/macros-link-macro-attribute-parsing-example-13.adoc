@@ -1,0 +1,1 @@
+link:post.html[My Post,opts=nofollow]

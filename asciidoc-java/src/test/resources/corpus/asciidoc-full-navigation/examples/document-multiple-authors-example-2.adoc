@@ -1,0 +1,2 @@
+= The Intrepid Chronicles
+Kismet R. Lee <kismet@asciidoctor.org>; B. Steppenwolf; Pax Draeke <pax@asciidoctor.org>

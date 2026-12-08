@@ -1,0 +1,6 @@
+:a: yes
+
+:!a:
+
+ifdef::a[SET]
+ifndef::a[UNSET]

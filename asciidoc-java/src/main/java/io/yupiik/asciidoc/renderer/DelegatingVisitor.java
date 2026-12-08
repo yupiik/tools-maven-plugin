@@ -24,12 +24,16 @@ import io.yupiik.asciidoc.model.ConditionalBlock;
 import io.yupiik.asciidoc.model.DescriptionList;
 import io.yupiik.asciidoc.model.Document;
 import io.yupiik.asciidoc.model.Element;
+import io.yupiik.asciidoc.model.FloatingTitle;
 import io.yupiik.asciidoc.model.Header;
+import io.yupiik.asciidoc.model.HorizontalRule;
 import io.yupiik.asciidoc.model.LineBreak;
 import io.yupiik.asciidoc.model.Link;
+import io.yupiik.asciidoc.model.Listing;
 import io.yupiik.asciidoc.model.Macro;
 import io.yupiik.asciidoc.model.OpenBlock;
 import io.yupiik.asciidoc.model.OrderedList;
+import io.yupiik.asciidoc.model.PageBreak;
 import io.yupiik.asciidoc.model.Paragraph;
 import io.yupiik.asciidoc.model.PassthroughBlock;
 import io.yupiik.asciidoc.model.Quote;
@@ -94,6 +98,26 @@ public class DelegatingVisitor<T> implements Visitor<T> {
     @Override
     public void visitLineBreak(final LineBreak element) {
         delegate.visitLineBreak(element);
+    }
+
+    @Override
+    public void visitPageBreak(final PageBreak element) {
+        delegate.visitPageBreak(element);
+    }
+
+    @Override
+    public void visitListing(final Listing element) {
+        delegate.visitListing(element);
+    }
+
+    @Override
+    public void visitHorizontalRule(final HorizontalRule element) {
+        delegate.visitHorizontalRule(element);
+    }
+
+    @Override
+    public void visitFloatingTitle(final FloatingTitle element) {
+        delegate.visitFloatingTitle(element);
     }
 
     @Override

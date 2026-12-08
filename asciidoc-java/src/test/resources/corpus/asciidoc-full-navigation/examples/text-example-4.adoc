@@ -1,0 +1,1 @@
+The man page, short for **man**ual page, is a form of software documentation.

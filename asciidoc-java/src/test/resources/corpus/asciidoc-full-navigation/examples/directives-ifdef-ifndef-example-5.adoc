@@ -1,0 +1,3 @@
+ifndef::env-github[]
+This content is not shown on GitHub.
+endif::[]

@@ -1,0 +1,74 @@
+property	resolved-value	origin
+amqp.image	quay.io/arkmq-org/arkmq-org-broker:artemis.2.57.0	build-parent/pom.xml#/project/properties/amqp.image
+apicurio-registry.image	quay.io/apicurio/apicurio-registry:3.3.1	build-parent/pom.xml#/project/properties/apicurio-registry.image
+db2.default.version	12.1	build-parent/pom.xml#/project/properties/db2.default.version
+db2.image	icr.io/db2_community/db2:12.1.5.0	build-parent/pom.xml#/project/properties/db2.image
+db2.version	12.1	build-parent/pom.xml#/project/properties/db2.version
+elasticsearch-server.version	9.5.7	build-parent/pom.xml#/project/properties/elasticsearch-server.version
+elasticsearch.image	docker.io/elastic/elasticsearch:9.5.7	build-parent/pom.xml#/project/properties/elasticsearch.image
+gcf-invoker.version	2.0.2	build-parent/pom.xml#/project/properties/gcf-invoker.version
+graal-community.image-tag-for-documentation	jdk-25	docs/pom.xml#/project/properties/graal-community.image-tag-for-documentation
+graal-community.tag-for-documentation	jdk25	docs/pom.xml#/project/properties/graal-community.tag-for-documentation
+graal-community.version-for-documentation	for JDK 25	docs/pom.xml#/project/properties/graal-community.version-for-documentation
+gradle-wrapper.version	9.9.0	build-parent/pom.xml#/project/properties/gradle-wrapper.version
+grpc.version	1.81.0	pom.xml#/project/properties/grpc.version
+hibernate-orm.majorVersion	8	docs/pom.xml#parse-version-hibernate-orm; numeric major of hibernate-orm.version
+hibernate-orm.minorVersion	0	docs/pom.xml#parse-version-hibernate-orm; numeric minor of hibernate-orm.version
+hibernate-orm.version	8.0.0.CR2	pom.xml#/project/properties/hibernate-orm.version
+hibernate-search.majorVersion	9	docs/pom.xml#parse-version-hibernate-search; numeric major of hibernate-search.version
+hibernate-search.minorVersion	0	docs/pom.xml#parse-version-hibernate-search; numeric minor of hibernate-search.version
+hibernate-search.version	9.0.0.CR1	pom.xml#/project/properties/hibernate-search.version
+hibernate-validator.majorVersion	9	docs/pom.xml#parse-version-hibernate-validator; numeric major of hibernate-validator.version
+hibernate-validator.minorVersion	2	docs/pom.xml#parse-version-hibernate-validator; numeric minor of hibernate-validator.version
+hibernate-validator.version	9.2.0.Final	pom.xml#/project/properties/hibernate-validator.version
+infinispan.image	quay.io/infinispan/server:latest	build-parent/pom.xml#/project/properties/infinispan.image
+infinispan.protostream.version	6.0.7	bom/application/pom.xml#/project/properties/infinispan.protostream.version
+infinispan.version	16.0.15	bom/application/pom.xml#/project/properties/infinispan.version
+jakarta-data.majorVersion	1	docs/pom.xml#parse-version-jakarta-data; numeric major of jakarta.data-api.version
+jakarta-data.minorVersion	1	docs/pom.xml#parse-version-jakarta-data; numeric minor of jakarta.data-api.version
+jakarta-persistence.majorVersion	4	docs/pom.xml#parse-version-jakarta-persistence; numeric major of jakarta.persistence-api.version
+jakarta-persistence.minorVersion	0	docs/pom.xml#parse-version-jakarta-persistence; numeric minor of jakarta.persistence-api.version
+jakarta.data-api.version	1.1.0-M4	pom.xml#/project/properties/jakarta.data-api.version
+jakarta.persistence-api.version	4.0.0-M8	pom.xml#/project/properties/jakarta.persistence-api.version
+jandex-gradle-plugin.version	2.3.0	build-parent/pom.xml#/project/properties/jandex-gradle-plugin.version
+jandex.version	3.6.1	build-parent/pom.xml#/project/properties/jandex.version
+kafka.version	4.2.2	pom.xml#/project/properties/kafka.version
+keycloak.docker.image	quay.io/keycloak/keycloak:26.8.2	build-parent/pom.xml#/project/properties/keycloak.docker.image
+keycloak.server.version	26.8.2	build-parent/pom.xml#/project/properties/keycloak.server.version
+kibana.image	docker.io/elastic/kibana:9.5.7	build-parent/pom.xml#/project/properties/kibana.image
+kotlin.version	2.4.20	build-parent/pom.xml#/project/properties/kotlin.version
+logstash.image	docker.io/elastic/logstash:9.5.7	build-parent/pom.xml#/project/properties/logstash.image
+mandrel.image-tag-for-documentation	jdk-25	docs/pom.xml#/project/properties/mandrel.image-tag-for-documentation
+mariadb.default.version	11.4	build-parent/pom.xml#/project/properties/mariadb.default.version
+mariadb.image	docker.io/library/mariadb:12.3	build-parent/pom.xml#/project/properties/mariadb.image
+mariadb.version	12.3	build-parent/pom.xml#/project/properties/mariadb.version
+maven.compiler.release	21	independent-projects/parent/pom.xml#/project/properties/maven.compiler.release
+minimum-java-version	21	build-parent/pom.xml#/project/properties/minimum-java-version
+mongo.image	docker.io/library/mongo:7.0	build-parent/pom.xml#/project/properties/mongo.image
+mssql.default.version	16	build-parent/pom.xml#/project/properties/mssql.default.version
+mssql.image	mcr.microsoft.com/mssql/server:2025-latest	build-parent/pom.xml#/project/properties/mssql.image
+mssql.image.aarch64	mcr.microsoft.com/azure-sql-edge:latest	build-parent/pom.xml#/project/properties/mssql.image.aarch64
+mysql.default.version	8.4	build-parent/pom.xml#/project/properties/mysql.default.version
+mysql.image	docker.io/library/mysql:9.7	build-parent/pom.xml#/project/properties/mysql.image
+mysql.version	9.7	build-parent/pom.xml#/project/properties/mysql.version
+narayana-lra.image	quay.io/jbosstm/lra-coordinator:latest	build-parent/pom.xml#/project/properties/narayana-lra.image
+opensearch-server.version	3.10.0	build-parent/pom.xml#/project/properties/opensearch-server.version
+opensearch.image	docker.io/opensearchproject/opensearch:3.10.0	build-parent/pom.xml#/project/properties/opensearch.image
+oracle.default.version	23	build-parent/pom.xml#/project/properties/oracle.default.version
+oracle.image	docker.io/gvenzl/oracle-free:23-slim-faststart	build-parent/pom.xml#/project/properties/oracle.image
+oracle.version	23	build-parent/pom.xml#/project/properties/oracle.version
+postgres.default.version	16	build-parent/pom.xml#/project/properties/postgres.default.version
+postgres.image	docker.io/library/postgres:18	build-parent/pom.xml#/project/properties/postgres.image
+postgres.version	18	build-parent/pom.xml#/project/properties/postgres.version
+project.version	999-SNAPSHOT	pom.xml#/project/version
+proposed-maven-version	3.9.16	build-parent/pom.xml#/project/properties/proposed-maven-version
+protoc.version	4.35.1	pom.xml#/project/properties/protoc.version
+pulsar.image	docker.io/apachepulsar/pulsar:3.2.4	build-parent/pom.xml#/project/properties/pulsar.image
+quarkus-base-url	https://github.com/quarkusio/quarkus	docs/pom.xml#/project/properties/quarkus-base-url
+quarkus-home-url	https://quarkus.io	docs/pom.xml#/project/properties/quarkus-home-url
+quickstarts-base-url	https://github.com/quarkusio/quarkus-quickstarts	docs/pom.xml#/project/properties/quickstarts-base-url
+rabbitmq.image	docker.io/library/rabbitmq:3.12-management	build-parent/pom.xml#/project/properties/rabbitmq.image
+recommended-java-version	25	build-parent/pom.xml#/project/properties/recommended-java-version
+redis.image	docker.io/library/redis:8	build-parent/pom.xml#/project/properties/redis.image
+smallrye-fault-tolerance.version	7.1.1	pom.xml#/project/properties/smallrye-fault-tolerance.version
+version.surefire.plugin	3.5.6	independent-projects/parent/pom.xml#/project/properties/version.surefire.plugin

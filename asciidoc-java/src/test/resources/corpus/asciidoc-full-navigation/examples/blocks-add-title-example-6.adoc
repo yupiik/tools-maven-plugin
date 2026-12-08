@@ -1,0 +1,5 @@
+.Block Title
+[caption="Example {counter:my-example-number:A}: "]
+====
+Block content
+====

@@ -1,0 +1,73 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,ruby]
+----
+require 'sinatra' &lt;1&gt;
+
+get '/hi' do &lt;2&gt; &lt;3&gt;
+  "Hello World!"
+end
+----
+&lt;1&gt; Library import
+&lt;2&gt; URL mapping
+&lt;3&gt; Response block</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[,ruby]
+----
+require 'sinatra' &lt;.&gt;
+
+get '/hi' do &lt;.&gt; &lt;.&gt;
+  "Hello World!"
+end
+----
+&lt;.&gt; Library import
+&lt;.&gt; URL mapping
+&lt;.&gt; Response block</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[,ruby]
+----
+require 'asciidoctor' &lt;.&gt;
+
+puts Asciidoctor::VERSION &lt;1&gt;
+
+Asciidoctor.convert_file 'README.adoc' &lt;.&gt;
+----
+&lt;.&gt; The require statement exports the class from the gem to the global scope.
+&lt;.&gt; We can then call methods provided by that class.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">----
+line of code // &lt;1&gt;
+line of code # &lt;2&gt;
+line of code ;; &lt;3&gt;
+line of code &lt;!--4--&gt;
+----
+&lt;1&gt; A callout behind a line comment for C-style languages.
+&lt;2&gt; A callout behind a line comment for Ruby, Python, Perl, etc.
+&lt;3&gt; A callout behind a line comment for Clojure.
+&lt;4&gt; A callout behind a line comment for XML or SGML languages like HTML.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,erlang,line-comment=%]
+----
+-module(hello_world).
+-compile(export_all).
+
+hello() -&gt;
+    io:format("hello world~n"). % &lt;1&gt;
+----
+&lt;1&gt; A callout behind a custom line comment prefix.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,asciidoc,line-comment=]
+----
+-- &lt;1&gt;
+A paragraph in an open block.
+--
+----
+&lt;1&gt; An open block delimiter.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">-- <i class="conum" data-value="1"></i><b>(1)</b>
+A paragraph in an open block.
+--</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[source,xml]
+----
+&lt;section&gt;
+  &lt;title&gt;Section Title&lt;/title&gt; &lt;!--1--&gt;
+&lt;/section&gt;
+----
+&lt;1&gt; The section title is required.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Document Title
+:icons: font <i class="conum" data-value="1"></i><b>(1)</b>
+
+NOTE: Asciidoctor supports font-based admonition
+icons, powered by Font Awesome! <i class="conum" data-value="2"></i><b>(2)</b></code></pre>

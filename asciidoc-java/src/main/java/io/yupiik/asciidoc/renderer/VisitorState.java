@@ -28,6 +28,7 @@ import io.yupiik.asciidoc.model.Link;
 import io.yupiik.asciidoc.model.Macro;
 import io.yupiik.asciidoc.model.Revision;
 import io.yupiik.asciidoc.model.Section;
+import io.yupiik.asciidoc.parser.block.DescriptionEntries;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,6 +57,8 @@ public class VisitorState implements Visitor<Void> {
     protected final ConditionalBlock.Context attributes; // document attributes first, then the fallback ones
     protected Document document = EMPTY_DOCUMENT;
     protected final Map<String, String> referenceTexts = new HashMap<>(); // by id, see referenceText(String)
+    private final Map<String, String> sectionTitleIds = new HashMap<>(); // exact resolved title to first destination
+    private final Set<String> definedIds = new HashSet<>(); // explicit ids take precedence over title aliases
     protected final Set<String> referencedIds = new HashSet<>();
     protected final List<TocSection> tocSections = new ArrayList<>(); // in document order, following the rendered conditional branches
     protected Map<Element, String> sectionIds = Map.of(); // by title element, computed by the sibling on first use, see sectionId(Map, Element)
@@ -65,6 +68,7 @@ public class VisitorState implements Visitor<Void> {
     protected final Map<String, Footnote> footnotesById = new HashMap<>();
     protected final Set<String> footnoteLabels = new HashSet<>();
     protected int anonymousFootnotes;
+    private final List<Footnote> headingFootnotes = new ArrayList<>();
 
     /**
      * @param sibling  the readings the index uses (ids, titles, cross reference targets).
@@ -89,6 +93,8 @@ public class VisitorState implements Visitor<Void> {
         indexed = false; // the next read re-indexes the new document
         indexedBody = null;
         referenceTexts.clear();
+        sectionTitleIds.clear();
+        definedIds.clear();
         referencedIds.clear();
         tocSections.clear();
         sectionIds = Map.of();
@@ -101,6 +107,7 @@ public class VisitorState implements Visitor<Void> {
      * Forgets the footnotes, as a new document does.
      */
     protected void resetFootnotes() {
+        headingFootnotes.clear();
         footnotes.clear();
         footnotesById.clear();
         footnoteLabels.clear();
@@ -123,6 +130,11 @@ public class VisitorState implements Visitor<Void> {
     protected Body indexedBody = null;
 
     protected void ensureIndexed(final Body body) {
+        // A nested inline/title renderer can read references before any body is registered.
+        // It must retain the unresolved-reference fallback, not index a future body implicitly.
+        if (body == null) {
+            return;
+        }
         // an already-indexed state re-indexes when the body changed (a renderer reuses the state across documents)
         if (indexed && body == indexedBody) {
             return;
@@ -130,15 +142,25 @@ public class VisitorState implements Visitor<Void> {
         indexed = true;
         indexedBody = body;
         referenceTexts.clear();
+        sectionTitleIds.clear();
+        definedIds.clear();
         referencedIds.clear();
         tocSections.clear();
         final var index = new Index();
         index.visitBody(body);
+        for (final var target : Set.copyOf(referencedIds)) {
+            if (!definedIds.contains(target)) {
+                final var destination = sectionTitleIds.get(target);
+                if (destination != null) {
+                    referencedIds.add(destination);
+                }
+            }
+        }
         final var placement = sibling.tocPlacement(context());
         if (placement != null) {
             final int levels = "macro".equals(placement) ? index.tocMacroLevels : sibling.tocLevels(null, context());
             for (final var section : tocSections) {
-                if (section.level() <= levels) {
+                if (section.id() != null && section.level() <= levels) {
                     referencedIds.add(section.id());
                 }
             }
@@ -147,6 +169,9 @@ public class VisitorState implements Visitor<Void> {
 
     @Override
     public void visitBody(final Body body) {
+        if (indexedBody != body) {
+            indexed = false;
+        }
         indexedBody = body; // the walk itself is lazy: it runs on the first read that needs it
     }
 
@@ -190,7 +215,16 @@ public class VisitorState implements Visitor<Void> {
      */
     public String referenceText(final String id) {
         ensureIndexed(indexedBody);
-        return referenceTexts.get(id);
+        return referenceTexts.get(referenceId(id));
+    }
+
+    /**
+     * Resolves a local title reference to its actual destination, retaining explicit-id precedence.
+     * File references are left unchanged by the consumer; no slug is guessed for an unknown title.
+     */
+    public String referenceId(final String id) {
+        ensureIndexed(indexedBody);
+        return definedIds.contains(id) ? id : sectionTitleIds.getOrDefault(id, id);
     }
 
     /**
@@ -213,9 +247,8 @@ public class VisitorState implements Visitor<Void> {
                 sectionIds = sibling.sectionIds(indexedBody, context());
                 sectionIdsBody = indexedBody;
             }
-            final var id = sectionIds.get(title);
-            if (id != null) {
-                return id;
+            if (sectionIds.containsKey(title)) {
+                return sectionIds.get(title);
             }
         }
         return sibling.sectionId(options, title, context());
@@ -290,7 +323,18 @@ public class VisitorState implements Visitor<Void> {
      * @return the footnotes with a text, in the order their text was met.
      */
     public List<Footnote> footnotes() {
-        return Collections.unmodifiableList(footnotes);
+        if (headingFootnotes.isEmpty()) {
+            return Collections.unmodifiableList(footnotes);
+        }
+        final var definitions = new ArrayList<>(headingFootnotes);
+        definitions.addAll(footnotes);
+        return Collections.unmodifiableList(definitions);
+    }
+
+    /** Publishes already assigned heading definitions without advancing the body note sequence. */
+    public void publishHeadingFootnotes(final List<Footnote> definitions) {
+        headingFootnotes.clear();
+        headingFootnotes.addAll(definitions);
     }
 
     /**
@@ -349,6 +393,7 @@ public class VisitorState implements Visitor<Void> {
     // walks the body once, separately from the state's own visit methods, so a renderer can delegate element visits to the state
     private final class Index implements Visitor<Void> {
         private int tocMacroLevels;
+        private final List<Element> parents = new ArrayList<>();
 
         @Override
         public ConditionalBlock.Context context() {
@@ -359,12 +404,18 @@ public class VisitorState implements Visitor<Void> {
         public void visitElement(final Element element) {
             final var id = sibling.id(sibling.blockOptions(element));
             if (id != null) {
-                final var text = sibling.referenceText(element);
+                definedIds.add(id);
+                final var text = sibling.referenceText(element, parents);
                 if (text != null && !text.isBlank()) {
                     referenceTexts.putIfAbsent(id, text);
                 }
             }
-            Visitor.super.visitElement(element);
+            parents.add(element);
+            try {
+                Visitor.super.visitElement(element);
+            } finally {
+                parents.remove(parents.size() - 1);
+            }
         }
 
         @Override
@@ -390,16 +441,32 @@ public class VisitorState implements Visitor<Void> {
         public void visitSection(final Section element) {
             final var id = sectionId(element.options(), element.title());
             final var title = sibling.titleText(element.title(), context());
-            referenceTexts.putIfAbsent(id, title);
+            if (id != null) {
+                definedIds.add(id);
+                referenceTexts.putIfAbsent(id, title);
+                sectionTitleIds.putIfAbsent(title, id);
+            }
             tocSections.add(new TocSection(element.level() - 1, id, title));
-            visitElement(element.title());
+            visitHeadingTitle(element.title());
             Visitor.super.visitSection(element);
         }
 
         @Override
         public void visitFloatingTitle(final FloatingTitle element) {
-            referenceTexts.putIfAbsent(sectionId(element.options(), element.title()), sibling.titleText(element.title(), context()));
-            visitElement(element.title());
+            final var id = sectionId(element.options(), element.title());
+            if (id != null) {
+                definedIds.add(id);
+                final var title = sibling.titleText(element.title(), context());
+                referenceTexts.putIfAbsent(id, title);
+                sectionTitleIds.putIfAbsent(title, id);
+            }
+            visitHeadingTitle(element.title());
+        }
+
+        private void visitHeadingTitle(final Element title) {
+            // Follow references in the result of the actual heading execution, never replay its source fields.
+            final var context = context();
+            visitElement(context instanceof VisitorSibling.HeadingContext headings ? headings.resolvedHeading(title) : title);
         }
 
         @Override
@@ -420,8 +487,9 @@ public class VisitorState implements Visitor<Void> {
 
         @Override
         public void visitDescriptionList(final DescriptionList element) {
-            element.children().forEach((term, description) -> { // a term can come without a description
-                visitElement(term);
+            DescriptionEntries.groups(element.children()).forEach(group -> { // a term can come without a description
+                group.terms().forEach(this::visitElement);
+                final var description = group.description();
                 if (description != null) {
                     visitElement(description);
                 }

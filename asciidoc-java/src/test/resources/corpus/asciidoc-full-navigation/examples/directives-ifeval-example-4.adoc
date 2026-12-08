@@ -1,0 +1,16 @@
+ifeval::[2 > 1]
+...
+endif::[]
+
+ifeval::["{backend}" == "html5"]
+...
+endif::[]
+
+ifeval::[{sectnumlevels} == 3]
+...
+endif::[]
+
+// the value of outfilesuffix includes a leading period (e.g., .html)
+ifeval::["{docname}{outfilesuffix}" == "main.html"]
+...
+endif::[]

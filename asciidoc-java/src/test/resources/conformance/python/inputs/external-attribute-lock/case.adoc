@@ -1,0 +1,8 @@
+= Title
+:product: header
+
+{product}
+
+:product: body
+
+{product}

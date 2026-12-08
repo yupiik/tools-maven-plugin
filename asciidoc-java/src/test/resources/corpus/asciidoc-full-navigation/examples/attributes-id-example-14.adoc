@@ -1,0 +1,3 @@
+|===
+|[[my_cell]]The table cell I want to jump to.
+|===

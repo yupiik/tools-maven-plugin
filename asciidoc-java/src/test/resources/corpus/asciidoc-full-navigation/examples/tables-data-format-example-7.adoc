@@ -1,0 +1,5 @@
+[format=dsv,separator=;]
+|===
+a;b;c
+d;e;f
+|===

@@ -1,0 +1,1 @@
+A +word+, a +sequence of words+, or ++char++acters that are escaped from formatting.

@@ -28,6 +28,8 @@ A set of goals at Yupiik colors and easing automation.
 
 IMPORTANT: Documentation is available online at https://yupiik.io/tools-maven-plugin/.
 
+The build also provides `regex-api` and `regex-compiler-processor`, which turn a regular expression into a specialized matcher generated at compile time, see https://yupiik.io/tools-maven-plugin/regex.html.
+
 Plugin definition:
 
 [source,xml]
@@ -45,7 +47,8 @@ TIP: `yupiik-tools-cli` enables to run the slides and minisite tools without mav
 
 IMPORTANT: You can also consult our link:https://yupiik.io/tools-maven-plugin/mojo/yupiik-tools-maven-plugin.html[generated] documentation, which is more complete.
 
-The plugin, like every module of this repository, requires Java 17.
+The plugin requires Java 17 or newer at runtime.
+Building this repository requires JDK 21 or newer because the regex API includes a Java 21 multi-release JAR overlay; its base classes and the parser still target Java 17.
 
 === Git Report
 

@@ -1,0 +1,13 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Main Title: Subtitle</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Main Title: Main Title Continued: Subtitle</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[separator=::]
+= Main Title:: Subtitle</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Main Title:: Subtitle
+:title-separator: ::</code></pre>
+<pre>$ asciidoctor -a title-separator=:: document.adoc</pre>
+<pre class="highlightjs highlight"><code class="language-ruby hljs" data-lang="ruby">title_parts = document.doctitle partition: true
+puts title_parts.title
+puts title_parts.subtitle</code></pre>
+<pre class="highlightjs highlight"><code class="language-ruby hljs" data-lang="ruby">title_parts = document.doctitle partition: '::'
+puts title_parts.title
+puts title_parts.subtitle</code></pre>

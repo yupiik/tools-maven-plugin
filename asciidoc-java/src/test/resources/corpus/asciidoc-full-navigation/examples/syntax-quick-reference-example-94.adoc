@@ -1,0 +1,3 @@
++++<del>strike this</del>+++ is marked as deleted.
+
+pass:[<del>strike this</del>] is also marked as deleted.

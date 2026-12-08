@@ -1,0 +1,8 @@
+= Document Title
+:stem: latexmath
+:eqnums: all
+
+[stem]
+++++
+x = y^2
+++++

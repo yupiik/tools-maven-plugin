@@ -1,0 +1,1 @@
+Click the button with the image:star.png[Star] to favorite the project.

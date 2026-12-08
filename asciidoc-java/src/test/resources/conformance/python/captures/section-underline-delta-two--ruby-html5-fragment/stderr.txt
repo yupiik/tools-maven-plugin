@@ -1,0 +1,1 @@
+asciidoctor: WARNING: case.adoc: line 4: unterminated listing block

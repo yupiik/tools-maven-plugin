@@ -1,0 +1,14 @@
+[cols="m,m"] <i class="conum" data-value="1"></i><b>(1)</b>
+|===
+|Column 1, header row |Column 2, header row <i class="conum" data-value="2"></i><b>(2)</b>
+
+|This content is rendered using a monospace font because the column's specifier includes the `m` operator.
+|This content is rendered using a monospace font because the column's specifier includes the `m` operator.
+
+s|This content is rendered as bold paragraph text because the `s` operator in the cell's specifier overrides the style operator in the column specifier. <i class="conum" data-value="3"></i><b>(3)</b>
+|*This content is rendered using a monospace font because the column's specifier includes the `m` operator.
+It's also bold because it's marked up with the inline syntax for bold formatting.* <i class="conum" data-value="4"></i><b>(4)</b>
+
+d|This content is rendered as regular paragraph text because the `d` operator in the cell's specifier overrides the style operator in the column specifier. <i class="conum" data-value="5"></i><b>(5)</b>
+|This content is rendered using a monospace font because the column's specifier includes the `m` operator.
+|===

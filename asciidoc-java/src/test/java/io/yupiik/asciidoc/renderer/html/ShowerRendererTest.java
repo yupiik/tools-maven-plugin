@@ -35,7 +35,8 @@ class ShowerRendererTest {
                  <section class="sect1" id="_slide">
                   <h2>Slide</h2>
                  <div class="paragraph">
-                <span class="icon"><i class="fa-solid fa-lock"></i></span> text </div>
+                 <p><span class="icon"><i class="fa-solid fa-lock"></i></span> text</p>
+                 </div>
                  </section>
                 """, renderer.result());
     }

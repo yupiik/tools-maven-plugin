@@ -1,0 +1,18 @@
+= Staged Tools quickstart source closure
+
+This supplementary fixture closes the Java-example include in the complete historical Tools parser landing page at commit `2ea33a5d89d7f73ad8e3f7edea3050a9c185288d`.
+The original `corpus/tools` manifest, blocked row and captures remain unchanged as historical evidence.
+The exact page, included Java source and repository license are retained under `inputs/`, with byte digests in `inputs.properties`.
+The included Java file has a `.txt` suffix to prevent accidental source compilation.
+
+The self-contained source is produced by replacing the one declared include with its `quickstart` tag, removing tag-marker lines and the common leading indentation (`indent=0`).
+The test rejects missing, repeated or unknown directives and incomplete/duplicate tags rather than substituting empty input.
+No Maven preaction, network access, site generator or Java-example execution is involved in fixture preparation or ordinary tests.
+
+The Ruby golden is captured independently from that expanded source using the existing pinned Asciidoctor 2.0.26 secure-fragment runner.
+Offline tests verify input digests, exact reconstruction, oracle provenance and retained content.
+Ruby replay is optional under `-Dasciidoc.ruby=true`.
+Candidate comparison is optional under `-Dasciidoc.toolsStaged=report` or `strict`, with `-Dasciidoc.toolsStaged.output` selecting the report directory.
+The strict lane enforces exact fragment equality; it does not silently substitute serialized-tree equality for that contract.
+The first isolated run against the preceding compiled checkpoint records serialized-tree `MATCH` and exact `DIFFERENT`.
+Successful acquisition and replay do not establish candidate parity, complete-site output, generated CLI/goals/YEM coverage or browser fidelity.

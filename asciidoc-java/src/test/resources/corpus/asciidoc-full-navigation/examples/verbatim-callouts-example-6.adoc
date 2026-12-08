@@ -1,0 +1,7 @@
+[source,asciidoc,line-comment=]
+----
+-- <1>
+A paragraph in an open block.
+--
+----
+<1> An open block delimiter.

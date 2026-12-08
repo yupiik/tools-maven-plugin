@@ -1,0 +1,6 @@
+[cols="^4,1"]
+|===
+|This content is horizontally centered.
+|There isn't a horizontal alignment operator on this column's specifier, so the column falls back to the default horizontal alignment.
+Content is left-aligned by default.
+|===

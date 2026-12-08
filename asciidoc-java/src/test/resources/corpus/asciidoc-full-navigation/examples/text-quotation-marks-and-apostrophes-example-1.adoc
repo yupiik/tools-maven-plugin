@@ -1,0 +1,3 @@
+In Ruby, '\n' represents a backslash followed by the letter n.
+Single quotes prevent escape sequences from being interpreted.
+In contrast, "\n" represents a newline.

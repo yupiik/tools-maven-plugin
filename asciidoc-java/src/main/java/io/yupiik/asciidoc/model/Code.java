@@ -35,6 +35,9 @@ public record Code(String value, Map<String, String> options, boolean inline,
      * marker sits on several lines. Computed from {@link #lineCallOuts()} on each call.
      */
     public List<CallOut> callOuts() {
+        if (lineCallOuts.isEmpty()) {
+            return List.of();
+        }
         return lineCallOuts.stream().flatMap(Collection::stream).distinct().toList();
     }
 

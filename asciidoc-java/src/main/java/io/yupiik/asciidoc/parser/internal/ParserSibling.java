@@ -15,6 +15,10 @@
  */
 package io.yupiik.asciidoc.parser.internal;
 
+import io.yupiik.asciidoc.parser.inline.InlineProtection;
+import io.yupiik.regex.api.GeneratedPattern;
+import io.yupiik.regex.api.Regex;
+
 import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -30,8 +34,7 @@ import static java.util.Optional.ofNullable;
  * are instance methods so an extension can override a rule.
  */
 public class ParserSibling {
-    private static final Pattern ATTRIBUTE_DEFINITION = Pattern.compile("^:(?<name>[^\\n\\t:]+):( +(?<value>.+))? *$");
-    private static final Pattern ATTRIBUTE_VALUE = Pattern.compile("\\{(?<name>[^ }]+)}");
+    private static final Regex ATTRIBUTE_VALUE = ParserSiblingPatternsImpl.INSTANCE.attributeValue();
 
     private final Map<String, String> globalAttributes;
     private final TextScanner scanner;
@@ -65,7 +68,8 @@ public class ParserSibling {
         if (!line.startsWith(":")) {
             return null;
         }
-        final var matcher = ATTRIBUTE_DEFINITION.matcher(line);
+        // This supported return type is a JDK Matcher; keep that compatibility boundary native.
+        final var matcher = LegacyPatterns.ATTRIBUTE_DEFINITION.matcher(line);
         return matcher.matches() ? matcher : null;
     }
 
@@ -178,10 +182,10 @@ public class ParserSibling {
         final var unset = unsetAttributeName(rawName);
         if (unset != null) {
             attributes.remove(unset);
-        } else if ((value.startsWith("+") || value.startsWith("-")) && attributes.containsValue(rawName)) { // offset
+        } else if ("leveloffset".equals(rawName) && (value.startsWith("+") || value.startsWith("-")) && attributes.containsKey(rawName)) {
             try {
                 attributes.put(rawName, Integer.toString(Integer.parseInt(attributes.get(rawName)) + Integer.parseInt(value)));
-            } catch (final RuntimeException nfe) { // NumberFormatException mainly
+            } catch (final NumberFormatException nfe) {
                 attributes.put(rawName, value);
             }
         } else {
@@ -218,18 +222,34 @@ public class ParserSibling {
      * @return the value with the references to known attributes substituted.
      */
     public String earlyAttributeReplacement(final String value, final Function<String, String> attributes) {
+        return replaceAttributes(value, attributes, true);
+    }
+
+    /** An explicit attributes stage receives only non-opaque source from its substitution plan. */
+    public String substituteInlineAttributes(final String value, final Function<String, String> attributes) {
+        return replaceAttributes(value, attributes, false);
+    }
+
+    private String replaceAttributes(final String value, final Function<String, String> attributes, final boolean protectPassthroughs) {
         if (!value.contains("{")) {
             return value;
         }
         final var matcher = ATTRIBUTE_VALUE.matcher(value);
-        final var passthroughs = scanner.codeSpanPassthroughs(value);
+        final var passthroughs = protectPassthroughs ? InlineProtection.attributeProtection(value, scanner) : null;
         StringBuilder out = null;
         int copied = 0;
-        while (matcher.find()) {
-            if (passthroughs != null && passthroughs.get(matcher.start())) { // `+{name}+` is kept as written
+        TextScanner.AttributeReference reference;
+        int next = 0;
+        while ((reference = scanner.nextAttributeReference(value, next)) != null) {
+            next = reference.end();
+            // Preserve the Matcher-based extension hook, but bound regex work to one complete candidate.
+            if (!matcher.region(reference.start(), reference.end()).matches()) {
                 continue;
             }
-            final var escaped = escapedReferenceName(value, matcher);
+            if (passthroughs != null && passthroughs.get(matcher.start())) { // +{name}+, including inside code, stays literal
+                continue;
+            }
+            final var escaped = escapedReference(value, matcher);
             if (escaped != null) {
                 if (matcher.group("name").endsWith("\\")) { // {name\\} becomes \\{name}, the form the inline parser reads
                     if (out == null) {
@@ -270,8 +290,15 @@ public class ParserSibling {
         final var matcher = ATTRIBUTE_VALUE.matcher(value);
         StringBuilder out = null;
         int copied = 0;
-        while (matcher.find()) {
-            final var name = escapedReferenceName(value, matcher);
+        TextScanner.AttributeReference reference;
+        int next = 0;
+        while ((reference = scanner.nextAttributeReference(value, next)) != null) {
+            next = reference.end();
+            // Preserve the Matcher-based extension hook, but bound regex work to one complete candidate.
+            if (!matcher.region(reference.start(), reference.end()).matches()) {
+                continue;
+            }
+            final var name = escapedReference(value, matcher);
             if (name != null) {
                 if (out == null) {
                     out = new StringBuilder(value.length());
@@ -282,6 +309,26 @@ public class ParserSibling {
             }
         }
         return out == null ? value : out.append(value, copied, value.length()).toString();
+    }
+
+    private String escapedReference(final String value, final io.yupiik.regex.api.Matcher matcher) {
+        if (getClass() != ParserSibling.class) {
+            // Do not bypass the existing virtual Matcher-based hook on custom siblings.
+            final var legacy = LegacyPatterns.ATTRIBUTE_VALUE.matcher(value);
+            legacy.region(matcher.regionStart(), matcher.regionEnd());
+            if (!legacy.matches()) {
+                throw new IllegalStateException("Attribute reference matcher disagreement");
+            }
+            return escapedReferenceName(value, legacy);
+        }
+        final var name = matcher.group("name");
+        final boolean escapedStart = scanner.isEscaped(value, matcher.start());
+        final boolean escapedEnd = name.endsWith("\\");
+        if (!escapedStart && !escapedEnd) {
+            return null;
+        }
+        final var plainName = escapedEnd ? name.substring(0, name.length() - 1) : name;
+        return scanner.isAttributeReferenceName(plainName) ? plainName : null;
     }
 
     // as asciidoctor AttributeReferenceRx: (\\)?{name(\\)?} with a name made of word characters and '-', escaped by either backslash
@@ -295,4 +342,15 @@ public class ParserSibling {
         final var plainName = escapedEnd ? name.substring(0, name.length() - 1) : name;
         return scanner.isAttributeReferenceName(plainName) ? plainName : null;
     }
+
+    private static final class LegacyPatterns {
+        private static final Pattern ATTRIBUTE_DEFINITION = Pattern.compile("^:(?<name>[^\\n\\t:]+):([ \\t]+(?<value>.+))?[ \\t]*$");
+        private static final Pattern ATTRIBUTE_VALUE = Pattern.compile("\\{(?<name>[^ }]+)}");
+    }
+}
+
+// Package access allows the annotation processor to implement this declaration.
+interface ParserSiblingPatterns {
+    @GeneratedPattern("\\{(?<name>[^ }]+)}")
+    Regex attributeValue();
 }

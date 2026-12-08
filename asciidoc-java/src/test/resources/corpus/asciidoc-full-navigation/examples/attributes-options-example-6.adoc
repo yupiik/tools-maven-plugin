@@ -1,0 +1,8 @@
+[cols=2*~,opts="header,footer,autowidth"]
+|===
+|Cell A1 |Cell B1
+
+|Cell A2 |Cell B2
+
+|Cell A3 |Cell B3
+|===

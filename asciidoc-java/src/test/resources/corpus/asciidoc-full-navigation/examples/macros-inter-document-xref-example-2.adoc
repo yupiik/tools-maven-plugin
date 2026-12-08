@@ -1,0 +1,1 @@
+Refer to link:document-b.html#section-b[Section B] for more information.

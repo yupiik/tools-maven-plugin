@@ -1,0 +1,61 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="^4,1"]
+|===
+|This content is horizontally centered.
+|There isn't a horizontal alignment operator on this column's specifier, so the column falls back to the default horizontal alignment.
+Content is left-aligned by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="2*^",options=header]
+|===
+|Column name
+|Column name
+
+|This content is horizontally centered.
+|This content is also horizontally centered.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="&gt;4,1"]
+|===
+|This content is aligned to the right side of the column.
+|There isn't a horizontal alignment operator on this column's specifier, so the column falls back to the default horizontal alignment.
+Content is left-aligned by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="2*&gt;",options=header]
+|===
+|Column name
+|Column name
+
+|This content is aligned to the right side of the column.
+|This content is also aligned to the right side of the column.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols=".&gt;2,1"]
+|===
+|This content is vertically aligned to the bottom of the cell.
+|There isn't a vertical alignment operator on this column's specifier, so the column falls back to the default vertical alignment.
+Content is top-aligned by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols=".^2,1"]
+|===
+|This content is centered vertically in the cell.
+|There isn't a vertical alignment operator on this column's specifier, so the column falls back to the default vertical alignment.
+Content is top-aligned by default.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="2*.^",options=header]
+|===
+|Column name
+|Column name
+
+|This content is vertically centered.
+|This content is also vertically centered.
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[cols="^.&gt;2,1,&gt;.^1"]
+|===
+|Column name |Column name |Column name
+
+|This content is centered horizontally and aligned to the bottom
+of the cell.
+|There aren't any alignment operators on this column's specifier,
+so the column falls back to the default alignments.
+The default horizontal alignment is left-aligned.
+The default vertical alignment is top-aligned.
+|This content is aligned to the right side of the cell and
+centered vertically.
+|===</code></pre>

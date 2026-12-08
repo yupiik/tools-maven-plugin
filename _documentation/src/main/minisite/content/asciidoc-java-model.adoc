@@ -9,13 +9,41 @@ This page is for the developer who reads the model, extends a renderer or writes
 
 `Parser.parse` returns a `Document`: a `Header` (the title, the authors, the revision and the attribute entries) and a `Body`, the list of its elements.
 Every element is a record of `io.yupiik.asciidoc.model` implementing `Element`: `Section`, `Paragraph`, `Text`, `Code`, `Listing`, `Link`, `Macro`, `Anchor`, `UnOrderedList`, `OrderedList`, `DescriptionList`, `Table`, `Admonition`, `Quote`, `OpenBlock`, `PassthroughBlock`, `ConditionalBlock`, `FloatingTitle`, `Attribute`, `LineBreak`, `PageBreak` and `HorizontalRule`. `Author` and `Revision` belong to the `Header`, and a `CallOut` holds the number and the text of one callout of a `Code` block.
-A record carries data only: the parser reads the source once, and the renderers read the model without parsing again.
-A styled run of plain text, `*bold* text`, gives `Text` elements that carry the style. A run that also holds a link, a cross reference, code, a styled text or another element, `*see link:https://a.io[the site] now*`, gives a `Paragraph` inside the line whose options hold the name of the style as a key, `BOLD` (a `Text.Style` name, with an ignored value); the style applies to all its children, as in Asciidoctor's `<strong>see <a href="https://a.io">the site</a> now</strong>`, and `VisitorSibling.spanStyles` reads it, in the order of `Text.Style.VALUES`.
+A record carries the public model data; attribute nodes can defer evaluation until rendering.
+Selected paragraph, listing, literal and passthrough substitutions retain an internal execution program, while some renderer paths still parse inline fields.
+Block fields, protected inline fields and parsed layout can carry independent immutable provenance behind their ordinary option maps.
+Equal visible maps do not therefore imply identical parsed-source provenance; a generic map copy is not a lossless clone of an executable parsed model.
+A styled run of plain text, `*bold* text`, gives `Text` elements that carry the style. A run that also holds a link, a cross reference, code, a styled text or another element, `*see link:https://a.io[the site] now*`, gives a `Paragraph` inside the line whose options hold the name of the style as a key, `BOLD` (a `Text.Style` name, with an ignored value); the style applies to all its children, as in Asciidoctor's `+<strong>see <a href="https://a.io">the site</a> now</strong>+`, and `VisitorSibling.spanStyles` reads it, in the order of `Text.Style.VALUES`.
 For example a `Table` holds its rows, its attributes and, read from `cols`, the specifier of each column (`Table.ColumnSpec`: the multiplier, the alignments, the width and the style letter, as written), and `Table.column(index)` gives the specifier of a column, a multiplier covering as many columns; a `Table` built with the two-argument constructor has no column specifiers and renders as a table without `cols`.
 Includes are resolved by the parser, so the model holds the included elements and never an `include` macro.
-Conditionals are evaluated by the parser before it reads the lines, as Asciidoctor's preprocessor does, so the model holds the elements of the branch that holds; a directive inside a line, `text ifdef::name[shown] more`, stays a `ConditionalBlock`, and a renderer writes the branch of a `ConditionalBlock` that holds for the attributes it knows.
+Whole-line conditionals are evaluated in the source stream, so parsed models hold the retained branch elements rather than an executable directive found inside ordinary paragraph text.
+Text such as `text ifdef::name[shown] more` remains literal, and a selected single-line conditional body is not recursively preprocessed.
+Manually constructed `ConditionalBlock` records remain supported; visitors and renderers evaluate those explicit model nodes against their context.
 
-TIP: A `Document` and the parser are thread safe, a renderer is not; see the xref:asciidoc-java.adoc#_quick_start[quick start] for how to reuse each renderer.
+TIP: The parser can be reused with independent invocation contexts, and parsed models can be shared without mutating their collections; shared resolvers and listeners must satisfy the application's concurrency requirements.
+Renderers are not thread safe; see the xref:asciidoc-java.adoc#_quick_start[quick start] for reuse rules.
+
+== Parsing components and public routing
+
+`Parser` remains subclassable and routes its public document, header and body overloads through their virtual entry points.
+It assembles reusable header, block, inline, include and table components rather than implementing their grammar itself.
+Invocation-owned `ParsingContext` carries source and attribute state; lexical contexts cannot read source, resolve includes or invoke block productions.
+`BlockEngine` directly owns the recursive block and paragraph productions; include, table-cell and lexical collaborators hold their concrete owning components rather than forwarding grammar interfaces.
+Register application block or inline syntax through the immutable per-Parser registry described in xref:asciidoc-java-extensions.adoc[Parser extensions].
+There is no facade hook bridge between the grammar components and `Parser`.
+Use resolver and source-listener APIs for includes and source reporting; the removed protected parsing helpers are not extension points.
+
+== Description entries and copied models
+
+The public `DescriptionList` record still exposes `Map<Element, Element>`.
+Parsed description lists additionally retain an immutable ordered entry sequence so built-in visitors and renderers can traverse repeated equal terms without losing their descriptions.
+They also retain lexical groups of terms sharing one description; each original term is visited, while its group's shared answer is visited and indexed once.
+An ordinary manually constructed map retains singleton-entry traversal, even when two values refer to the same object.
+The visible map obeys ordinary map contracts: unique keys in `entrySet()`, first-key order and last-value lookup.
+Its equality and hash code, including record equality, compare that visible map rather than hidden entry provenance.
+Copying the map with `Map.copyOf`, `new HashMap` or `putAll` collapses repeated terms and loses the internal sequence and grouping.
+Applications requiring that sequence can traverse the original parsed model through the default visitor instead of rebuilding its map.
+This does not make the public map a lossless representation of every description-list grouping.
 
 == Visiting the model
 
@@ -25,7 +53,8 @@ The HTML and Markdown renderers are visitors whose result is a `String`.
 The renderers call their own `visitX` methods while they walk a document, not the wrapper's, so an override on a `DelegatingVisitor` sees only the elements it is given directly; to change one construct of a renderer, subclass the renderer.
 
 Each construct is rendered by one `visitX` method, so a subclass of a renderer changes a construct everywhere by overriding that method, inside admonitions, lists and tables included.
-The HTML renderer writes the titles of sections, the floating titles, and the link texts and labels that hold markup with a fresh `AsciidoctorLikeHtmlRenderer` from `nested()`, and the entries of the table of contents with a fresh renderer too, so the overrides of a subclass do not apply there.
+The HTML renderer uses `nested()` for nested title and label rendering; override that protected hook when subclass customizations must also apply there.
+Resolved heading values and fragments can be retained for IDs, cross references and table-of-contents entries, rather than replaying their counters or notes for each consumer.
 Both renderers write a macro they have no method for in `onMissingMacro`, see xref:asciidoc-java-html.adoc#_unknown_macros[the HTML renderer] and xref:asciidoc-java-markdown.adoc#_unknown_macros_and_includes[the Markdown renderer]; the Markdown renderer also lets a subclass override `escapeText`, and the HTML renderer takes a `FontHandler` for the classes of an icon, see xref:asciidoc-java-html.adoc#_icons_and_icon_fonts[Icons and icon fonts].
 
 A subclass of the HTML renderer that writes `tooltip:foo[a hint]` as a `span` with a title:
@@ -53,16 +82,19 @@ A visitor of your own can read the model as the HTML and Markdown renderers do, 
 |Keeps the state of a rendering: the attributes of the document then the fallback ones, the text of a cross reference to each id, the ids the document links to, the sections of the table of contents and the footnotes. The renderer calls its `visit` and `visitBody` methods, then queries it while it writes; the state of the HTML renderer extends it with the flags of that output. Before any `visit` it reads the fallback attributes only, so a visitor can render a body alone.
 |===
 
-`new AsciidoctorLikeHtmlRenderer(configuration, sibling)` and `new GithubFlavoredMarkdownRenderer(configuration, sibling)` take a subclass of `VisitorSibling`, whose readings then apply to the renderer, to its state and, for the HTML renderer, to the renderers `nested()` creates for titles and labels; the table of contents renders its titles with the default `VisitorSibling`.
+`new AsciidoctorLikeHtmlRenderer(configuration, sibling)` and `new GithubFlavoredMarkdownRenderer(configuration, sibling)` take a subclass of `VisitorSibling`, whose readings apply to the renderer and its state.
+The HTML renderer shares that configured sibling with nested title/label rendering and table-of-contents consumers.
 
 == Source positions
 
 The model does not keep the source text of the elements.
 To get it, for example to look each paragraph up in a translation file before rendering, register a `SourceListener` in the `ParserContext`.
 The parser calls it for each block-level element with a `SourceSpan`: the file the element was read from (an included file for included elements), its first and last line, and its raw lines before attribute substitution, without the attribute list and title lines preceding it.
-List items, the content of table cells, callouts, description list entries and the content of quote, admonition and open blocks are read from their own reader, so their line numbers are relative to it.
+Nested readers can use coordinates relative to their enclosing block or item; source-stream and origin-mapped table-cell readers retain the physical origins they receive.
 A table cell itself is reported after its content, with the lines of its table from the line of its separator and the text after the separator and the specifier, stripped, as asciidoctor's `Cell#getSource`; a plain text cell is its own content, so the listener gets it twice and a map keeps the cell.
-When a list item, a callout, an admonition block or an `a` cell holds a single paragraph with one child, the model keeps that child, a `Text` for example, and the listener gets the child, not the paragraph.
+For origin-mapped cells, physical coordinates are installed before either callback, not corrected only by the final cell notification.
+The listener receives the retained element after context-sensitive paragraph projection, not a discarded speculative wrapper.
+Delimited admonitions retain paragraph children by default, whereas parsed inline admonitions carry `content-model=simple` to distinguish their bare content.
 The parser evaluates the conditionals before it reads the lines, in the header as in the body, so an element read from the branch that holds keeps its own line numbers and raw lines, nested directive lines included, at any depth.
 
 [source,java]

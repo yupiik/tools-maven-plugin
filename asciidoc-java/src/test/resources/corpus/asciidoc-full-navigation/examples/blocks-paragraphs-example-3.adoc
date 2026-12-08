@@ -1,0 +1,2 @@
+[normal]
+ [.rolename]*main text*footnote:[The footnote.]

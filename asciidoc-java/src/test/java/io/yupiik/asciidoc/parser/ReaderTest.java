@@ -15,6 +15,8 @@
  */
 package io.yupiik.asciidoc.parser;
 
+import io.yupiik.asciidoc.parser.preprocessor.ConditionalParser;
+
 import io.yupiik.asciidoc.parser.internal.ParserSibling;
 import io.yupiik.asciidoc.parser.internal.Reader;
 import io.yupiik.asciidoc.parser.internal.TextScanner;
@@ -41,19 +43,11 @@ class ReaderTest {
     void skipCommentsReturnsBlankLines() {
         final var reader = new Reader(List.of("// foo", "", "////", "multi", "////", "here", "next"));
         assertEquals("", reader.skipComments());
-        assertEquals(Reader.Skipped.LINE_COMMENT.bit(), reader.skipped());
+        assertEquals(Reader.SKIPPED_LINE_COMMENT, reader.skippedBoundaries());
         assertEquals("here", reader.skipComments());
-        assertEquals(Reader.Skipped.COMMENT_BLOCK.bit(), reader.skipped());
+        assertEquals(Reader.SKIPPED_COMMENT_BLOCK, reader.skippedBoundaries());
         assertEquals("next", reader.skipComments());
-        assertEquals(0, reader.skipped());
-        assertNull(reader.skipComments());
-    }
-
-    @Test
-    void skipCommentsClosesAnEmptyCommentBlock() { // the line right after the opening `////` closes it
-        final var reader = new Reader(List.of("////", "////", "x", "////", "y", "////", "z"));
-        assertEquals("x", reader.skipComments());
-        assertEquals("z", reader.skipComments());
+        assertEquals(0, reader.skippedBoundaries());
         assertNull(reader.skipComments());
     }
 
@@ -62,8 +56,16 @@ class ReaderTest {
         final var reader = new Reader(List.of("", "// foo", "", "////", "multi", "////", "here"));
         assertEquals("here", reader.skipCommentsAndEmptyLines());
         assertEquals(
-                Reader.Skipped.BLANK_LINE.bit() | Reader.Skipped.LINE_COMMENT.bit() | Reader.Skipped.COMMENT_BLOCK.bit(),
-                reader.skipped());
+                Reader.SKIPPED_BLANK_LINE | Reader.SKIPPED_LINE_COMMENT | Reader.SKIPPED_COMMENT_BLOCK,
+                reader.skippedBoundaries());
+    }
+
+    @Test
+    void skipCommentsClosesAnEmptyCommentBlock() {
+        final var reader = new Reader(List.of("////", "////", "x", "////", "y", "////", "z"));
+        assertEquals("x", reader.skipComments());
+        assertEquals("z", reader.skipComments());
+        assertNull(reader.skipComments());
     }
 
     @Test
@@ -82,9 +84,9 @@ class ReaderTest {
     @Test
     void skipped() {
         assertSkipped(0, List.of("a +", "b"));
-        assertSkipped(Reader.Skipped.LINE_COMMENT.bit(), List.of("a +", "// one", "// two", "b"));
-        assertSkipped(Reader.Skipped.BLANK_LINE.bit(), List.of("a +", "", "b"));
-        assertSkipped(Reader.Skipped.COMMENT_BLOCK.bit(), List.of("a +", "////", "// inside", "////", "b"));
+        assertSkipped(Reader.SKIPPED_LINE_COMMENT, List.of("a +", "// one", "// two", "b"));
+        assertSkipped(Reader.SKIPPED_BLANK_LINE, List.of("a +", "", "b"));
+        assertSkipped(Reader.SKIPPED_COMMENT_BLOCK, List.of("a +", "////", "// inside", "////", "b"));
     }
 
     @Test
@@ -92,16 +94,16 @@ class ReaderTest {
         final var reader = new Reader(List.of("a", "", "b", "c"));
         assertEquals("a", reader.skipCommentsAndEmptyLines());
         assertEquals("b", reader.skipCommentsAndEmptyLines());
-        assertEquals(Reader.Skipped.BLANK_LINE.bit(), reader.skipped());
+        assertEquals(Reader.SKIPPED_BLANK_LINE, reader.skippedBoundaries());
         assertEquals("c", reader.skipCommentsAndEmptyLines());
-        assertEquals(0, reader.skipped());
+        assertEquals(0, reader.skippedBoundaries());
     }
 
     private void assertSkipped(final int expected, final List<String> lines) {
         final var reader = new Reader(lines);
         assertEquals("a +", reader.nextLine());
         assertEquals("b", reader.skipCommentsAndEmptyLines());
-        assertEquals(expected, reader.skipped());
+        assertEquals(expected, reader.skippedBoundaries());
     }
 
     @Test

@@ -1,0 +1,7 @@
+[cols="1,1",options="header"]
+|===
+|A |B
+2+|wide
+.2+|tall |one
+|two
+|===

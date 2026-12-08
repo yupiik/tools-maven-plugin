@@ -1,0 +1,1 @@
+image::flower.jpg[Flower,640,480,pdfwidth=50%,scaledwidth=50%]

@@ -22,8 +22,9 @@ import java.nio.file.Path;
  *
  * @param file      the file the lines were read from, {@code null} when the parser was given a string or a reader without a path.
  * @param startLine first line of the element, 1-based, counted from the file, or from the enclosing block, list item
- *                  or table cell for an element nested in one. A table cell itself starts on the line of its separator,
- *                  counted as its table is (asciidoctor counts only the lines it keeps).
+ *                  or table cell for an element nested in one. Origin-mapped source and cell readers instead retain
+ *                  their physical source coordinates for nested elements. A table cell itself starts on the line
+ *                  of its separator, counted as its table is (asciidoctor counts only the lines it keeps).
  * @param endLine   last line of the element, 1-based and inclusive, trailing blank lines excluded.
  * @param source    the raw lines of the element joined with a line feed, before attribute substitution,
  *                  without the attribute list and block title lines preceding the element. For a table cell, the text

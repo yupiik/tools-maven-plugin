@@ -1,0 +1,30 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= My book
+
+include::chapter01.adoc[]
+
+include::chapter02.adoc[]
+
+include::chapter03.adoc[]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= My Book
+
+include::chapter01.adoc[leveloffset=+1]
+
+include::chapter02.adoc[leveloffset=+1]
+
+include::chapter03.adoc[leveloffset=+1]</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= My book
+
+:leveloffset: +1
+
+include::chapter01.adoc[]
+
+include::chapter02.adoc[]
+
+include::chapter03.adoc[]
+
+:leveloffset: -1</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">:leveloffset: 1
+
+//includes
+
+:leveloffset: 0</code></pre>

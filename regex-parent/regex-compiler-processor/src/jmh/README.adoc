@@ -1,0 +1,283 @@
+////
+Copyright (c) 2020 - present - Yupiik SAS - https://www.yupiik.com
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+////
+= Regex benchmarks
+
+Building the regex reactor requires JDK 21+ for its multi-release implementation.
+The ordinary warm-matching and cold-start benchmarks can run on JDK 17+ (not a JRE); the AsciiDoc corpus requires JDK 21+ for its grapheme case.
+The existing `regex-benchmarks` profile enables both warm matching and cold startup benchmarks.
+
+== Warm matching
+
+`RegexBenchmark` measures warm matching throughput, not cold startup or end-to-end annotation processing, compilation, and class loading.
+Each thread compiles one annotated interface and obtains its generated `Regex` during trial setup, then closes the compiler result during teardown.
+The generated source is checked for absence of `java.util.regex` delegation.
+The JDK oracle benchmarks call precompiled `java.util.regex.Pattern` instances independently of the generated matcher in their measured methods.
+Setup checks both implementations against the expected boolean results before measurement.
+
+The patterns are `literal`, `[a-z]+` (`letters`), and `literal.*` (`prefix`).
+Inputs cover a whole-input match, no match, and an embedded match (`find` succeeds but `matches` fails).
+Each invocation creates a fresh matcher and performs either one whole-input `matches` or one `find`, not a scan of all matches.
+Returned booleans are consumed by JMH.
+
+== AsciiDoc performance-regression corpus
+
+`AsciiDocRegexBenchmark` preserves a fixed measured corpus of seven patterns at two sizes (`short` and `long`), for 14 parameter cases and two engines per case.
+`AsciiDocPatterns` contains the exact expressions with default flags (no extra flags); the existing test annotation-processing setup generates `AsciiDocPatternsImpl` before execution.
+Both the generated `Regex` and JDK `Pattern` are initialized during trial setup, outside the timed path.
+No runtime compiler harness is needed for this suite.
+
+[cols="1,2",options="header"]
+|===
+|Pattern |Timed operation
+|`integer` |Whole-input `matches`
+|`length` |Whole-input `matches`
+|`attributeDefinition` |Whole-input `matches`
+|`headerMacro` |Whole-input `matches`
+|`attributeReference` |Scan every `find` result
+|`email` |Scan every `find` result
+|`grapheme` |Scan every `find` result
+|===
+
+Each case repeatedly cycles through the same eight strings using `cursor++ & 7`, including matching, nonmatching, and empty inputs.
+The long cases use the original digit, name, and text repetitions; the long grapheme case repeats each short input 24 times.
+Unicode corpus data is represented by escaped literals in the Java source.
+Each invocation uses the fresh-call APIs, not a reused or reset matcher.
+The whole-input operations return `1L` or `0L`; scans start with checksum `1` and fold each match's start and end offsets in order using `31 * checksum + offset`, with Java `long` overflow semantics.
+JMH consumes the returned value; capturing group strings are not materialized in timed code.
+
+Before timing, setup validates every input's whole-input result and the entire `find` sequence, including exhaustion, group count, and every capture's start, end, and nullable text (group zero included).
+It also verifies the timed checksum and resets the cursor.
+Any discrepancy fails setup rather than contributing a timing sample.
+The standalone `main` runs these checks for all 14 cases and prints corpus lengths and find-hit counts without running JMH.
+
+Settings are average time in nanoseconds per invocation, thread-scoped state, three one-second warmup iterations, five one-second measurement iterations, and two forks.
+Each fork appends `-Xms256m -Xmx256m -XX:+UseG1GC`.
+Do not silently change these settings, expressions, flags, corpus, evaluation APIs, or checksum semantics when comparing revisions.
+
+=== Regression acceptance plan
+
+Use the same 14 cases for the candidate generated implementation, the JDK oracle, and the previous generated revision.
+Record exact revisions, JDK vendor/version, JVM arguments, JMH version, OS, CPU, host configuration, and benchmark commands with the raw results.
+Run comparisons on the same host with the same harness and settings, control competing load, and interleave repeated baseline and candidate runs to reduce environmental drift.
+Preserve per-fork and per-iteration data rather than reporting only a pooled mean.
+
+Acceptance requires all of the following, separately for every pattern/size case:
+
+* Zero parity regressions across all inputs, matches, captures, and checksums.
+* No input-length-proportional or match-count-proportional scratch allocation in the generated engine.
+  Inspect generated code and allocation profiles; the two-size corpus alone cannot prove this property for arbitrary inputs.
+* Generated normalized allocation (`gc.alloc.rate.norm`, bytes/op) no greater than the JDK result for the same case, measured using `-prof gc`.
+  A fixed per-call matcher allocation is distinct from scratch allocation growing with input length or match count.
+* A statistically verified generated timing advantage over the JDK, and no timing or allocation regression against the previous generated implementation.
+  Predeclare the statistical comparison, confidence level, practical regression threshold, and multiple-comparison handling for the 14 cases; report effect sizes and confidence intervals, not just point estimates.
+  Overlapping uncertainty, insufficient power, or otherwise inconclusive evidence is not a pass; collect additional independent runs without silently replacing the fixed suite settings.
+
+This is an acceptance plan, not a claim that the current implementation meets it.
+Universal always-faster behavior is not guaranteed: regex structure, input distribution, JDK, and hardware all affect results.
+These are fresh-call measurements on fixed, repeatedly reused eight-string mixes, not all regex performance or a complete AsciiDoc parse/render workload.
+Report results per pattern and size; do not generalize them into an overall engine speedup.
+
+== Fixed character-set replacement microbenchmark
+
+`CharacterSetReplacementBenchmark` compares `matcher(input).replaceAll(" ")` for the title pattern `["\n]`, where the class contains a double quote and LF, not CR.
+It uses three separately reported eight-string corpora: the unchanged production title seeds, a no-match corpus, and a synthetic dense-match corpus.
+The `seed` size preserves each string; `1k` repeats each nonempty seed to at least 1,024 UTF-16 code units and replaces an empty seed with spaces.
+Both `fresh` matcher creation and `reused` matcher reset are measured.
+Compilation and initial parity checks are outside timing; the returned replacement string is consumed by JMH without adding a result-hashing workload.
+Setup checks exact replacement output, end flags, region reset and subsequent search behavior against the JDK for every input.
+
+[source,shell]
+----
+java -cp "$BENCHMARK_CLASSPATH" org.openjdk.jmh.Main \
+  'io.yupiik.regex.compiler.CharacterSetReplacementBenchmark.*' -prof gc -rf json -rff character-set.json
+----
+
+Use the same benchmark sources and settings against both the previous and candidate API/processor artifacts when evaluating a specialization.
+Keep the corpora and lifecycles separate, retain raw fork/iteration data, and interleave matched cases on the same host to reduce drift.
+This is a warm microbenchmark on repeatedly reused strings, not production input frequencies, cold-start cost or an end-to-end rendering benchmark.
+A no-match result may reuse the original string, but fresh matcher construction can still allocate; `gc.alloc.rate.norm` is allocation per operation, not retained heap or RSS.
+The direct replacement path must preserve matcher state and fall back for unsupported pattern shapes, replacement references/escapes, functional replacements and mutable inputs.
+
+== Expanded production operations
+
+`ProductionRegexBenchmark` is a separate suite; it does not change the historical 14-case corpus.
+Its declarations cover the 40 fixed AsciiDoc definitions, the eight distinct numeric grammars represented by 13 tokenizer definitions, and the inventoried fixed Java patterns in the other modules.
+Comments identify the production definitions, shared expressions, declaration-only coverage and representative configured expressions.
+Arbitrary runtime-configured patterns, JavaScript expressions and Maven globs are not finite compile-time pattern coverage.
+
+The expanded suite exercises captures, repeated `find`, `find(start)`, bounded `matches` and `lookingAt`, transparent/nonanchoring bounds, literal and captured replacements, functional replacements, and split limits.
+The `.stringApi` split variants compare against the actual JDK `String.split` API, including its literal-separator fast paths, rather than only `Pattern.split`.
+Capture workloads consume every group's offsets and nullable text, including group zero.
+Replacement and split workloads consume the complete output using checksums; setup additionally compares exact output, not merely its hash.
+Application processing such as NFD normalization, HTML construction, entity decoding, token dispatch, document parsing and rendering is outside these regex-operation timings.
+Functional group-one identity replacement and slide group-two captured replacement are labelled variants, not complete production callbacks.
+
+`lifecycle=fresh` creates a matcher for each matcher operation; `reused` resets a thread-confined matcher.
+Whole-input fresh calls compare `Regex.matches` with `Pattern.matcher(...).matches`; reused calls use both retained matchers.
+Split APIs have no reusable-matcher contract, so lifecycle variants do not change their public API.
+Generated declarations and JDK patterns are initialized outside timing, while matcher allocation, captures and output materialization remain inside timing as appropriate.
+
+Each workload has eight explicit seeds, including successful, failed, empty, Unicode or malformed examples as appropriate.
+`inputSize=seed` keeps them unchanged; `1k`, `64k` and optional `1m` repeat each nonempty seed to at least that many UTF-16 units.
+An empty seed scales to spaces.
+These are repetition stress cases, not a length-controlled preservation of the seed's match outcome or production hit density.
+Large malformed expressions can exhibit pathological backtracking in either engine; report these failures rather than silently dropping their cases.
+Candidate offsets are prepared outside timing: token starts for tokenizers, brace candidates for attribute references, ampersands for HTML references, backslashes for escaped typography, and bracket-bounded regions for native macro prefixes.
+Preparation caches forward whitespace and closing-brace boundaries across sorted candidates, avoiding repeated suffix scans without changing candidate offsets or region ends.
+Surrounding application scanners and guards are not timed.
+
+=== Fail-closed practical targets
+
+`ProductionBenchmarkRunner --screen` uses one 200 ms warmup, three 200 ms measurements and one fork for diagnosis only.
+A successful screening process is NEVER an acceptance pass, even when point estimates look favorable.
+`--verify` uses the full annotated settings and first runs each selected parity case with GENERATED and JDK isolated in separate JVMs.
+The default deadline is 30 seconds per engine, including startup and fixture preparation; `-Dregex.parity.timeoutSeconds=N` explicitly changes that diagnostic deadline without relaxing acceptance.
+Timed-out children are forcibly terminated and waited for; timeouts fail verification rather than removing cases from its declared family.
+Each child records engine and seed progress, the actual timed checksum, and an exact UTF-16 output trace.
+The two completed traces are compared byte-for-byte before a case can pass.
+An incrementally persisted `manifest.tsv` includes every requested case from the outset, distinguishes engine-specific failures from mismatches, and leaves pending or interrupted cases visibly incomplete.
+Existing manifests are never overwritten, so use a new output prefix for every run.
+
+The original `--verify` practical target is at least 2x faster and at least 50% less normalized allocation in EVERY selected parameter combination.
+The explicit `--verify-better` alternative relaxes those ratios but still requires strictly faster execution AND strictly less normalized allocation in EVERY selected parameter combination.
+For `--verify-better`, both generated upper confidence bounds must be strictly below their corresponding JDK lower bounds; touching intervals do not pass.
+It preserves the parity preflight, measurement settings, multiple-comparison correction and allocation floor, and labels its policy in the CSV and console output.
+Results from the two policies must not be conflated or presented as satisfying the other's targets.
+The gate compares conservative confidence bounds, applies Bonferroni correction across both engines and metrics for the whole requested family, and requires family confidence of at least 99.9% under the JMH interval assumptions.
+Missing pairs, nonfinite or insufficient statistics, overlapping uncertainty, weaker wins and target misses fail verification.
+JDK allocation below the 1 B/op noise floor cannot establish a meaningful memory-reduction win.
+In particular, two allocation-free reused matchers are not a "less memory" win.
+These thresholds are a target, not a promise that the current engine meets them.
+Independently repeated, same-host runs and comparisons against the previous generated revision remain necessary; one passing run is not a universal or cross-machine guarantee.
+Normalized allocation measures bytes allocated per operation, not retained heap or whole-process memory.
+
+From the compiler module directory after the build below:
+
+[source,shell]
+----
+CP="target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)"
+java -cp "$CP" io.yupiik.regex.compiler.ProductionRegexBenchmark --list
+java -cp "$CP" io.yupiik.regex.compiler.ProductionRegexBenchmark seed 1k
+java -cp "$CP" io.yupiik.regex.compiler.ProductionBenchmarkRunner --screen /tmp/regex-screen
+java -cp "$CP" io.yupiik.regex.compiler.ProductionBenchmarkRunner --verify /tmp/regex-verify
+java -cp "$CP" io.yupiik.regex.compiler.ProductionBenchmarkRunner --verify-better /tmp/regex-verify-better
+----
+
+The runner accepts an optional comma-separated workload selection and explicit `--sizes=seed,1k,64k,1m` and `--lifecycles=fresh,reused` selections.
+Every selection defines its own reported acceptance family; a subset pass must not be presented as a full-suite pass.
+It preserves raw JMH JSON, per-engine CSV scores and intervals, effect sizes and pair verdicts.
+Run the parity and acceptance-policy tests with `mvn -pl regex-parent/regex-compiler-processor -am -Pregex-benchmarks test` from the repository root.
+To include the compiler stress and exhaustive test matrices as well, use `-Pregex-benchmarks,regex-full-tests`.
+See link:../../../README.adoc[the regex development test guide] for the focused/full split and Java 17 test-JVM selection.
+The profile's parity tests cover seed and 1k inputs; larger pathological cases belong to the isolated preflight, not an uninterruptible unit-test JVM.
+
+== Cold startup
+
+`RegexColdStartBenchmark` uses single-shot timing in milliseconds, zero warmup iterations, five measurement iterations, one JMH fork, and thread-scoped state.
+Each benchmark invocation starts a NEW Java subprocess using the current `java.home` executable and waits for it to exit.
+Both implementations match the fixed input `literal` against `[a-z]+`, which must succeed.
+A nonzero child exit code fails the benchmark instead of silently recording a failed run.
+Child stdin is closed, stdout and stderr are discarded, and a child exceeding the 30-second timeout is forcibly terminated and waited for.
+
+Trial setup uses the existing `Compiler.compile` harness to compile an annotated `Patterns` interface, a `GeneratedMain` directly calling `PatternsImpl.INSTANCE.regex().matches(input)`, and a separate `JdkMain` calling `Pattern.compile("[a-z]+").matcher(input).matches()`.
+Compilation and annotation processing happen before timing, and trial teardown closes the compilation result and removes its temporary files.
+The generated implementation is checked for absence of `java.util.regex` delegation.
+The child classpath contains only the compilation result's classes directory and the regex API classes directory or jar located through `Regex.class`'s protection-domain code source, not the parent test dependency classpath.
+
+IMPORTANT: These measurements include subprocess launch, JVM startup, class loading, the first match, and process exit; the JDK variant also includes `Pattern.compile` in the child.
+They do NOT isolate pure regex initialization costs, and startup overhead can dominate the result.
+JMH's `-prof gc` profiles the parent benchmark JVM, not child allocations, so it cannot report the allocation cost of these child matches or JDK pattern compilation.
+
+== Build and run
+
+From the repository root, compile the benchmark harness without running measurements:
+
+[source,shell]
+----
+mvn -pl regex-parent/regex-compiler-processor -am -Pregex-benchmarks test-compile
+----
+
+Build the test dependency classpath in the same invocation as test compilation so reactor dependencies are available without a prior install:
+
+[source,shell]
+----
+mvn -pl regex-parent/regex-compiler-processor -am -Pregex-benchmarks test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/jmh-classpath.txt
+----
+
+Run from the compiler module directory so its test harness and generated JMH classes are on the classpath:
+
+[source,shell]
+----
+cd regex-parent/regex-compiler-processor
+java -cp "target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)" org.openjdk.jmh.Main 'io.yupiik.regex.compiler.RegexBenchmark.*' -prof gc
+----
+
+To opt into cold startup measurements instead, run from that same module directory:
+
+[source,shell]
+----
+java -cp "target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)" org.openjdk.jmh.Main 'io.yupiik.regex.compiler.RegexColdStartBenchmark.*'
+----
+
+For the AsciiDoc corpus, first run the all-case parity check, then collect timing and normalized allocation results from that same module directory:
+
+[source,shell]
+----
+java -cp "target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)" io.yupiik.regex.compiler.AsciiDocRegexBenchmark
+java -cp "target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)" org.openjdk.jmh.Main 'io.yupiik.regex.compiler.AsciiDocRegexBenchmark.*' -prof gc -rf json -rff asciidoc-regex-results.json
+----
+
+Keep distinct result files for each revision and repeated run.
+The annotation defaults provide the fixed corpus settings; avoid command-line overrides in comparable acceptance runs.
+Evaluate end-to-end cold startup separately using `RegexColdStartBenchmark`, never as part of the warm corpus score or its allocation comparison.
+That existing cold benchmark covers a single simple pattern, not the 14-case AsciiDoc corpus, and does not include annotation processing or compilation in its timed path.
+
+The classpath above uses Unix separators.
+The freshly built API JAR directory precedes the dependency classpath to avoid a stale installed API and to retain multi-release JAR selection.
+Use the platform classpath separator on other systems.
+The profile keeps main compilation at `proc:none` for processor bootstrapping and enables `proc:full` only for `default-testCompile` to generate the JMH harness.
+Without the profile, neither JMH dependencies nor benchmark sources are added.
+
+Results depend on JDK, hardware, workload, and JVM settings; these benchmarks make no performance promises.
+Report those details, parameters, throughput, and GC allocation results for warm matching, or end-to-end milliseconds per invocation for cold startup, when sharing measurements.
+
+== Focused optimization diagnostics
+
+`OpportunityBenchmark` exercises literal-prefix collection, disjoint ASCII alternation dispatch, fixed-offset literal probes, terminal greedy-loop giveback and terminal optional-capture snapshots.
+Each of its 22 workloads has eight fixed inputs at approximately 32 or 4096 UTF-16 units, including dense, sparse, failed and successful cases plus unsupported-form controls.
+Its setup compares complete match outcomes, capture offsets/text and end flags with the JDK before timing, and its `main` checks all 44 parameter combinations and 352 inputs.
+Search workloads reuse matchers and consume every match offset; snapshot workloads additionally consume capture offsets, not captured strings.
+Boolean validation compares the generated `Regex.matches` API with a fresh JDK matcher, not two identical matcher-allocation lifecycles.
+These fixed hot inputs are diagnostic examples, not application pipelines or representative production frequencies.
+
+From the compiler module directory after the benchmark-profile build:
+
+[source,shell]
+----
+CP="target/classes:target/test-classes:../regex-api/target/*:$(cat target/jmh-classpath.txt)"
+java -cp "$CP" io.yupiik.regex.compiler.OpportunityBenchmark
+java -cp "$CP" org.openjdk.jmh.Main 'io.yupiik.regex.compiler.OpportunityBenchmark.*' -prof gc -rf json -rff opportunities.json
+----
+
+The focused defaults are two forks, two 500 ms warmups and four 500 ms measurements with a 256 MiB G1 heap.
+These deliberately short runs are screening or follow-up diagnostics, not substitutes for the production acceptance policies above.
+Keep raw per-fork results, controls and inconclusive or regressing cases when comparing revisions.
+If overriding JMH's `-jvmArgsAppend`, repeat all required heap and GC options: this command-line option replaces the corresponding annotation options rather than extending them.
+Validate the actual fork arguments in the JSON output instead of assuming annotation settings survived an override.
+For concurrent jobs, use separate temporary directories and disjoint physical cores, compare baseline and candidate sequentially within each lane, and disclose that cache, memory bandwidth and host resources remain shared.
+
+Implementation deduplication is evaluated separately through generated-source bytes, class bytes/counts and compilation diagnostics, not warm-matching throughput.
+`DuplicateImplementationTest` retains bounded duplicate-declaration footprint coverage; exact pattern text and flags must agree before sharing an implementation.
+Footprint reductions are not measurements of runtime retained heap or process RSS.

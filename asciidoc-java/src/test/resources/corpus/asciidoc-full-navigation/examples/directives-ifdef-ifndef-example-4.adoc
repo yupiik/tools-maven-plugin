@@ -1,0 +1,3 @@
+ifdef::revnumber[]
+This document has a version number of {revnumber}.
+endif::[]

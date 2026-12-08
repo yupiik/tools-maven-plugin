@@ -1,0 +1,35 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column 1, header row |Column 2, header row |Column 3, header row |Column 4, header row
+
+3+|This cell spans columns 1, 2, and 3 because its specifier contains a span of `3+`
+|Cell in column 4, row 2
+
+|Cell in column 1, row 3
+|Cell in column 2, row 3
+|Cell in column 3, row 3
+|Cell in column 4, row 3
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column 1, header row |Column 2, header row
+
+.2+|This cell spans rows 2 and 3 because its specifier contains a span of `.2+`
+|Cell in column 2, row 2
+
+|Cell in column 2, row 3
+
+|Cell in column 1, row 4
+|Cell in column 2, row 4
+|===</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">|===
+|Column 1, header row |Column 2, header row |Column 3, header row |Column 4, header row
+
+|Cell in column 1, row 2
+2.3+|This cell spans columns 2 and 3 and rows 2, 3, and 4 because its specifier contains a span of `2.3+`
+|Cell in column 4, row 2
+
+|Cell in column 1, row 3
+|Cell in column 4, row 3
+
+|Cell in column 1, row 4
+|Cell in column 4, row 4
+|===</code></pre>

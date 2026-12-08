@@ -1,0 +1,4 @@
+:hardbreaks-option:
+
+line one
+line two

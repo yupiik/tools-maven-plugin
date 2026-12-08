@@ -1,0 +1,6 @@
+left column
+
+[.column]
+<<<
+
+right column

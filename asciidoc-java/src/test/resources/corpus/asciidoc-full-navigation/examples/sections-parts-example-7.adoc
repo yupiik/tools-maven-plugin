@@ -1,0 +1,9 @@
+= Multi-Part Book
+:doctype: book
+
+[preface]
+= Book Preface
+
+= Part Title
+
+== Chapter Title

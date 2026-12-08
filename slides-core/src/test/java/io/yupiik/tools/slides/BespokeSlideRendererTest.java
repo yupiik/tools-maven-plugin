@@ -40,7 +40,8 @@ class BespokeSlideRendererTest {
                   <h2>Slide</h2>
                 <strong>see <a href="https://a.io">y</a> now</strong> <ul>
                   <li>
-                <strong>item <code>x</code></strong>  </li>
+                   <p><strong>item <code>x</code></strong></p>
+                  </li>
                  </ul>
                  </section>
                 """, renderer.result());

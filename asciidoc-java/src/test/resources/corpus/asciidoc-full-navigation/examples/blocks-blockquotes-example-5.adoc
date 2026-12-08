@@ -1,0 +1,4 @@
+[.excerpt]
+____
+This text is an excerpt from the referenced literature.
+____

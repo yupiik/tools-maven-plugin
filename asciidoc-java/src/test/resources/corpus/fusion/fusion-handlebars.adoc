@@ -1,0 +1,34 @@
+== Syntax reference
+
+[opts="header",cols="3,7"]
+|===
+| Syntax | Description
+| `{{name}}` | Outputs `name`, HTML-escaped.
+| `{{{name}}}` | Outputs `name` raw.
+| `{{this}}` / `{{.}}` | Outputs the current data.
+| `{{a.b.c}}` | Nested path resolution.
+| `{{../name}}` / `{{@../index}}` | Resolves a path (or data variable) against the parent context frame.
+| `{{#if cond}}...{{else}}...{{/if}}` | Conditional block with optional else.
+| `{{#if a}}A{{else if b}}B{{else}}C{{/if}}` | `else if` chains.
+| `{{#unless cond}}...{{else}}...{{/unless}}` | Negated conditional.
+| `{{^cond}}...{{else}}...{{/cond}}` | Inverted section: renders when `cond` is falsy (same as `unless`).
+| `{{#each coll}}...{{else}}...{{/each}}` | Iteration with optional empty branch.
+| `{{#each coll as \|value key\|}}` | Iteration with block params bound to the item (or entry value for maps) and the index (or entry key).
+| `{{#with value}}...{{else}}...{{/with}}` | Changes the current data, else when null.
+| `{{#with value as \|v\|}}` | Binds the value to a block param.
+| `{{#varName}}...{{/varName}}` | Keyword-less block: when `varName` is truthy it renders the block with the value as the new context, else the `{{else}}` branch (like handlebars.js `blockHelperMissing`).
+| `{{#helperName args}}...{{/helperName}}` | Custom block helper.
+| `{{#helperName args as \|a b\|}}` | Custom block helper with block params.
+| `{{#each people limit=2 offset=1}}` | Hash arguments on sections.
+| `{{helper args}}` | Inline helper (output is HTML-escaped).
+| `{{helper a b key="value"}}` | Multiple positional + hash arguments.
+| `{{helper}}` | Helper receiving the current data as its single arg.
+| `(helper args)` | Sub-expression usable in any argument position.
+| `{{> partial}}` | Renders a partial with the current data.
+| `{{> partial key=value}}` | Renders a partial with remapped data.
+| `{{! comment}}` / `{{!-- comment --}}` | Comments, the trailing EOL is consumed.
+| `{{{{name}}}}...{{{{/name}}}}` | Raw block: the body is rendered verbatim (no interpolation).
+|===
+
+Sub-expressions can nest: `{{#if (and (eq a 1) (gt b 0))}}yes{{else}}no{{/if}}`.
+

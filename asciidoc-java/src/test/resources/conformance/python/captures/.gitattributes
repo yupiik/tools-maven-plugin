@@ -1,0 +1,3 @@
+# Preserve the exact processor output bytes checked by capture.properties.
+**/stdout.html -text
+**/stderr.txt -text

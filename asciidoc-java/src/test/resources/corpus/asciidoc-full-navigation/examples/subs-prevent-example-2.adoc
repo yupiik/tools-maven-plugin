@@ -1,0 +1,3 @@
+The text \\__func__ will appear with two underscores
+in front of it and after it.
+It won't be italicized.

@@ -1,0 +1,95 @@
+Previous-release compiled-client linkage gate
+============================================
+
+LegacyClient.java is readable Apache-licensed client source outside Maven's test Java source roots.
+There is no retained client JAR, classfile, helper binary or compiled fixture in test resources.
+OldClientBinaryLinkageTest compiles this source using the JDK JavaCompiler and --release 17 into a JUnit @TempDir.
+Its ONLY compilation classpath entry is the verified previous-release artifact described below.
+The candidate and test-runner classpaths are NEVER used to compile this client.
+Annotation processing and implicit source compilation are disabled; the source path is restricted to the temporary directory.
+A full JDK 17 or newer and the project's existing JUnit are sufficient; no new test-library or runtime dependency is added.
+
+Release artifact
+----------------
+Coordinates: io.yupiik.maven:asciidoc-java:jar:1.3.0
+Verified local artifact: $HOME/.m2/repository/io/yupiik/maven/asciidoc-java/1.3.0/asciidoc-java-1.3.0.jar
+SHA-256: 1ae3c5d89c9bd04201f3170b8d6e5fc8a867b0879d3b27e163125a6462038b63
+Verification date: 2026-12-03
+This is SHA-256, not SHA-1; the actual installed JAR was hashed before pinning this value.
+The test verifies this release-artifact hash, not an obsolete baseline-archive or generated-client hash.
+
+Maven preparation
+-----------------
+The module POM binds maven-dependency-plugin:copy to generate-test-resources.
+The plugin version is inherited from the root POM (3.11.0 at this change).
+The artifact is staged as ${project.build.directory}/tests-deps/asciidoc-java-1.3.0.jar.
+Surefire passes that path as the asciidoc.compatibility.releaseJar system property.
+This is build/test preparation only, NOT a module dependency or a runtime/test library on the execution classpath.
+Normal tests require the prepared path; direct JUnit invocation may explicitly set -Dasciidoc.compatibility.releaseJar=/absolute/staged/path/asciidoc-java-1.3.0.jar.
+Without that property the module-relative default is target/tests-deps/asciidoc-java-1.3.0.jar.
+Missing or changed artifacts fail with an actionable diagnostic; JUnit does not download, access a repository, invoke Maven or regenerate library sources.
+An offline Maven build needs the release artifact and build plugins already cached, just like other build inputs.
+
+Actual released API characterization
+-----------------------------------
+javap -protected was run against the actual 1.3.0 JAR, not against candidate classes or the 2ea33a5d baseline archive.
+The released Table record has only Table(List<List<Element>>, Map<String,String>), elements(), options() and its record/type methods.
+It has no Table.ColumnSpec, column(int), columns() or three-argument constructor.
+Only those newer Table calls were removed from the previous client; the released constructor, elements/options accessors and actual manual-table rendering remain exercised.
+The Parser constructors/overloads, listener/resolver APIs, DelegatingVisitor protected delegate, HTML lifecycle/writeTableCell hooks and Markdown heading/fence/text hooks used here all compiled against actual 1.3.0.
+All five client scenarios were also executed against 1.3.0 alone and passed before candidate validation.
+Retained local inspection output: .yca/outputs/release-client-compatibility/release-api.txt.
+The separate PublicApiCompatibilityTest inventory of the 2ea33a5d public/protected surface is unchanged and is not weakened by this release client's narrower Table calls.
+
+Runtime isolation
+-----------------
+Each scenario compiles its own client into its JUnit temporary directory.
+An owned, closed URLClassLoader has exactly two URLs: that compiled-client directory and the current Parser code source.
+Its parent is the JDK platform loader, not the host application's or test runner's loader.
+The release JAR is NOT a runtime URL.
+The test verifies that Parser is defined by this loader and comes from the current production code source.
+The negative test removes the candidate URL and requires both Parser lookup and client execution to fail, even though Parser exists on the host test classpath.
+Reflection unwraps invocation failures so actual linkage errors are reported.
+The bytecode-integrity test checks that compilation produced only six client classes, all classfile version 61 (Java 17), with no library classes.
+Compiler file managers, resource streams, classfile streams, directory streams and classloaders are closed; JUnit owns temporary-directory cleanup.
+
+Covered representative old-client calls
+--------------------------------------
+- All three public Parser constructors; Configuration fluent setters/getters.
+- Both ParserContext constructors and resolver/sourceListener accessors.
+- All five parse overloads, all three parseHeader overloads, all four parseBody overloads.
+- ContentResolver and RelativeContentResolver lambdas actually invoked by parsing includes.
+- RelativeContentResolver default method, Resolved constructor/accessors, both filesystem resolver factories.
+- SourceListener lambda invoked by parsing.
+- Manual Document/Header/Author/Revision/Body/Section/Paragraph/Text/Link/Code/Table AST construction.
+- Representative released constructors, record accessors/equality/hashCode/toString, ElementType and Text.Style enums.
+- Visitor default traversal, visitElement dispatch, generic result calls.
+- DelegatingVisitor construction/forwarding/context/result and subclass access to the protected delegate field.
+- HTML subclass constructor, protected builder field, beforeHeadEnd/afterBodyStart/beforeBodyEnd and writeTableCell overrides with real dispatch and super calls.
+- Markdown subclass constructor and heading/fence/text protected overrides with real dispatch and super calls.
+- Semantic text/link/cell/code markers, not exact HTML whitespace or layout snapshots.
+
+Limits and change from the prior gate
+------------------------------------
+This is a representative real-release compiled-at-test binary-linkage gate, NOT an exhaustive binary compatibility guarantee.
+Unlike the prior frozen bytecode compiled against an unpublished 2ea33a5d baseline archive, it compiles readable client source against the published 1.3.0 artifact on each test run, then executes the resulting unchanged bytecode against the candidate.
+It complements, and does not replace, the unchanged baseline javap surface inventory and source/integration tests.
+It does not cover every model record/member, every protected parser/renderer hook or field, every visitor method, all renderer constructors/configuration options, PDF/Shower/Toc renderers, optional backends, every parser grammar feature, reflection/serialization consumers, or all possible third-party subclasses.
+The relative resolver assertion intentionally checks actual calls rather than constraining the including-path value, an assumption already rejected by the former baseline.
+
+Executed isolated validation
+----------------------------
+No Maven, shared target build, clean or commit was run while other workers were active.
+All current asciidoc-java production Java sources were read-only inputs to a fresh isolated javac compilation, not merely existing shared target/classes or a renderer-only overlay.
+Compiler/runtime: Zulu JDK 17.0.20+1.1; javac --release 17; existing local Lombok 1.18.42 annotation processor and dependency classpath.
+Candidate output: .yca/outputs/release-client-compatibility/candidate-classes.
+Test output: .yca/outputs/release-client-compatibility/test-classes.
+The seven focused JUnit tests passed, including real extension dispatch, manual AST construction and the negative candidate-URL-absence control.
+The release artifact was staged only within .yca/outputs/release-client-compatibility/tests-deps, and was absent from the JUnit runtime classpath.
+An existing local JUnit console standalone 1.13.4 JAR was used only as launcher; no project dependency was added.
+Logs/reports: .yca/outputs/release-client-compatibility/{candidate-compile.log,junit.log,junit-reports/}.
+The parent will run fresh serial Maven lifecycle validation after workers settle; plugin lifecycle execution was not verified here.
+
+Focused JUnit command after isolated candidate/test compilation, from the repository root:
+
+$HOME/.sdkman/candidates/java/17.0.20+1.1-zulu/bin/java -Dasciidoc.compatibility.releaseJar="$PWD/.yca/outputs/release-client-compatibility/tests-deps/asciidoc-java-1.3.0.jar" -jar "$HOME/.m2/repository/org/junit/platform/junit-platform-console-standalone/1.13.4/junit-platform-console-standalone-1.13.4.jar" execute --class-path "$PWD/.yca/outputs/release-client-compatibility/test-classes:$PWD/.yca/outputs/release-client-compatibility/candidate-classes:$PWD/asciidoc-java/src/test/resources" --select-class io.yupiik.asciidoc.compatibility.binary.OldClientBinaryLinkageTest --reports-dir "$PWD/.yca/outputs/release-client-compatibility/junit-reports" --disable-ansi-colors

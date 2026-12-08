@@ -1,0 +1,6 @@
+* {empty}
+boolean:: use true and false, not 1 and 0 or T and F
+* {empty}
+number:: use Arabic numerals without punctuation (other than the decimal point in a floating point number)
+* {empty}
+enumerated value:: use only one of the allowed values, respecting case

@@ -1,0 +1,5 @@
+outside before
+// tag::part[]
+inside
+// end::part[]
+outside after

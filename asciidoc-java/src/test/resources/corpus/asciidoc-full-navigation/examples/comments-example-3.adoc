@@ -1,0 +1,5 @@
+////
+A comment block.
+
+Notice it's a delimited block.
+////

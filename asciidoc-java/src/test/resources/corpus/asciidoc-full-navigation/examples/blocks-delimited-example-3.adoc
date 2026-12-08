@@ -1,0 +1,12 @@
+====
+Here's a sample AsciiDoc document:
+
+----
+= Document Title
+Author Name
+
+Content goes here.
+----
+
+The document header is useful, but not required.
+====

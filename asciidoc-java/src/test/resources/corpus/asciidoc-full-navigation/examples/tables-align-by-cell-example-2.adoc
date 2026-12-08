@@ -1,0 +1,8 @@
+|===
+|Column Name |Column Name
+
+2+^|This cell spans two columns, and its content is horizontally centered because the cell specifier includes the `+^+` operator.
+2*^|This content is duplicated in two adjacent columns.
+Its content is horizontally centered because the cell specifier
+includes the `+^+` operator.
+|===

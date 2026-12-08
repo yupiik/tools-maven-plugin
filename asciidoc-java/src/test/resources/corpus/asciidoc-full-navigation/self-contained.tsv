@@ -1,0 +1,117 @@
+id	review-rationale
+document-structure-example-1	Reviewed complete plain paragraph; no document attributes or dependencies
+document-structure-example-2	Reviewed two complete plain paragraphs; no document attributes or dependencies
+blocks-example-1	Reviewed section and its body; no references or dependencies
+blocks-example-2	Reviewed complete Ruby source listing; code is displayed and never executed
+blocks-example-3	Reviewed complete listing-style literal block
+blocks-example-4	Reviewed titled sidebar with locally assigned ID
+blocks-delimited-example-1	Reviewed complete literal block
+blocks-delimited-example-2	Reviewed complete example block
+blocks-delimited-example-3	Reviewed nested listing containing inert example document
+blocks-delimited-example-4	Reviewed nested collapsible blocks; all bodies and delimiters present
+blocks-build-basic-block-example-4	Reviewed listing-style paragraph; shell command is inert display text
+blocks-build-basic-block-example-5	Reviewed quote-style paragraph with complete text
+blocks-add-title-example-1	Reviewed complete titled sidebar
+blocks-add-title-example-4	Reviewed titled sidebar-style paragraph
+blocks-add-title-example-5	Reviewed complete titled example block
+blocks-assign-id-example-1	Reviewed complete example block with local ID
+blocks-assign-id-example-2	Reviewed quote paragraph with local ID
+blocks-assign-id-example-3	Reviewed quote paragraph with literal attribution and local ID
+blocks-masquerading-example-1	Reviewed complete listing-style literal block
+blocks-masquerading-example-2	Reviewed sidebar-style paragraph
+blocks-masquerading-example-3	Reviewed complete NOTE block
+blocks-masquerading-example-4	Reviewed NOTE paragraph
+blocks-troubleshoot-blocks-example-1	Reviewed balanced valid sidebar; invalid neighboring example deliberately not selected
+blocks-paragraphs-example-1	Reviewed complete plain paragraphs
+blocks-hard-line-breaks-example-1	Reviewed explicit line break with both lines present
+blocks-hard-line-breaks-example-2	Reviewed paragraph-local hardbreaks option
+blocks-hard-line-breaks-example-4	Reviewed explicit empty line and both surrounding lines
+blocks-hard-line-breaks-example-7	Reviewed literal dialogue and explicit break
+blocks-hard-line-breaks-example-9	Reviewed two-line verse with explicit break
+blocks-hard-line-breaks-example-10	Reviewed paragraph-local hardbreaks option
+blocks-preamble-and-lead-example-1	Reviewed document title plus preamble and section; no missing inputs
+blocks-preamble-and-lead-example-2	Reviewed section and explicit lead paragraph role
+blocks-preamble-and-lead-example-3	Reviewed paragraph-local normal role
+blocks-paragraph-alignment-example-1	Reviewed paragraph-local alignment role; HTML capture only, no visual CSS claim
+blocks-breaks-example-1	Reviewed standalone thematic break
+blocks-breaks-example-2	Reviewed independent thematic-break syntaxes
+blocks-breaks-example-3	Reviewed standalone page break
+blocks-breaks-example-4	Reviewed page-break-local always option
+blocks-breaks-example-5	Reviewed page-break-local layout option; no pagination claim
+blocks-breaks-example-6	Reviewed column-break content; no pagination or stylesheet claim
+verbatim-listing-blocks-example-2	Reviewed complete listing block; apparent markup is inert content
+verbatim-literal-blocks-example-1	Reviewed indented literal paragraph; filesystem path is display text only
+verbatim-literal-blocks-example-2	Reviewed literal-style paragraph and its complete body
+verbatim-literal-blocks-example-3	Reviewed complete literal dialogue block
+verbatim-callouts-example-1	Reviewed complete Ruby listing and all numbered explanations; code never executed
+verbatim-callouts-example-2	Reviewed complete Ruby listing and all automatic callout explanations; code never executed
+verbatim-callouts-example-3	Reviewed complete Ruby listing and mixed callout explanations; code never executed
+verbatim-callouts-example-4	Reviewed complete listing and all four language-comment callout explanations
+verbatim-callouts-example-5	Reviewed complete Erlang listing and local line-comment option; code never executed
+verbatim-callouts-example-6	Reviewed complete AsciiDoc listing and its callout explanation; nested source remains literal
+verbatim-callouts-example-8	Reviewed complete XML listing and its callout explanation; markup never executed
+blocks-open-blocks-example-1	Reviewed balanced anonymous open block
+blocks-open-blocks-example-2	Reviewed complete sidebar-style open block
+blocks-open-blocks-example-3	Reviewed complete source-style open block; Ruby text never executed
+blocks-collapsible-example-1	Reviewed complete collapsible example block
+blocks-collapsible-example-2	Reviewed collapsible example-style paragraph
+blocks-collapsible-example-3	Reviewed complete titled collapsible block
+blocks-collapsible-example-4	Reviewed complete titled initially open collapsible block
+text-example-1	Reviewed complete strong-formatting sentence
+text-example-2	Reviewed complete strong-formatting sentence
+text-example-3	Reviewed complete strong-formatting sentence
+text-example-4	Reviewed complete unconstrained strong-formatting sentence
+text-bold-example-1	Reviewed constrained and unconstrained bold examples with complete text
+text-bold-example-2	Reviewed nested monospace/bold/italic inline formatting; no attributes
+text-italic-example-1	Reviewed constrained and unconstrained italic examples with complete text
+text-italic-example-2	Reviewed nested monospace/bold/italic inline formatting; no attributes
+text-monospace-example-1	Reviewed complete prose with monospace, italic and quotation formatting
+text-monospace-example-2	Reviewed unconstrained monospace in complete sentence
+text-monospace-example-3	Reviewed nested monospace/bold/italic phrase
+text-text-span-built-in-roles-example-1	Reviewed local underline role; no external style requirement asserted
+text-highlight-example-1	Reviewed complete marked phrase in sentence
+text-quotation-marks-and-apostrophes-example-1	Reviewed literal quote and escape discussion; code is inert prose
+text-quotation-marks-and-apostrophes-example-3	Reviewed plain apostrophe sentence
+text-quotation-marks-and-apostrophes-example-4	Reviewed escaped apostrophe text
+text-quotation-marks-and-apostrophes-example-5	Reviewed complete typographic apostrophe examples
+text-quotation-marks-and-apostrophes-example-6	Reviewed unconstrained monospace/apostrophe examples; no macros
+text-quotation-marks-and-apostrophes-example-7	Reviewed unconstrained monospace/apostrophe sentence
+text-quotation-marks-and-apostrophes-example-8	Reviewed literal Unicode apostrophe preserved without rewriting
+text-subscript-and-superscript-example-1	Reviewed complete prose with inline chemistry and superscript formatting
+text-custom-inline-styles-example-2	Reviewed explicit local role span; capture is HTML only, not a custom CSS claim
+text-troubleshoot-unconstrained-formatting-example-1	Reviewed closed inline quoted text; no preceding context needed
+text-troubleshoot-unconstrained-formatting-example-2	Reviewed closed inline quoted text; no preceding context needed
+text-troubleshoot-unconstrained-formatting-example-3	Reviewed closed inline quoted text; no preceding context needed
+text-troubleshoot-unconstrained-formatting-example-4	Reviewed closed local role/escape examples; no CSS parity claim
+text-troubleshoot-unconstrained-formatting-example-5	Reviewed complete monospace/apostrophe sentence
+text-troubleshoot-unconstrained-formatting-example-6	Reviewed complete monospace/apostrophe sentence
+text-troubleshoot-unconstrained-formatting-example-7	Reviewed literal Unicode apostrophe preserved without rewriting
+text-troubleshoot-unconstrained-formatting-example-9	Reviewed complete intentionally unconstrained inline examples; no context required
+text-troubleshoot-unconstrained-formatting-example-11	Reviewed complete escaped inline examples; no context required
+lists-unordered-example-1	Reviewed complete unordered list
+lists-unordered-example-2	Reviewed complete titled unordered list
+lists-unordered-example-3	Reviewed complete alternate-marker unordered list
+lists-ordered-example-1	Reviewed complete explicitly numbered list
+lists-ordered-example-2	Reviewed complete automatic numbered list
+lists-checklist-example-1	Reviewed complete static checklist
+lists-checklist-example-2	Reviewed complete checklist with local interactive option; no browser execution
+lists-separating-example-1	Reviewed two complete lists separated by a comment
+lists-separating-example-2	Reviewed complete unordered and ordered lists with separator
+lists-continuation-example-1	Reviewed complete multi-line list paragraphs
+lists-continuation-example-2	Reviewed complete list continuation paragraph
+lists-continuation-example-3	Reviewed complete list with two literal document-header listings; no source execution
+lists-description-example-1	Reviewed complete description list
+lists-description-example-2	Reviewed complete description list with nested unordered lists
+lists-description-example-3	Reviewed complete description list with indented nested unordered lists
+tables-add-cells-and-rows-example-1	Reviewed balanced table with local column widths and all cells
+tables-align-by-cell-example-1	Reviewed balanced two-column table with local cell alignment
+tables-format-cell-content-example-1	Reviewed balanced table with local cell styles, duplication and row span
+tables-span-cells-example-1	Reviewed balanced four-column table with explicit local spanning cells
+tables-duplicate-cells-example-1	Reviewed balanced three-column table with explicit local duplicated cells
+tables-width-example-1	Reviewed balanced table with local width option; no browser sizing claim
+tables-borders-example-1	Reviewed balanced table with local frame option; no stylesheet parity claim
+tables-striping-example-1	Reviewed balanced table with local stripe and column options
+tables-orientation-example-1	Reviewed balanced table with local rotate option; no page-layout claim
+tables-assign-a-role-example-1	Reviewed balanced table with explicit local role; no custom CSS claim
+tables-nested-example-1	Reviewed balanced outer and inner tables; all data present
+tables-data-format-example-1	Reviewed balanced local PSV table with escaped separators

@@ -1,0 +1,8 @@
+////
+include::secret.adoc[]
+ifdef::missing[]
+hidden
+endif::[]
+////
+
+after

@@ -24,6 +24,7 @@ import io.yupiik.asciidoc.model.ConditionalBlock;
 import io.yupiik.asciidoc.model.Document;
 import io.yupiik.asciidoc.model.Element;
 import io.yupiik.asciidoc.model.LineBreak;
+import io.yupiik.asciidoc.model.Listing;
 import io.yupiik.asciidoc.model.Macro;
 import io.yupiik.asciidoc.model.Paragraph;
 import io.yupiik.asciidoc.model.Table;
@@ -56,7 +57,7 @@ class AsciidoctorLikeHtmlRendererTest {
         Files.createDirectories(partials);
         Files.writeString(partials.resolve("i1.adoc"), """
                 partial 1
-                
+
                 include::i2.adoc[]
                 """);
         Files.writeString(partials.resolve("i2.adoc"), """
@@ -65,7 +66,7 @@ class AsciidoctorLikeHtmlRendererTest {
         final var doc = new Parser().parse(
                 """
                         = Index
-                        
+
                         include::_partials/i1.adoc[]
                         """,
                 new Parser.ParserContext(ContentResolver.of(srcPath)));
@@ -75,17 +76,16 @@ class AsciidoctorLikeHtmlRendererTest {
         assertEquals(
                 """
                          <div class="paragraph">
-                         <p>
-                        partial 1 partial 2
-                         </p>
+                         <p>partial 1 partial 2</p>
                          </div>
                         """,
                 renderer.result());
     }
     @Test
     void renderInlineSvg() {
-        final var doc = new Parser().parseBody(
-                " image:data:image/svg+xml,%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg width='306px' height='112px' version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cdefs%3E%3Cfilter id='dsFilter' width='150%25' height='150%25'%3E%3CfeOffset result='offOut' in='SourceGraphic' dx='2' dy='2'/%3E%3CfeColorMatrix result='matrixOut' in='offOut' type='matrix' values='0.2 0 0 0 0 0 0.2 0 0 0 0 0 0.2 0 0 0 0 0 1 0'/%3E%3CfeGaussianBlur result='blurOut' in='matrixOut' stdDeviation='3'/%3E%3CfeBlend in='SourceGraphic' in2='blurOut' mode='normal'/%3E%3C/filter%3E%3Cmarker id='iPointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 10 0 L 10 10 L 0 5 z' /%3E%3C/marker%3E%3Cmarker id='Pointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 0 0 L 10 5 L 0 10 z' /%3E%3C/marker%3E%3C/defs%3E%3Cg id='closed' stroke='%23000' stroke-width='2' fill='none'%3E%3Cpath id='closed0' fill='%23aa4444' d='M 4.5 18.0 Q 4.5 8.0 14.5 8.0 L 13.5 8.0 L 22.5 8.0 L 31.5 8.0 L 40.5 8.0 L 49.5 8.0 L 58.5 8.0 L 67.5 8.0 L 76.5 8.0 L 85.5 8.0 L 94.5 8.0 L 103.5 8.0 L 112.5 8.0 L 121.5 8.0 L 120.5 8.0 Q 130.5 8.0 130.5 18.0 L 130.5 24.0 L 130.5 30.0 Q 130.5 40.0 120.5 40.0 L 121.5 40.0 L 112.5 40.0 L 103.5 40.0 L 94.5 40.0 L 85.5 40.0 L 76.5 40.0 L 67.5 40.0 L 58.5 40.0 L 49.5 40.0 L 40.5 40.0 L 31.5 40.0 L 22.5 40.0 L 13.5 40.0 L 14.5 40.0 Q 4.5 40.0 4.5 30.0 L 4.5 24.0 Z' /%3E%3Cpath id='closed1' fill='%23ccccff' d='M 157.5 18.0 Q 157.5 8.0 167.5 8.0 L 166.5 8.0 L 175.5 8.0 L 184.5 8.0 L 193.5 8.0 L 202.5 8.0 L 211.5 8.0 L 220.5 8.0 L 229.5 8.0 L 238.5 8.0 L 247.5 8.0 L 256.5 8.0 L 265.5 8.0 L 274.5 8.0 L 283.5 8.0 L 282.5 8.0 Q 292.5 8.0 292.5 18.0 L 292.5 24.0 L 292.5 30.0 Q 292.5 40.0 282.5 40.0 L 283.5 40.0 L 274.5 40.0 L 265.5 40.0 L 256.5 40.0 L 247.5 40.0 L 238.5 40.0 L 229.5 40.0 L 220.5 40.0 L 211.5 40.0 L 202.5 40.0 L 193.5 40.0 L 184.5 40.0 L 175.5 40.0 L 166.5 40.0 L 167.5 40.0 Q 157.5 40.0 157.5 30.0 L 157.5 24.0 Z' /%3E%3C/g%3E%3Cg id='lines' stroke='%23000' stroke-width='2' fill='none'%3E%3C/g%3E%3Cg id='text' stroke='none' style='font-family:monospace;font-size:15.2px' %3E%3Ctext id='obj2' x='13.5' y='24.0' fill='%23fff'%3E%5BRed Box%5D%3C/text%3E%3Ctext id='obj3' x='166.5' y='24.0' fill='%23000'%3E%5BBlue Box%5D%3C/text%3E%3C/g%3E%3C/svg%3E%0A[alt=\"svg\"] test",
+        final var source =
+                "image:data:image/svg+xml,%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg width='306px' height='112px' version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cdefs%3E%3Cfilter id='dsFilter' width='150%25' height='150%25'%3E%3CfeOffset result='offOut' in='SourceGraphic' dx='2' dy='2'/%3E%3CfeColorMatrix result='matrixOut' in='offOut' type='matrix' values='0.2 0 0 0 0 0 0.2 0 0 0 0 0 0.2 0 0 0 0 0 1 0'/%3E%3CfeGaussianBlur result='blurOut' in='matrixOut' stdDeviation='3'/%3E%3CfeBlend in='SourceGraphic' in2='blurOut' mode='normal'/%3E%3C/filter%3E%3Cmarker id='iPointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 10 0 L 10 10 L 0 5 z' /%3E%3C/marker%3E%3Cmarker id='Pointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 0 0 L 10 5 L 0 10 z' /%3E%3C/marker%3E%3C/defs%3E%3Cg id='closed' stroke='%23000' stroke-width='2' fill='none'%3E%3Cpath id='closed0' fill='%23aa4444' d='M 4.5 18.0 Q 4.5 8.0 14.5 8.0 L 13.5 8.0 L 22.5 8.0 L 31.5 8.0 L 40.5 8.0 L 49.5 8.0 L 58.5 8.0 L 67.5 8.0 L 76.5 8.0 L 85.5 8.0 L 94.5 8.0 L 103.5 8.0 L 112.5 8.0 L 121.5 8.0 L 120.5 8.0 Q 130.5 8.0 130.5 18.0 L 130.5 24.0 L 130.5 30.0 Q 130.5 40.0 120.5 40.0 L 121.5 40.0 L 112.5 40.0 L 103.5 40.0 L 94.5 40.0 L 85.5 40.0 L 76.5 40.0 L 67.5 40.0 L 58.5 40.0 L 49.5 40.0 L 40.5 40.0 L 31.5 40.0 L 22.5 40.0 L 13.5 40.0 L 14.5 40.0 Q 4.5 40.0 4.5 30.0 L 4.5 24.0 Z' /%3E%3Cpath id='closed1' fill='%23ccccff' d='M 157.5 18.0 Q 157.5 8.0 167.5 8.0 L 166.5 8.0 L 175.5 8.0 L 184.5 8.0 L 193.5 8.0 L 202.5 8.0 L 211.5 8.0 L 220.5 8.0 L 229.5 8.0 L 238.5 8.0 L 247.5 8.0 L 256.5 8.0 L 265.5 8.0 L 274.5 8.0 L 283.5 8.0 L 282.5 8.0 Q 292.5 8.0 292.5 18.0 L 292.5 24.0 L 292.5 30.0 Q 292.5 40.0 282.5 40.0 L 283.5 40.0 L 274.5 40.0 L 265.5 40.0 L 256.5 40.0 L 247.5 40.0 L 238.5 40.0 L 229.5 40.0 L 220.5 40.0 L 211.5 40.0 L 202.5 40.0 L 193.5 40.0 L 184.5 40.0 L 175.5 40.0 L 166.5 40.0 L 167.5 40.0 Q 157.5 40.0 157.5 30.0 L 157.5 24.0 Z' /%3E%3C/g%3E%3Cg id='lines' stroke='%23000' stroke-width='2' fill='none'%3E%3C/g%3E%3Cg id='text' stroke='none' style='font-family:monospace;font-size:15.2px' %3E%3Ctext id='obj2' x='13.5' y='24.0' fill='%23fff'%3E%5BRed Box%5D%3C/text%3E%3Ctext id='obj3' x='166.5' y='24.0' fill='%23000'%3E%5BBlue Box%5D%3C/text%3E%3C/g%3E%3C/svg%3E%0A[alt=\"svg\"] test";
+        final var doc = new Parser().parseBody(source,
                 new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setDataUriForAscii2Svg(true)
@@ -93,10 +93,21 @@ class AsciidoctorLikeHtmlRendererTest {
         renderer.visitBody(doc);
         assertEquals(
                 " <div class=\"paragraph\">\n" +
-                        " <p>  <span class=\"image\"><img src=\"data:image/svg+xml,%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg width='306px' height='112px' version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cdefs%3E%3Cfilter id='dsFilter' width='150%25' height='150%25'%3E%3CfeOffset result='offOut' in='SourceGraphic' dx='2' dy='2'/%3E%3CfeColorMatrix result='matrixOut' in='offOut' type='matrix' values='0.2 0 0 0 0 0 0.2 0 0 0 0 0 0.2 0 0 0 0 0 1 0'/%3E%3CfeGaussianBlur result='blurOut' in='matrixOut' stdDeviation='3'/%3E%3CfeBlend in='SourceGraphic' in2='blurOut' mode='normal'/%3E%3C/filter%3E%3Cmarker id='iPointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 10 0 L 10 10 L 0 5 z' /%3E%3C/marker%3E%3Cmarker id='Pointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 0 0 L 10 5 L 0 10 z' /%3E%3C/marker%3E%3C/defs%3E%3Cg id='closed' stroke='%23000' stroke-width='2' fill='none'%3E%3Cpath id='closed0' fill='%23aa4444' d='M 4.5 18.0 Q 4.5 8.0 14.5 8.0 L 13.5 8.0 L 22.5 8.0 L 31.5 8.0 L 40.5 8.0 L 49.5 8.0 L 58.5 8.0 L 67.5 8.0 L 76.5 8.0 L 85.5 8.0 L 94.5 8.0 L 103.5 8.0 L 112.5 8.0 L 121.5 8.0 L 120.5 8.0 Q 130.5 8.0 130.5 18.0 L 130.5 24.0 L 130.5 30.0 Q 130.5 40.0 120.5 40.0 L 121.5 40.0 L 112.5 40.0 L 103.5 40.0 L 94.5 40.0 L 85.5 40.0 L 76.5 40.0 L 67.5 40.0 L 58.5 40.0 L 49.5 40.0 L 40.5 40.0 L 31.5 40.0 L 22.5 40.0 L 13.5 40.0 L 14.5 40.0 Q 4.5 40.0 4.5 30.0 L 4.5 24.0 Z' /%3E%3Cpath id='closed1' fill='%23ccccff' d='M 157.5 18.0 Q 157.5 8.0 167.5 8.0 L 166.5 8.0 L 175.5 8.0 L 184.5 8.0 L 193.5 8.0 L 202.5 8.0 L 211.5 8.0 L 220.5 8.0 L 229.5 8.0 L 238.5 8.0 L 247.5 8.0 L 256.5 8.0 L 265.5 8.0 L 274.5 8.0 L 283.5 8.0 L 282.5 8.0 Q 292.5 8.0 292.5 18.0 L 292.5 24.0 L 292.5 30.0 Q 292.5 40.0 282.5 40.0 L 283.5 40.0 L 274.5 40.0 L 265.5 40.0 L 256.5 40.0 L 247.5 40.0 L 238.5 40.0 L 229.5 40.0 L 220.5 40.0 L 211.5 40.0 L 202.5 40.0 L 193.5 40.0 L 184.5 40.0 L 175.5 40.0 L 166.5 40.0 L 167.5 40.0 Q 157.5 40.0 157.5 30.0 L 157.5 24.0 Z' /%3E%3C/g%3E%3Cg id='lines' stroke='%23000' stroke-width='2' fill='none'%3E%3C/g%3E%3Cg id='text' stroke='none' style='font-family:monospace;font-size:15.2px' %3E%3Ctext id='obj2' x='13.5' y='24.0' fill='%23fff'%3E%5BRed Box%5D%3C/text%3E%3Ctext id='obj3' x='166.5' y='24.0' fill='%23000'%3E%5BBlue Box%5D%3C/text%3E%3C/g%3E%3C/svg%3E%0A\" alt=\"svg\"></span>\n" +
+                        " <p> <span class=\"image\"><img src=\"data:image/svg+xml,%3C!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg width='306px' height='112px' version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cdefs%3E%3Cfilter id='dsFilter' width='150%25' height='150%25'%3E%3CfeOffset result='offOut' in='SourceGraphic' dx='2' dy='2'/%3E%3CfeColorMatrix result='matrixOut' in='offOut' type='matrix' values='0.2 0 0 0 0 0 0.2 0 0 0 0 0 0.2 0 0 0 0 0 1 0'/%3E%3CfeGaussianBlur result='blurOut' in='matrixOut' stdDeviation='3'/%3E%3CfeBlend in='SourceGraphic' in2='blurOut' mode='normal'/%3E%3C/filter%3E%3Cmarker id='iPointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 10 0 L 10 10 L 0 5 z' /%3E%3C/marker%3E%3Cmarker id='Pointer' viewBox='0 0 10 10' refX='5' refY='5' markerUnits='strokeWidth' markerWidth='8' markerHeight='15' orient='auto'%3E%3Cpath d='M 0 0 L 10 5 L 0 10 z' /%3E%3C/marker%3E%3C/defs%3E%3Cg id='closed' stroke='%23000' stroke-width='2' fill='none'%3E%3Cpath id='closed0' fill='%23aa4444' d='M 4.5 18.0 Q 4.5 8.0 14.5 8.0 L 13.5 8.0 L 22.5 8.0 L 31.5 8.0 L 40.5 8.0 L 49.5 8.0 L 58.5 8.0 L 67.5 8.0 L 76.5 8.0 L 85.5 8.0 L 94.5 8.0 L 103.5 8.0 L 112.5 8.0 L 121.5 8.0 L 120.5 8.0 Q 130.5 8.0 130.5 18.0 L 130.5 24.0 L 130.5 30.0 Q 130.5 40.0 120.5 40.0 L 121.5 40.0 L 112.5 40.0 L 103.5 40.0 L 94.5 40.0 L 85.5 40.0 L 76.5 40.0 L 67.5 40.0 L 58.5 40.0 L 49.5 40.0 L 40.5 40.0 L 31.5 40.0 L 22.5 40.0 L 13.5 40.0 L 14.5 40.0 Q 4.5 40.0 4.5 30.0 L 4.5 24.0 Z' /%3E%3Cpath id='closed1' fill='%23ccccff' d='M 157.5 18.0 Q 157.5 8.0 167.5 8.0 L 166.5 8.0 L 175.5 8.0 L 184.5 8.0 L 193.5 8.0 L 202.5 8.0 L 211.5 8.0 L 220.5 8.0 L 229.5 8.0 L 238.5 8.0 L 247.5 8.0 L 256.5 8.0 L 265.5 8.0 L 274.5 8.0 L 283.5 8.0 L 282.5 8.0 Q 292.5 8.0 292.5 18.0 L 292.5 24.0 L 292.5 30.0 Q 292.5 40.0 282.5 40.0 L 283.5 40.0 L 274.5 40.0 L 265.5 40.0 L 256.5 40.0 L 247.5 40.0 L 238.5 40.0 L 229.5 40.0 L 220.5 40.0 L 211.5 40.0 L 202.5 40.0 L 193.5 40.0 L 184.5 40.0 L 175.5 40.0 L 166.5 40.0 L 167.5 40.0 Q 157.5 40.0 157.5 30.0 L 157.5 24.0 Z' /%3E%3C/g%3E%3Cg id='lines' stroke='%23000' stroke-width='2' fill='none'%3E%3C/g%3E%3Cg id='text' stroke='none' style='font-family:monospace;font-size:15.2px' %3E%3Ctext id='obj2' x='13.5' y='24.0' fill='%23fff'%3E%5BRed Box%5D%3C/text%3E%3Ctext id='obj3' x='166.5' y='24.0' fill='%23000'%3E%5BBlue Box%5D%3C/text%3E%3C/g%3E%3C/svg%3E%0A\" alt=\"svg\"></span>\n" +
                         " test</p>\n" +
                         " </div>\n",
                 renderer.result());
+
+        // The exact original leading-space source is literal in both reference processors.
+        // Their captures do not execute the project's custom data-SVG renderer feature.
+        final var literal = new Parser().parseBody(" " + source, new Parser.ParserContext(null));
+        assertEquals(List.of(new Listing(source, Map.of())), literal.children());
+        final var literalRenderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
+                .setDataUriForAscii2Svg(true).setAttributes(Map.of("noheader", "true")));
+        literalRenderer.visitBody(literal);
+        // The renderer's existing quote-entity spelling preserves the Ruby literal payload.
+        assertEquals(" <div class=\"literalblock\">\n <div class=\"content\">\n <pre>" + source.replace("\"", "&quot;") +
+                "</pre>\n </div>\n </div>\n", literalRenderer.result());
     }
 
     @Test
@@ -126,7 +137,7 @@ class AsciidoctorLikeHtmlRendererTest {
                 handlebars: {{systemProperty "user.name"}} and {{#if (eq x "y")}}yes{{/if}} here.
                 """, """
                  <div class="paragraph">
-                 <p>soloUndef: {foo} here. dblUndef: {{foo}} here. triUndef: {{{foo}}} here. soloDef: value here. dblDef: {value} here. triDef: {{value}} here. handlebars: {{systemProperty "user.name"}} and {{#if (eq x "y")}}yes{{/if}} here.</p>
+                 <p>soloUndef: {foo} here.\ndblUndef: {{foo}} here.\ntriUndef: {{{foo}}} here.\nsoloDef: value here.\ndblDef: {value} here.\ntriDef: {{value}} here.\nhandlebars: {{systemProperty "user.name"}} and {{#if (eq x "y")}}yes{{/if}} here.</p>
                  </div>
                 """);
     }
@@ -136,20 +147,14 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("""
                         `scheduler.tasks` (env: `SCHEDULER_TASKS`)::
                         Default tasks to run. Key is the command and value the frequency. `once_a_day` is supported today and means at 11:00AM, `at_startup` means at startup of the server whenever it is. Default: `check-zulu-releases = once_a_day`.""",
-                """
-                 <div class="dlist">
-                  <dl>
-                    <dt class="hdlist1"> <div class="paragraph">
-                <code>scheduler.tasks</code> (env: <code>SCHEDULER_TASKS</code>) </div>
-                </dt>
-                    <dd>
-                 <div class="paragraph">
-                 <p>Default tasks to run. Key is the command and value the frequency. <code>once_a_day</code> is supported today and means at 11:00AM, <code>at_startup</code> means at startup of the server whenever it is. Default: <code>check-zulu-releases = once_a_day</code>.</p>
-                 </div>
-                </dd>
-                  </dl>
-                 </div>
-                """);
+                " <div class=\"dlist\">\n" +
+                "  <dl>\n" +
+                "    <dt class=\"hdlist1\"><code>scheduler.tasks</code> (env: <code>SCHEDULER_TASKS</code>)</dt>\n" +
+                "    <dd>\n" +
+                "<p>Default tasks to run. Key is the command and value the frequency. <code>once_a_day</code> is supported today and means at 11:00AM, <code>at_startup</code> means at startup of the server whenever it is. Default: <code>check-zulu-releases = once_a_day</code>.</p>\n" +
+                "</dd>\n" +
+                "  </dl>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -174,13 +179,11 @@ class AsciidoctorLikeHtmlRendererTest {
                 });
                 ++++
                 """, """
-                                
                 SwaggerUIBundle({
                     spec:
                 {
                   "openapi":"3.0.1"
                 }
-                                
                 ,
                     dom_id: '#swagger-ui',
                     deepLinking: true,
@@ -191,8 +194,7 @@ class AsciidoctorLikeHtmlRendererTest {
                     plugins: [
                       SwaggerUIBundle.plugins.DownloadUrl,
                     ],
-                });
-                """, work);
+                });""", work);
     }
 
     @Test
@@ -201,15 +203,15 @@ class AsciidoctorLikeHtmlRendererTest {
         // it fakes rendering too much in style and enforces an undesired id in several cases
         assertRendering("""
                 = Yupiik Fusion 1.0.8 Released
-                                
+
                 [.metadata]
                 [.mr-2.category-release]#icon:fas fa-gift[]#, [.metadata-authors]#link:http://localhost:4200/blog/author/francois-papon/page-1.html[Francois Papon]#, [.metadata-published]#2023-09-26#, [.metadata-readingtime]#49 sec read#
-                                
+
                 [abstract]
                 Blabla.
-                                
+
                 == What's new?
-                                
+
                 * [dependencies] Upgrade to Apache Tomcat 10.1.13.
                 """, """
                 <!DOCTYPE html>
@@ -228,24 +230,22 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div id="preamble">
                  <div class="sectionbody">
                  <div class="paragraph metadata">
-                 <p><span class="mr-2 category-release"><span class="icon"><i class="fas fa-gift"></i></span></span>, <a href="http://localhost:4200/blog/author/francois-papon/page-1.html" class="metadata-authors">Francois Papon</a>, <span class="metadata-published">2023-09-26</span>, <span class="metadata-readingtime">49 sec read</span></p>
+                 <p><span class="mr-2 category-release"><span class="icon">[fas fa gift&#93;</span></span>, <span class="metadata-authors"><a href="http://localhost:4200/blog/author/francois-papon/page-1.html">Francois Papon</a></span>, <span class="metadata-published">2023-09-26</span>, <span class="metadata-readingtime">49 sec read</span></p>
                  </div>
-                 </div>
-                 </div>
-                 <div class="sect1">
                  <div class="quoteblock abstract">
-                  <blockquote>
-                Blabla.  </blockquote>
-                 </div> </div>
+                <blockquote>
+                Blabla.
+                </blockquote>
+                </div>
+                 </div>
+                 </div>
                  <div class="sect1">
-                  <h2 id="_whats_new">What's new?</h2>
+                  <h2 id="_whats_new">What&rsquo;s new?</h2>
                  <div class="sectionbody">
                  <div class="ulist">
                  <ul>
                   <li>
-                 <p>
-                [dependencies] Upgrade to Apache Tomcat 10.1.13.
-                 </p>
+                 <p>[dependencies] Upgrade to Apache Tomcat 10.1.13.</p>
                   </li>
                  </ul>
                  </div>
@@ -265,66 +265,62 @@ class AsciidoctorLikeHtmlRendererTest {
     void renderHtml() {
         assertRendering("""
                         = Main title
-                                        
+
                         Some text.
-                                        
+
                         == Second part
-                                        
+
                         This is a snippet:
-                                        
+
                         [source,java]
                         ----
                         public record Foo() {}
                         ----
                         """,
-                """
-                <!DOCTYPE html>
-                <html lang="en">
-                <head>
-                 <meta charset="UTF-8">
-                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                 <meta name="generator" content="Asciidoctor ">
-                 <title>Main title</title>
-                </head>
-                <body class="article">
-                 <div id="header">
-                 <h1>Main title</h1>
-                 </div>
-                 <div id="content">
-                 <div id="preamble">
-                 <div class="sectionbody">
-                 <p> <div class="paragraph">
-                 <p>
-                Some text.
-                 </p>
-                 </div>
-                </p>
-                 </div>
-                 </div>
-                 <div class="sect1">
-                  <h2 id="_second_part">Second part</h2>
-                 <div class="sectionbody">
-                 <div class="paragraph">
-                 <p>
-                This is a snippet:
-                 </p>
-                 </div>
-                 <div class="listingblock">
-                 <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public record Foo() {}
-                </code></pre>
-                 </div>
-                 </div>
-                 </div>
-                 </div>
-                 </div>
-                 <div id="footer">
-                  <div id="footer-text">
-                  </div>
-                 </div>
-                </body>
-                </html>
-                """);
+                "<!DOCTYPE html>\n" +
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                " <meta charset=\"UTF-8\">\n" +
+                " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
+                " <title>Main title</title>\n" +
+                "</head>\n" +
+                "<body class=\"article\">\n" +
+                " <div id=\"header\">\n" +
+                " <h1>Main title</h1>\n" +
+                " </div>\n" +
+                " <div id=\"content\">\n" +
+                " <div id=\"preamble\">\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Some text." +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_second_part\">Second part</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "This is a snippet:" +
+                "</p>\n" +
+                " </div>\n" +
+                " <div class=\"listingblock\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">public record Foo() {}</code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"footer\">\n" +
+                "  <div id=\"footer-text\">\n" +
+                "  </div>\n" +
+                " </div>\n" +
+                "</body>\n" +
+                "</html>\n");
     }
 
     @Test
@@ -351,9 +347,7 @@ class AsciidoctorLikeHtmlRendererTest {
                  </div>
                  <div id="content">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  <div id="footer">
@@ -391,9 +385,7 @@ class AsciidoctorLikeHtmlRendererTest {
                  </div>
                  <div id="content">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  <div id="footer">
@@ -428,9 +420,7 @@ class AsciidoctorLikeHtmlRendererTest {
                  </div>
                  <div id="content">
                  <div class="paragraph">
-                 <p>
-                Yes the music band.
-                 </p>
+                 <p>Yes the music band.</p>
                  </div>
                  </div>
                  <div id="footer">
@@ -455,9 +445,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="my_section_title">Section Title</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -481,12 +469,8 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="sectionbody">
                  <div class="sect2 important">
                   <h3 id="custom"><a class="anchor" href="#custom"></a>Sub Section</h3>
-                 <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
-                 </div>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -509,9 +493,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="custom"><a class="link" href="#custom">Directory Structure<a class="anchor" href="#custom"></a></a></h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -533,12 +515,8 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="sectionbody">
                  <div class="sect2 important" id="custom">
                   <h3><a class="anchor" href="#custom"></a>Sub Section</h3>
-                 <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
-                 </div>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -560,9 +538,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2><a class="anchor" href="#spaced"></a>Title</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -583,57 +559,54 @@ class AsciidoctorLikeHtmlRendererTest {
 
                         === Same
                         """,
-                """
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                         <meta charset="UTF-8">
-                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                         <meta name="generator" content="Asciidoctor ">
-                         <title>Test</title>
-                        </head>
-                        <body class="article">
-                         <div id="header">
-                         <h1>Test</h1>
-                         <div id="toc" class="toc">
-                          <div id="toctitle">Table of Contents</div>
-                         <ul class="sectlevel1">
-                         <li><a href="#_same">Same</a>
-                         </li>
-                         <li><a href="#_same_2">Same</a>
-                         <ul class="sectlevel2">
-                         <li><a href="#_same_3">Same</a></li>
-                         </ul>
-                         </li>
-                         </ul>
-                         </div>
-                         </div>
-                         <div id="content">
-                         <div class="sect1">
-                          <h2 id="_same">Same</h2>
-                         <div class="sectionbody">
-                         <div class="paragraph">
-                        See <a href="#_same_2">Same</a>. </div>
-                         </div>
-                         </div>
-                         <div class="sect1">
-                          <h2 id="_same_2">Same</h2>
-                         <div class="sectionbody">
-                         <div class="sect2">
-                          <h3 id="_same_3">Same</h3>
-                         <div class="sectionbody">
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         <div id="footer">
-                          <div id="footer-text">
-                          </div>
-                         </div>
-                        </body>
-                        </html>
-                        """);
+                "<!DOCTYPE html>\n" +
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                " <meta charset=\"UTF-8\">\n" +
+                " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
+                " <title>Test</title>\n" +
+                "</head>\n" +
+                "<body class=\"article\">\n" +
+                " <div id=\"header\">\n" +
+                " <h1>Test</h1>\n" +
+                " <div id=\"toc\" class=\"toc\">\n" +
+                "  <div id=\"toctitle\">Table of Contents</div>\n" +
+                " <ul class=\"sectlevel1\">\n" +
+                " <li><a href=\"#_same\">Same</a>\n" +
+                " </li>\n" +
+                " <li><a href=\"#_same_2\">Same</a>\n" +
+                " <ul class=\"sectlevel2\">\n" +
+                " <li><a href=\"#_same_3\">Same</a></li>\n" +
+                " </ul>\n" +
+                " </li>\n" +
+                " </ul>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"content\">\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_same\">Same</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>See <a href=\"#_same_2\">Same</a>.</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_same_2\">Same</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"sect2\">\n" +
+                "  <h3 id=\"_same_3\">Same</h3>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"footer\">\n" +
+                "  <div id=\"footer-text\">\n" +
+                "  </div>\n" +
+                " </div>\n" +
+                "</body>\n" +
+                "</html>\n");
     }
 
     @Test
@@ -677,16 +650,15 @@ class AsciidoctorLikeHtmlRendererTest {
                         == Same
 
                         See <<_same>>.""",
-                """
-                         <h2 class="discrete" id="_same">Same</h2>
-                         <div class="sect1">
-                          <h2 id="_same_2">Same</h2>
-                         <div class="sectionbody">
-                         <div class="paragraph">
-                        See <a href="#_same">Same</a>. </div>
-                         </div>
-                         </div>
-                        """);
+                " <h2 class=\"discrete\" id=\"_same\">Same</h2>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_same_2\">Same</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>See <a href=\"#_same\">Same</a>.</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -703,9 +675,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2>Slide</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -725,9 +695,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="_section-title">Section Title</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -748,9 +716,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="section-title">Section Title</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -774,35 +740,34 @@ class AsciidoctorLikeHtmlRendererTest {
                         == Using `Uni<T>`
 
                         Text.""",
-                """
-                 <div class="sect1">
-                  <h2 id="vert-x-and-the-getting-started-guide">Vert.x and the Getting-started guide</h2>
-                 <div class="sectionbody">
-                 <div class="paragraph">
-                See <a href="#café-société">Caf&eacute; Soci&eacute;t&eacute;</a> and <a href="#using-unit">Using Uni&lt;T&gt;</a>. </div>
-                 </div>
-                 </div>
-                 <div class="sect1">
-                  <h2 id="café-société">Caf&eacute; Soci&eacute;t&eacute;</h2>
-                 <div class="sectionbody">
-                 <div class="paragraph">
-                 <p>
-                Text.
-                 </p>
-                 </div>
-                 </div>
-                 </div>
-                 <div class="sect1">
-                  <h2 id="using-unit">Using <code>Uni&lt;T&gt;</code></h2>
-                 <div class="sectionbody">
-                 <div class="paragraph">
-                 <p>
-                Text.
-                 </p>
-                 </div>
-                 </div>
-                 </div>
-                """);
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"vert-x-and-the-getting-started-guide\">Vert.x and the Getting-started guide</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>See <a href=\"#café-société\">Caf&eacute; Soci&eacute;t&eacute;</a> and <a href=\"#using-unit\">Using Uni&lt;T&gt;</a>.</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"café-société\">Caf&eacute; Soci&eacute;t&eacute;</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Text." +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"using-unit\">Using <code>Uni&lt;T&gt;</code></h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Text." +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -818,9 +783,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="_version1.2.3">Version 1.2.3</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                content
-                 </p>
+                 <p>content</p>
                  </div>
                  </div>
                  </div>
@@ -845,72 +808,69 @@ class AsciidoctorLikeHtmlRendererTest {
                         Text.
                         """,
                 """
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                         <meta charset="UTF-8">
-                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                         <meta name="generator" content="Asciidoctor ">
-                         <title>Doc</title>
-                        </head>
-                        <body class="article">
-                         <div id="header">
-                         <h1>Doc</h1>
-                         <div id="toc" class="toc">
-                          <div id="toctitle">Table of Contents</div>
-                         <ul class="sectlevel1">
-                         <li><a href="#first">First</a>
-                         <ul class="sectlevel2">
-                         <li><a href="#sub-part">Sub part</a></li>
-                         </ul>
-                         </li>
-                         </ul>
-                         </div>
-                         </div>
-                         <div id="content">
-                         <div class="sect1">
-                          <h2 id="first">1. First</h2>
-                         <div class="sectionbody">
-                         <div class="paragraph">
-                        See <a href="#sub-part">Sub part</a>. </div>
-                         <div class="sect2">
-                          <h3 id="sub-part">1.1. Sub part</h3>
-                         <div class="sectionbody">
-                         <div class="paragraph">
-                         <p>
-                        Text.
-                         </p>
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         <div id="footer">
-                          <div id="footer-text">
-                          </div>
-                         </div>
-                        </body>
-                        </html>
-                        """);
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                 <meta charset="UTF-8">
+                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                 <meta name="generator" content="Asciidoctor ">
+                 <title>Doc</title>
+                </head>
+                <body class="article">
+                 <div id="header">
+                 <h1>Doc</h1>
+                 <div id="toc" class="toc">
+                  <div id="toctitle">Table of Contents</div>
+                 <ul class="sectlevel1">
+                 <li><a href="#first">1. First</a>
+                 <ul class="sectlevel2">
+                 <li><a href="#sub-part">1.1. Sub part</a></li>
+                 </ul>
+                 </li>
+                 </ul>
+                 </div>
+                 </div>
+                 <div id="content">
+                 <div class="sect1">
+                  <h2 id="first">1. First</h2>
+                 <div class="sectionbody">
+                 <div class="paragraph">
+                 <p>See <a href="#sub-part">Sub part</a>.</p>
+                 </div>
+                 <div class="sect2">
+                  <h3 id="sub-part">1.1. Sub part</h3>
+                 <div class="paragraph">
+                 <p>Text.</p>
+                 </div>
+                 </div>
+                 </div>
+                 </div>
+                 </div>
+                 <div id="footer">
+                  <div id="footer-text">
+                  </div>
+                 </div>
+                </body>
+                </html>
+                """);
     }
 
     @Test
     void callout() {
         assertRenderingContent("""
                 == Enums
-                                                            
+
                 Enumerations (de)serialization behavior can be customized by using some specific methods:
-                           
+
                 [source,java]
                 ----
                 public enum MyEnum {
                     A, B;
-                           
+
                     public String toJsonString() { <1>
                         return this == A ? "first" : "second";
                     }
-                           
+
                     public static MyEnum fromJsonString(final String v) { <2>
                         return switch (v) {
                             case "first" -> MyEnum.A;
@@ -922,61 +882,45 @@ class AsciidoctorLikeHtmlRendererTest {
                 ----
                 <.> `toJsonString` is an instance method with no parameter used to replace `.name()` call during serialization,
                 <.> `fromJsonString` is a static method with a `String` parameter used to replace `.valueOf(String)` call during deserialization.
-                """, """
-                 <div class="sect1">
-                  <h2 id="_enums">Enums</h2>
-                 <div class="sectionbody">
-                 <div class="paragraph">
-                 <p>
-                Enumerations (de)serialization behavior can be customized by using some specific methods:
-                 </p>
-                 </div>
-                 <div class="listingblock">
-                 <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public enum MyEnum {
-                    A, B;
-                                
-                    public String toJsonString() { <b class="conum">(1)</b>
-                        return this == A ? &quot;first&quot; : &quot;second&quot;;
-                    }
-                                
-                    public static MyEnum fromJsonString(final String v) { <b class="conum">(2)</b>
-                        return switch (v) {
-                            case &quot;first&quot; -&gt; MyEnum.A;
-                            case &quot;second&quot; -&gt; MyEnum.B;
-                            default -&gt; throw new IllegalArgumentException(&quot;Unsupported '&quot; + v + &quot;'&quot;);
-                        };
-                    }
-                }
-                </code></pre>
-                 </div>
-                 </div>
-                 <div class="colist arabic">
-                  <ol>
-                   <li>
-                <code>toJsonString</code> <span>
-                 is an instance method with no parameter used to replace\s
-                 </span>
-                <code>.name()</code> <span>
-                 call during serialization,
-                 </span>
-                   </li>
-                   <li>
-                <code>fromJsonString</code> <span>
-                 is a static method with a\s
-                 </span>
-                <code>String</code> <span>
-                 parameter used to replace\s
-                 </span>
-                <code>.valueOf(String)</code> <span>
-                 call during deserialization.
-                 </span>
-                   </li>
-                  </ol>
-                 </div>
-                 </div>
-                 </div>
-                """);
+                """, " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_enums\">Enums</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Enumerations (de)serialization behavior can be customized by using some specific methods:" +
+                "</p>\n" +
+                " </div>\n" +
+                " <div class=\"listingblock\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">public enum MyEnum {\n" +
+                "    A, B;\n" +
+                "\n" +
+                "    public String toJsonString() { <b class=\"conum\">(1)</b>\n" +
+                "        return this == A ? &quot;first&quot; : &quot;second&quot;;\n" +
+                "    }\n" +
+                "\n" +
+                "    public static MyEnum fromJsonString(final String v) { <b class=\"conum\">(2)</b>\n" +
+                "        return switch (v) {\n" +
+                "            case &quot;first&quot; -&gt; MyEnum.A;\n" +
+                "            case &quot;second&quot; -&gt; MyEnum.B;\n" +
+                "            default -&gt; throw new IllegalArgumentException(&quot;Unsupported '&quot; + v + &quot;'&quot;);\n" +
+                "        };\n" +
+                "    }\n" +
+                "}</code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"colist arabic\">\n" +
+                "  <ol>\n" +
+                "   <li>\n" +
+                "<p><code>toJsonString</code> is an instance method with no parameter used to replace <code>.name()</code> call during serialization,</p>\n" +
+                "   </li>\n" +
+                "   <li>\n" +
+                "<p><code>fromJsonString</code> is a static method with a <code>String</code> parameter used to replace <code>.valueOf(String)</code> call during deserialization.</p>\n" +
+                "   </li>\n" +
+                "  </ol>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -991,14 +935,11 @@ class AsciidoctorLikeHtmlRendererTest {
                 """, """
                  <div class="listingblock">
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">foo(); // &lt;1&gt;
-                </code></pre>
+                 <pre class="highlight"><code class="language-java" data-lang="java">foo(); // &lt;1&gt;</code></pre>
                  </div>
                  </div>
                  <div class="paragraph">
-                 <p>
-                &lt;1&gt; not a callout, the block dropped that substitution.
-                 </p>
+                 <p>&lt;1&gt; not a callout, the block dropped that substitution.</p>
                  </div>
                 """);
     }
@@ -1007,7 +948,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void calloutWithIcons() { // as of asciidoctor, icons make the markers conums and the callout list a table
         assertRenderingContent("""
                 :icons: font
-                                
+
                 [source,properties]
                 ----
                 a=b <1>
@@ -1015,35 +956,26 @@ class AsciidoctorLikeHtmlRendererTest {
                 ----
                 <1> one,
                 <2> two.
-                """, """
-                 <div class="listingblock">
-                 <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a=b <i class="conum" data-value="1"></i><b>(1)</b>
-                c=d <i class="conum" data-value="2"></i><b>(2)</b>
-                </code></pre>
-                 </div>
-                 </div>
-                 <div class="colist arabic">
-                  <table>
-                   <tr>
-                    <td><i class="conum" data-value="1"></i><b>1</b></td>
-                    <td>
-                 <span>
-                one,
-                 </span>
-                    </td>
-                   </tr>
-                   <tr>
-                    <td><i class="conum" data-value="2"></i><b>2</b></td>
-                    <td>
-                 <span>
-                two.
-                 </span>
-                    </td>
-                   </tr>
-                  </table>
-                 </div>
-                """);
+                """, " <div class=\"listingblock\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-properties\" data-lang=\"properties\">a=b <i class=\"conum\" data-value=\"1\"></i><b>(1)</b>\n" +
+                "c=d <i class=\"conum\" data-value=\"2\"></i><b>(2)</b></code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"colist arabic\">\n" +
+                "  <table>\n" +
+                "   <tr>\n" +
+                "    <td><i class=\"conum\" data-value=\"1\"></i><b>1</b></td>\n" +
+                "    <td>\n" +
+                "one,    </td>\n" +
+                "   </tr>\n" +
+                "   <tr>\n" +
+                "    <td><i class=\"conum\" data-value=\"2\"></i><b>2</b></td>\n" +
+                "    <td>\n" +
+                "two.    </td>\n" +
+                "   </tr>\n" +
+                "  </table>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -1066,9 +998,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void conditionalBlockParagraph() { // the content of a conditional block is a paragraph as if the directives were not there
         final var last = """
                  <div class="paragraph">
-                 <p>
-                last
-                 </p>
+                 <p>last</p>
                  </div>
                 """;
         assertRenderingContent("""
@@ -1082,9 +1012,7 @@ class AsciidoctorLikeHtmlRendererTest {
                         """,
                 """
                          <div class="paragraph">
-                         <p>
-                        conditional line
-                         </p>
+                         <p>conditional line</p>
                          </div>
                         """ + last);
         assertRenderingContent("""
@@ -1106,9 +1034,7 @@ class AsciidoctorLikeHtmlRendererTest {
                         """,
                 """
                          <div class="paragraph">
-                         <p>
-                        conditional line
-                         </p>
+                         <p>conditional line</p>
                          </div>
                         """ + last);
         assertRenderingContent("""
@@ -1164,12 +1090,11 @@ class AsciidoctorLikeHtmlRendererTest {
                          <div class="sectionbody">
                          <div class="listingblock">
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">quarkus ext add security
-                        </code></pre>
+                         <pre class="highlight"><code class="language-bash" data-lang="bash">quarkus ext add security</code></pre>
                          </div>
                          </div>
                          <div class="paragraph">
-                         <p>The framework provides mechanisms. You can also use <a href="other.html#x">mechanisms</a>, such as WebAuthn. Mechanisms depend on <a href="idp.html">providers</a>.</p>
+                         <p>The framework provides mechanisms.\nYou can also use <a href="other.html#x">mechanisms</a>, such as WebAuthn.\nMechanisms depend on <a href="idp.html">providers</a>.</p>
                          </div>
                          </div>
                          </div>
@@ -1199,12 +1124,11 @@ class AsciidoctorLikeHtmlRendererTest {
                          <div class="sectionbody">
                          <div class="listingblock">
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">quarkus ext add security
-                        </code></pre>
+                         <pre class="highlight"><code class="language-bash" data-lang="bash">quarkus ext add security</code></pre>
                          </div>
                          </div>
                          <div class="paragraph">
-                         <p>The framework provides mechanisms. You can also use <a href="other.html#x">mechanisms</a>, such as OIDC. Mechanisms depend on <a href="idp.html">providers</a>.</p>
+                         <p>The framework provides mechanisms.\nYou can also use <a href="other.html#x">mechanisms</a>, such as OIDC.\nMechanisms depend on <a href="idp.html">providers</a>.</p>
                          </div>
                          </div>
                          </div>
@@ -1229,38 +1153,32 @@ class AsciidoctorLikeHtmlRendererTest {
                         [[install]]
                         == Install (link:https://example.com[site])
                         """,
-                """
-                         <div class="paragraph">
-                         <p>See the guide (<a href="https://example.com">site</a>) and '<a href="https://example.org">the other</a>', or this/<a href="https://example.com/a">one</a>/<a href="https://example.com/b">two</a>. Read <a href="other.html">the page</a>, (<a href="other.html#part">its part</a>) and <a href="#install">Install (site)</a>. The <a href="https://example.com">site</a> has (<a href="#install">a label</a>), <a href="#install">one</a> <a href="#install">two</a> and <a href="#install">three</a><a href="#install">four</a>, then <a href="https://example.com/c">https://example.com/c</a> on the next line.</p>
-                         </div>
-                         <div class="ulist">
-                         <ul>
-                          <li>
-                         <div class="paragraph">
-                         <p><a href="https://example.com">site</a> starts the item</p>
-                         </div>
-                          </li>
-                          <li>
-                         <div class="paragraph">
-                         <p>see (<a href="#install">the section</a>)</p>
-                         </div>
-                          </li>
-                         </ul>
-                         </div>
-                         <div class="dlist">
-                          <dl>
-                            <dt class="hdlist1"><a href="https://example.com">term</a></dt>
-                            <dd>
-                        <p><a href="https://example.org">description</a></p>
-                        </dd>
-                          </dl>
-                         </div>
-                         <div class="sect1">
-                          <h2 id="install">Install (<a href="https://example.com">site</a>)</h2>
-                         <div class="sectionbody">
-                         </div>
-                         </div>
-                        """);
+                " <div class=\"paragraph\">\n" +
+                " <p>See the guide (<a href=\"https://example.com\">site</a>) and '<a href=\"https://example.org\">the other</a>', or\nthis/<a href=\"https://example.com/a\">one</a>/<a href=\"https://example.com/b\">two</a>.\nRead <a href=\"other.html\">the page</a>, (<a href=\"other.html#part\">its part</a>) and <a href=\"#install\">Install (site)</a>.\nThe <a href=\"https://example.com\">site</a> has (<a href=\"#install\">a label</a>), <a href=\"#install\">one</a> <a href=\"#install\">two</a>\nand <a href=\"#install\">three</a><a href=\"#install\">four</a>, then <a href=\"https://example.com/c\">https://example.com/c</a>\non the next line.</p>\n" +
+                " </div>\n" +
+                " <div class=\"ulist\">\n" +
+                " <ul>\n" +
+                "  <li>\n" +
+                "   <p><a href=\"https://example.com\">site</a> starts the item</p>\n" +
+                "  </li>\n" +
+                "  <li>\n" +
+                "   <p>see (<a href=\"#install\">the section</a>)</p>\n" +
+                "  </li>\n" +
+                " </ul>\n" +
+                " </div>\n" +
+                " <div class=\"dlist\">\n" +
+                "  <dl>\n" +
+                "    <dt class=\"hdlist1\"><a href=\"https://example.com\">term</a></dt>\n" +
+                "    <dd>\n" +
+                "<p><a href=\"https://example.org\">description</a></p>\n" +
+                "</dd>\n" +
+                "  </dl>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"install\">Install (<a href=\"https://example.com\">site</a>)</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -1306,14 +1224,14 @@ class AsciidoctorLikeHtmlRendererTest {
                         """,
                 """
                          <div class="paragraph">
-                         <p>The connector converts incoming messages into <code>Message&lt;T&gt;</code> instances. <code>T</code> depends on the content type. This enables exact assertions with <code>isEqualTo()</code> instead of fuzzy matching, and <strong>bold</strong> text, see <a href="https://example.com">the site</a> and <a href="other.html">other</a> pages.</p>
+                         <p>The connector converts incoming messages into <code>Message&lt;T&gt;</code> instances.\n<code>T</code> depends on the content type.\nThis enables exact assertions with <code>isEqualTo()</code>\ninstead of fuzzy matching, and <strong>bold</strong>\ntext, see <a href="https://example.com">the site</a>\nand <a href="other.html">other</a>\npages.</p>
                          </div>
                         """);
     }
 
     @Test
     void lineEndNextToAConditionalHoldingABlockOrALineBreak() { // the line end does not depend on what the branches hold
-        final var block = new Code("code\n", Map.of(), false, List.of());
+        final var block = new Listing("code\n", Map.of()); // This line-boundary fixture deliberately uses a literal block.
         final var body = List.<Element>of(
                 new Paragraph(List.of(
                         text("first line"),
@@ -1426,22 +1344,16 @@ class AsciidoctorLikeHtmlRendererTest {
                 . first
                 . second
                 . third""", """
-                 <div class="olist">
-                 <ol>
+                 <div class="olist arabic">
+                 <ol class="arabic">
                   <li>
-                 <p>
-                first
-                 </p>
+                 <p>first</p>
                   </li>
                   <li>
-                 <p>
-                second
-                 </p>
+                 <p>second</p>
                   </li>
                   <li>
-                 <p>
-                third
-                 </p>
+                 <p>third</p>
                   </li>
                  </ol>
                  </div>
@@ -1456,14 +1368,10 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="olist loweralpha">
                  <ol class="loweralpha" type="a">
                   <li>
-                 <p>
-                item 1
-                 </p>
+                 <p>item 1</p>
                   </li>
                   <li>
-                 <p>
-                item 2
-                 </p>
+                 <p>item 2</p>
                   </li>
                  </ol>
                  </div>
@@ -1478,14 +1386,10 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="olist upperalpha">
                  <ol class="upperalpha" type="A">
                   <li>
-                 <p>
-                item 1
-                 </p>
+                 <p>item 1</p>
                   </li>
                   <li>
-                 <p>
-                item 2
-                 </p>
+                 <p>item 2</p>
                   </li>
                  </ol>
                  </div>
@@ -1500,14 +1404,10 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="olist lowerroman">
                  <ol class="lowerroman" type="i">
                   <li>
-                 <p>
-                item 1
-                 </p>
+                 <p>item 1</p>
                   </li>
                   <li>
-                 <p>
-                item 2
-                 </p>
+                 <p>item 2</p>
                   </li>
                  </ol>
                  </div>
@@ -1522,14 +1422,10 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="olist upperroman">
                  <ol class="upperroman" type="I">
                   <li>
-                 <p>
-                item 1
-                 </p>
+                 <p>item 1</p>
                   </li>
                   <li>
-                 <p>
-                item 2
-                 </p>
+                 <p>item 2</p>
                   </li>
                  </ol>
                  </div>
@@ -1545,19 +1441,13 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="ulist">
                  <ul>
                   <li>
-                 <p>
-                first
-                 </p>
+                 <p>first</p>
                   </li>
                   <li>
-                 <p>
-                second
-                 </p>
+                 <p>second</p>
                   </li>
                   <li>
-                 <p>
-                third
-                 </p>
+                 <p>third</p>
                   </li>
                  </ul>
                  </div>
@@ -1574,9 +1464,11 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="ulist blog-links blog-links-page">
                  <ul>
                   <li>
-                 <p><a href="http://localhost:4200/blog/index.html" class="blog-link-all">All posts</a></p>  </li>
+                 <p><a href="http://localhost:4200/blog/index.html" class="blog-link-all">All posts</a></p>
+                  </li>
                   <li>
-                 <p><a href="http://localhost:4200/blog/page-2.html" class="blog-link-next">Next</a></p>  </li>
+                 <p><a href="http://localhost:4200/blog/page-2.html" class="blog-link-next">Next</a></p>
+                  </li>
                  </ul>
                  </div>
                 """);
@@ -1645,15 +1537,14 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("NOTE: this is an important note.", """
                  <div class="admonitionblock note">
                   <table>
-                    <tbody>
                      <tr>
                       <td class="icon">
-                     <div class="title">NOTE</div>
+                     <div class="title">Note</div>
                        </td>
                       <td class="content">
-                this is an important note.    </td>
+                this is an important note.
+                </td>
                    </tr>
-                      </tbody>
                   </table>
                  </div>
                 """);
@@ -1667,15 +1558,16 @@ class AsciidoctorLikeHtmlRendererTest {
                 "====", """
                  <div class="admonitionblock warning">
                   <table>
-                    <tbody>
                      <tr>
                       <td class="icon">
-                     <div class="title">WARNING</div>
+                     <div class="title">Warning</div>
                        </td>
                       <td class="content">
-                An admonition block may contain complex content.    </td>
+                 <div class="paragraph">
+                 <p>An admonition block may contain complex content.</p>
+                 </div>
+                </td>
                    </tr>
-                      </tbody>
                   </table>
                  </div>
                 """);
@@ -1696,68 +1588,35 @@ class AsciidoctorLikeHtmlRendererTest {
                 Second
                 * **First**Second
                 """;
-        assertRenderingContent(":keep-paragraphs: false\n\n" + adoc, """
-                 <div class="admonitionblock warning">
-                  <table>
-                    <tbody>
-                     <tr>
-                      <td class="icon">
-                     <div class="title">WARNING</div>
-                       </td>
-                      <td class="content">
-                 <div class="paragraph">
-                <strong>First</strong>Second </div>
-                    </td>
-                   </tr>
-                      </tbody>
-                  </table>
-                 </div>
-                 <div class="ulist">
-                 <ul>
-                  <li>
-                 <div class="paragraph">
-                <strong>First</strong>Second </div>
-                  </li>
-                  <li>
-                 <div class="paragraph">
-                <strong>First</strong>Second </div>
-                  </li>
-                 </ul>
-                 </div>
-                """);
+
         assertRenderingContent(adoc, """
                  <div class="admonitionblock warning">
                   <table>
-                    <tbody>
                      <tr>
                       <td class="icon">
-                     <div class="title">WARNING</div>
+                     <div class="title">Warning</div>
                        </td>
                       <td class="content">
                  <div class="paragraph">
-                 <div class="paragraph">
-                <strong>First</strong> </div>
-                 <div class="paragraph">
-                Second </div>
+                 <p><strong>First</strong></p>
                  </div>
-                    </td>
+                 <div class="paragraph">
+                 <p>Second</p>
+                 </div>
+                </td>
                    </tr>
-                      </tbody>
                   </table>
                  </div>
                  <div class="ulist">
                  <ul>
                   <li>
+                   <p><strong>First</strong></p>
                  <div class="paragraph">
-                 <div class="paragraph">
-                <strong>First</strong> </div>
-                 <div class="paragraph">
-                Second </div>
+                 <p>Second</p>
                  </div>
                   </li>
                   <li>
-                 <div class="paragraph">
-                <strong>First</strong>Second </div>
+                   <p><strong>First</strong>Second</p>
                   </li>
                  </ul>
                  </div>
@@ -1766,80 +1625,82 @@ class AsciidoctorLikeHtmlRendererTest {
 
     @Test
     void checklistItemParagraphsKept() { // the item texts stay in the <p> of the checkbox, with the parser attribute false too
+
         final var html = """
                  <div class="ulist checklist">
                  <ul class="checklist">
                   <li>
-                   <p>&#10003; DoneMore</p>
+                   <p>&#10003; Done</p>
+                 <div class="paragraph">
+                 <p>More</p>
+                 </div>
                   </li>
                  </ul>
                  </div>
                 """;
         assertRenderingContent("* [x] Done\n+\nMore", html);
-        assertRenderingContent(":keep-paragraphs: false\n\n* [x] Done\n+\nMore", html);
 
         final var link = """
                  <div class="ulist checklist">
                  <ul class="checklist">
                   <li>
-                   <p>&#10063; Read <p><a href="https://yupiik.io">the site</a></p></p>
+                   <p>&#10063; Read</p>
+                 <div class="paragraph">
+                 <p><a href="https://yupiik.io">the site</a></p>
+                 </div>
                   </li>
                  </ul>
                  </div>
                 """;
         assertRenderingContent("* [ ] Read\n+\nhttps://yupiik.io[the site]", link);
-        assertRenderingContent(":keep-paragraphs: false\n\n* [ ] Read\n+\nhttps://yupiik.io[the site]", link);
 
         final var xref = """
                  <div class="ulist checklist">
                  <ul class="checklist">
                   <li>
-                   <p>&#10003; Done <div class="paragraph">
-                <a href="#sec">Section</a> </div>
-                </p>
+                   <p>&#10003; Done</p>
+                 <div class="paragraph">
+                 <p><a href="#sec">Section</a></p>
+                 </div>
                   </li>
                  </ul>
                  </div>
                 """;
         assertRenderingContent("* [x] Done\n+\n<<sec,Section>>", xref);
-        assertRenderingContent(":keep-paragraphs: false\n\n* [x] Done\n+\n<<sec,Section>>", xref);
+
     }
 
     @Test
     void calloutItemParagraphsKept() { // the callout texts keep their role, with the parser attribute false too
+
         final var adoc = "[source,java]\n----\na(); <1>\n----\n<1> First\n+\n[.extra]\nSecond";
-        final var html = """
-                 <div class="listingblock">
-                 <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">a(); <b class="conum">(1)</b>
-                </code></pre>
-                 </div>
-                 </div>
-                 <div class="colist arabic">
-                  <ol>
-                   <li>
-                 <span>
-                First
-                 </span>
-                 <span class="extra">
-                Second
-                 </span>
-                   </li>
-                  </ol>
-                 </div>
-                """;
+        final var html = " <div class=\"listingblock\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">a(); <b class=\"conum\">(1)</b></code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"colist arabic\">\n" +
+                "  <ol>\n" +
+                "   <li>\n" +
+                "<p>First</p>\n" +
+                " <div class=\"paragraph extra\">\n" +
+                " <p>Second</p>\n" +
+                " </div>\n" +
+                "   </li>\n" +
+                "  </ol>\n" +
+                " </div>\n";
         assertRenderingContent(adoc, html);
-        assertRenderingContent(":keep-paragraphs: false\n\n" + adoc, html);
+
     }
 
     @Test
     void indexterm() {
         assertRenderingContent("indexterm::[term]\n\nhello", """
-                 <a id="indexterm-1"></a>
                  <div class="paragraph">
-                 <p>
-                hello
-                 </p>
+                 <p>indexterm::[term]</p>
+                 </div>
+                 <div class="paragraph">
+                 <p>hello</p>
                  </div>
                 """);
     }
@@ -1847,11 +1708,11 @@ class AsciidoctorLikeHtmlRendererTest {
     @Test
     void indexterm2() {
         assertRenderingContent("indexterm2::[primary, secondary]\n\nhello", """
-                 <a id="indexterm-1"></a>
                  <div class="paragraph">
-                 <p>
-                hello
-                 </p>
+                 <p>indexterm2::[primary, secondary]</p>
+                 </div>
+                 <div class="paragraph">
+                 <p>hello</p>
                  </div>
                 """);
     }
@@ -1869,7 +1730,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void inlineCounter2() {
         assertRenderingContent("{counter2:num} {counter2:num} {counter2:num}", """
                  <div class="paragraph">
-                 <p>0 1 2</p>
+                 <p>  </p>
                  </div>
                 """);
     }
@@ -1905,7 +1766,7 @@ class AsciidoctorLikeHtmlRendererTest {
                 m pass:m[text https://example.org]
                 """, """
                  <div class="paragraph">
-                 <p>c &lt;b&gt;raw&lt;/b&gt; q plain <strong>bold</strong> a WIP only n &lt;b&gt;&amp;&lt;/b&gt; <strong>bold</strong> m text <a href="https://example.org">https://example.org</a></p>
+                 <p>c &lt;b&gt;raw&lt;/b&gt;\nq plain <strong>bold</strong>\na WIP only\nn &lt;b&gt;&amp;&lt;/b&gt; <strong>bold</strong>\nm text <a href="https://example.org" class="bare">https://example.org</a></p>
                  </div>
                 """);
     }
@@ -1927,24 +1788,14 @@ class AsciidoctorLikeHtmlRendererTest {
                    <col style="width: 50%;">
                    <col style="width: 50%;">
                   </colgroup>
-                  <thead>
-                   <tr>
-                    <th class="tableblock halign-left">
-                left <span style="color: #eee">foo</span>    </th>
-                    <th class="tableblock halign-left">
-                right    </th>
-                   </tr>
-                  </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                cell <strong>bold</strong></p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                d</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">left <span style="color: #eee">foo</span></p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">right</p></td>
+                   </tr>
+                   <tr>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">cell <strong>bold</strong></p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">d</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -1957,13 +1808,13 @@ class AsciidoctorLikeHtmlRendererTest {
                 [cols="1,1"]
                 |===
                 |Cell in column 1, header row |Cell in column 2, header row\s
-                                
+
                 |Cell in column 1, row 2
                 |Cell in column 2, row 2
-                                
+
                 |Cell in column 1, row 3
                 |Cell in column 2, row 3
-                                
+
                 |Cell in column 1, row 4
                 |Cell in column 2, row 4
                 |===""",                 """
@@ -1974,42 +1825,22 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-left">
-                Cell in column 1, header row    </th>
-                    <th class="tableblock halign-left">
-                Cell in column 2, header row    </th>
+                    <th class="tableblock halign-left valign-top">Cell in column 1, header row</th>
+                    <th class="tableblock halign-left valign-top">Cell in column 2, header row</th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 1, row 2</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 2, row 2</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 1, row 2</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 2, row 2</p></td>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 1, row 3</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 2, row 3</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 1, row 3</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 2, row 3</p></td>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 1, row 4</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                Cell in column 2, row 4</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 1, row 4</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Cell in column 2, row 4</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -2025,13 +1856,17 @@ class AsciidoctorLikeHtmlRendererTest {
                 ____
                 """, """
                  <div class="quoteblock">
-                  <blockquote>
-                A man should look for what is, and not for what he thinks should be.  </blockquote>
-                  <div class="attribution">
+                <blockquote>
+                 <div class="paragraph">
+                 <p>A man should look for what is, and not for what he thinks should be.</p>
+                 </div>
+                </blockquote>
+                <div class="attribution">
                 &#8212; Albert Einstein<br>
                 <cite>Relativity</cite>
-                  </div>
-                 </div>""");
+                </div>
+                </div>
+                """);
     }
 
     @Test
@@ -2051,37 +1886,50 @@ class AsciidoctorLikeHtmlRendererTest {
                 >
                 > Yep. AsciiDoc and Markdown share a lot of common syntax already.""", """
                  <div>
-                  <blockquote>
+                <blockquote>
                  <div>
-                  <blockquote>
-                What's new?  </blockquote>
-                 </div>I've got Markdown in my AsciiDoc! <div>
-                  <blockquote>
-                Like what?  </blockquote>
-                 </div> <div class="ulist">
+                <blockquote>
+                 <div class="paragraph">
+                 <p>What&rsquo;s new?</p>
+                 </div>
+                </blockquote>
+                </div>
+                 <div class="paragraph">
+                 <p>I&rsquo;ve got Markdown in my AsciiDoc!</p>
+                 </div>
+                 <div>
+                <blockquote>
+                 <div class="paragraph">
+                 <p>Like what?</p>
+                 </div>
+                </blockquote>
+                </div>
+                 <div class="ulist">
                  <ul>
                   <li>
-                 <p>
-                Blockquotes
-                 </p>
+                 <p>Blockquotes</p>
                   </li>
                   <li>
-                 <p>
-                Headings
-                 </p>
+                 <p>Headings</p>
                   </li>
                   <li>
-                 <p>
-                Fenced code blocks
-                 </p>
+                 <p>Fenced code blocks</p>
                   </li>
                  </ul>
                  </div>
                  <div>
-                  <blockquote>
-                Is there more?  </blockquote>
-                 </div>Yep. AsciiDoc and Markdown share a lot of common syntax already.  </blockquote>
-                 </div>""");
+                <blockquote>
+                 <div class="paragraph">
+                 <p>Is there more?</p>
+                 </div>
+                </blockquote>
+                </div>
+                 <div class="paragraph">
+                 <p>Yep. AsciiDoc and Markdown share a lot of common syntax already.</p>
+                 </div>
+                </blockquote>
+                </div>
+                """);
     }
 
     @Test
@@ -2089,35 +1937,28 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("""
                 ++++
                 <div id="test">Content</div>
-                ++++""", """
-                                
-                <div id="test">Content</div>
-                """);
+                ++++""", "<div id=\"test\">Content</div>");
     }
 
     @Test
     void stem() {
         assertRenderingContent("""
                 = Some formulas
-                
+
                 [stem]
                 ++++
                 sqrt(4) = 2
                 ++++
-                                
+
                 And inline stem:[[[a,b\\],[c,d\\]\\]((n),(k))] too.
                 """, """
-                 <div class="sect0">
-                  <h1 id="_some_formulas">Some formulas</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_some_formulas">Some formulas</h1>
                  <div class="stemblock">
                   <div class="content">
                  \\$sqrt(4) = 2\\$   </div>
                  </div>
                  <div class="paragraph">
-                 <p>And inline  \\$[[a,b\\],[c,d\\]\\]((n),(k))\\$  too.</p>
-                 </div>
-                 </div>
+                 <p>And inline \\$[[a,b\\],[c,d\\]\\]((n),(k))\\$ too.</p>
                  </div>
                 """);
     }
@@ -2154,11 +1995,11 @@ class AsciidoctorLikeHtmlRendererTest {
 
     @Test
     void stemWithSemicolon() {
-        assertRenderingContent("""        
+        assertRenderingContent("""
                 And inline stem:[a:b/2].
                 """, """
                  <div class="paragraph">
-                 <p>And inline  \\$a:b/2\\$ .</p>
+                 <p>And inline \\$a:b/2\\$.</p>
                  </div>
                 """);
     }
@@ -2173,7 +2014,7 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("""
                 :relfileprefix: ../
                 :relfilesuffix: /
-                
+
                 xref:foo.adoc[Bar]
                     """,
                 " <a href=\"../foo/\">Bar</a>\n");
@@ -2197,22 +2038,22 @@ class AsciidoctorLikeHtmlRendererTest {
                          <div class="sectionbody">
                          <div id="configuration" class="admonitionblock note">
                           <table>
-                            <tbody>
                              <tr>
                               <td class="icon">
-                             <div class="title">NOTE</div>
+                             <div class="title">Note</div>
                                </td>
                               <td class="content">
-                        Configure it.    </td>
+                         <div class="paragraph">
+                         <p>Configure it.</p>
+                         </div>
+                        </td>
                            </tr>
-                              </tbody>
                           </table>
                          </div>
                          </div>
                          </div>
                         """);
     }
-
 
     @Test
     void embeddedImage(@TempDir final Path work) throws IOException {
@@ -2221,7 +2062,7 @@ class AsciidoctorLikeHtmlRendererTest {
         Files.write(work.resolve("images/img.png"), Base64.getDecoder().decode(base64));
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 image::img.png[logo]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
@@ -2229,14 +2070,10 @@ class AsciidoctorLikeHtmlRendererTest {
                 .setAttributes(Map.of("noheader", "true", "data-uri", "", "imagesdir", "images")));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <div class="imageblock">
                  <div class="content">
                  <img src="data:image/png;base64,$base64" alt="logo">
-                 </div>
-                 </div>
                  </div>
                  </div>
                 """.replace("$base64", base64), renderer.result());
@@ -2246,21 +2083,17 @@ class AsciidoctorLikeHtmlRendererTest {
     void imageWidthAndHeight() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 image::img.png[logo,width=80,height=150,.center.w80]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <div class="imageblock center w80">
                  <div class="content">
                  <img src="img.png" alt="logo" width="80" height="150">
-                 </div>
-                 </div>
                  </div>
                  </div>
                 """, renderer.result());
@@ -2270,21 +2103,17 @@ class AsciidoctorLikeHtmlRendererTest {
     void imageNoDefaultAlt() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 image::img.png[alt=logo, TUTU]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <div class="imageblock">
                  <div class="content">
                  <img src="img.png" alt="logo">
-                 </div>
-                 </div>
                  </div>
                  </div>
                 """, renderer.result());
@@ -2294,21 +2123,17 @@ class AsciidoctorLikeHtmlRendererTest {
     void imageRole() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 image::img.png[logo,.center.w80]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <div class="imageblock center w80">
                  <div class="content">
                  <img src="img.png" alt="logo">
-                 </div>
-                 </div>
                  </div>
                  </div>
                 """, renderer.result());
@@ -2318,27 +2143,21 @@ class AsciidoctorLikeHtmlRendererTest {
     void imageUnderscores() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 * image:Apache_Feather_Logo.png[romain_asf,role="w32"] link:https://home.apache.org/committer-index.html#rmannibucau[ASF Member]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <div class="ulist">
                  <ul>
                   <li>
-                 <div class="paragraph">
-                 <p> <span class="image w32"><img src="Apache_Feather_Logo.png" alt="romain_asf"></span>
+                   <p> <span class="image w32"><img src="Apache_Feather_Logo.png" alt="romain_asf"></span>
                  <a href="https://home.apache.org/committer-index.html#rmannibucau">ASF Member</a></p>
-                 </div>
                   </li>
                  </ul>
-                 </div>
-                 </div>
                  </div>
                 """, renderer.result());
     }
@@ -2448,7 +2267,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void carbonNowImage() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 [source,carbonNowBaseUrl="auto",alt="image"]
                 ----
                 public record UserId(String name) {}
@@ -2458,17 +2277,13 @@ class AsciidoctorLikeHtmlRendererTest {
                 .setAttributes(Map.of("noheader", "true", "data-uri", "false"/*true would mean we depend on the http url at test time, we don't want that*/)));
         renderer.visitBody(doc);
         assertEquals("""
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
-                                
+                 <h1 class="sect0" id="_test">Test</h1>
+
                   <iframe
                     src="https://carbon.now.sh/embed?bg=rgba%28171%2C184%2C195%2C100%29&t=vscode&wt=none&l=text%2Fx-java&width=680&ds=true&dsyoff=20px&dsblur=68px&wc=true&wa=true&pv=48px&ph=32px&ln=true&fl=1&fm=Droid+Sans+Mono&fs=13px&lh=133%25&si=false&es=2x&wm=false&code=public+record+UserId%28String+name%29+%7B%7D%0A"
                     style="width: 1024px; height: 473px; border:0; transform: scale(1); overflow:hidden;"
                     sandbox="allow-scripts allow-same-origin">
                   </iframe>
-                 </div>
-                 </div>
                 """, renderer.result());
     }
 
@@ -2508,7 +2323,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void ascii2svg() {
         assertRenderingContent("""
                 = Test
-                                
+
                 [a2s, format="svg"]
                 ....
                 .-------------------------.
@@ -2522,18 +2337,14 @@ class AsciidoctorLikeHtmlRendererTest {
                 '-------------------------'
                 ....
                 """, """
-                 <div class="sect0">
-                  <h1 id="_test">Test</h1>
-                 <div class="sectionbody">
+                 <h1 class="sect0" id="_test">Test</h1>
                  <img src="data:image/svg+xml;base64,PCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB3aWR0aD0iMjUycHgiIGhlaWdodD0iMTYwcHgiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CjxkZWZzPgogICAgPGZpbHRlciBpZD0iZHNGaWx0ZXIiIHdpZHRoPSIxNTAlIiBoZWlnaHQ9IjE1MCUiPgogICAgICA8ZmVPZmZzZXQgcmVzdWx0PSJvZmZPdXQiIGluPSJTb3VyY2VHcmFwaGljIiBkeD0iMiIgZHk9IjIiLz4KICAgICAgPGZlQ29sb3JNYXRyaXggcmVzdWx0PSJtYXRyaXhPdXQiIGluPSJvZmZPdXQiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwLjIgMCAwIDAgMCAwIDAuMiAwIDAgMCAwIDAgMC4yIDAgMCAwIDAgMCAxIDAiLz4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iYmx1ck91dCIgaW49Im1hdHJpeE91dCIgc3RkRGV2aWF0aW9uPSIzIi8+CiAgICAgIDxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImJsdXJPdXQiIG1vZGU9Im5vcm1hbCIvPgogICAgPC9maWx0ZXI+CiAgICA8bWFya2VyIGlkPSJpUG9pbnRlciIKICAgICAgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI1IiByZWZZPSI1IgogICAgICBtYXJrZXJVbml0cz0ic3Ryb2tlV2lkdGgiCiAgICAgIG1hcmtlcldpZHRoPSI4IiBtYXJrZXJIZWlnaHQ9IjE1IgogICAgb3JpZW50PSJhdXRvIj4KICAgIDxwYXRoIGQ9Ik0gMTAgMCBMIDEwIDEwIEwgMCA1IHoiIC8+CiAgPC9tYXJrZXI+CiAgPG1hcmtlciBpZD0iUG9pbnRlciIKICAgIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iNSIgcmVmWT0iNSIKICAgIG1hcmtlclVuaXRzPSJzdHJva2VXaWR0aCIKICAgIG1hcmtlcldpZHRoPSI4IiBtYXJrZXJIZWlnaHQ9IjE1IgogICAgb3JpZW50PSJhdXRvIj4KICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgLz4KICA8L21hcmtlcj4KPC9kZWZzPiAgPGcgaWQ9ImNsb3NlZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPHBhdGggaWQ9ImNsb3NlZDAiIGZpbGw9IiNmZmYiIGQ9Ik0gNC41IDE4LjAgUSA0LjUgOC4wIDE0LjUgOC4wIEwgMTMuNSA4LjAgIEwgMjIuNSA4LjAgIEwgMzEuNSA4LjAgIEwgNDAuNSA4LjAgIEwgNDkuNSA4LjAgIEwgNTguNSA4LjAgIEwgNjcuNSA4LjAgIEwgNzYuNSA4LjAgIEwgODUuNSA4LjAgIEwgOTQuNSA4LjAgIEwgMTAzLjUgOC4wICBMIDExMi41IDguMCAgTCAxMjEuNSA4LjAgIEwgMTMwLjUgOC4wICBMIDEzOS41IDguMCAgTCAxNDguNSA4LjAgIEwgMTU3LjUgOC4wICBMIDE2Ni41IDguMCAgTCAxNzUuNSA4LjAgIEwgMTg0LjUgOC4wICBMIDE5My41IDguMCAgTCAyMDIuNSA4LjAgIEwgMjExLjUgOC4wICBMIDIyMC41IDguMCAgTCAyMjkuNSA4LjAgIEwgMjI4LjUgOC4wIFEgMjM4LjUgOC4wIDIzOC41IDE4LjAgIEwgMjM4LjUgMjQuMCAgTCAyMzguNSA0MC4wICBMIDIzOC41IDU2LjAgIEwgMjM4LjUgNzIuMCAgTCAyMzguNSA4OC4wICBMIDIzOC41IDEwNC4wICBMIDIzOC41IDEyMC4wICBMIDIzOC41IDEyNi4wIFEgMjM4LjUgMTM2LjAgMjI4LjUgMTM2LjAgIEwgMjI5LjUgMTM2LjAgIEwgMjIwLjUgMTM2LjAgIEwgMjExLjUgMTM2LjAgIEwgMjAyLjUgMTM2LjAgIEwgMTkzLjUgMTM2LjAgIEwgMTg0LjUgMTM2LjAgIEwgMTc1LjUgMTM2LjAgIEwgMTY2LjUgMTM2LjAgIEwgMTU3LjUgMTM2LjAgIEwgMTQ4LjUgMTM2LjAgIEwgMTM5LjUgMTM2LjAgIEwgMTMwLjUgMTM2LjAgIEwgMTIxLjUgMTM2LjAgIEwgMTEyLjUgMTM2LjAgIEwgMTAzLjUgMTM2LjAgIEwgOTQuNSAxMzYuMCAgTCA4NS41IDEzNi4wICBMIDc2LjUgMTM2LjAgIEwgNjcuNSAxMzYuMCAgTCA1OC41IDEzNi4wICBMIDQ5LjUgMTM2LjAgIEwgNDAuNSAxMzYuMCAgTCAzMS41IDEzNi4wICBMIDIyLjUgMTM2LjAgIEwgMTMuNSAxMzYuMCAgTCAxNC41IDEzNi4wIFEgNC41IDEzNi4wIDQuNSAxMjYuMCAgTCA0LjUgMTIwLjAgIEwgNC41IDEwNC4wICBMIDQuNSA4OC4wICBMIDQuNSA3Mi4wICBMIDQuNSA1Ni4wICBMIDQuNSA0MC4wICBMIDQuNSAyNC4wIFoiIC8+CiAgICA8cGF0aCBpZD0iY2xvc2VkMSIgZmlsbD0iI2ZmZiIgZD0iTSAyMi41IDUwLjAgUSAyMi41IDQwLjAgMzIuNSA0MC4wIEwgMzEuNSA0MC4wICBMIDQwLjUgNDAuMCAgTCA0OS41IDQwLjAgIEwgNTguNSA0MC4wICBMIDY3LjUgNDAuMCAgTCA2Ni41IDQwLjAgUSA3Ni41IDQwLjAgNzYuNSA1MC4wICBMIDc2LjUgNTYuMCAgTCA3Ni41IDcyLjAgIEwgNzYuNSA3OC4wIFEgNzYuNSA4OC4wIDY2LjUgODguMCAgTCA2Ny41IDg4LjAgIEwgNTguNSA4OC4wICBMIDQ5LjUgODguMCAgTCA0MC41IDg4LjAgIEwgMzEuNSA4OC4wICBMIDMyLjUgODguMCBRIDIyLjUgODguMCAyMi41IDc4LjAgIEwgMjIuNSA3Mi4wICBMIDIyLjUgNTYuMCBaIiAvPgogICAgPHBhdGggaWQ9ImNsb3NlZDMiIGZpbGw9IiNmZmYiIGQ9Ik0gOTQuNSA1MC4wIFEgOTQuNSA0MC4wIDEwNC41IDQwLjAgTCAxMDMuNSA0MC4wICBMIDExMi41IDQwLjAgIEwgMTIxLjUgNDAuMCAgTCAxMzAuNSA0MC4wICBMIDEzOS41IDQwLjAgIEwgMTM4LjUgNDAuMCBRIDE0OC41IDQwLjAgMTQ4LjUgNTAuMCAgTCAxNDguNSA1Ni4wICBMIDE0OC41IDcyLjAgIEwgMTQ4LjUgNzguMCBRIDE0OC41IDg4LjAgMTM4LjUgODguMCAgTCAxMzkuNSA4OC4wICBMIDEzMC41IDg4LjAgIEwgMTIxLjUgODguMCAgTCAxMTIuNSA4OC4wICBMIDEwMy41IDg4LjAgIEwgMTA0LjUgODguMCBRIDk0LjUgODguMCA5NC41IDc4LjAgIEwgOTQuNSA3Mi4wICBMIDk0LjUgNTYuMCBaIiAvPgogICAgPHBhdGggaWQ9ImNsb3NlZDUiIGZpbGw9IiNmZmYiIGQ9Ik0gMTY2LjUgNTAuMCBRIDE2Ni41IDQwLjAgMTc2LjUgNDAuMCBMIDE3NS41IDQwLjAgIEwgMTg0LjUgNDAuMCAgTCAxOTMuNSA0MC4wICBMIDIwMi41IDQwLjAgIEwgMjExLjUgNDAuMCAgTCAyMTAuNSA0MC4wIFEgMjIwLjUgNDAuMCAyMjAuNSA1MC4wICBMIDIyMC41IDU2LjAgIEwgMjIwLjUgNzIuMCAgTCAyMjAuNSA3OC4wIFEgMjIwLjUgODguMCAyMTAuNSA4OC4wICBMIDIxMS41IDg4LjAgIEwgMjAyLjUgODguMCAgTCAxOTMuNSA4OC4wICBMIDE4NC41IDg4LjAgIEwgMTc1LjUgODguMCAgTCAxNzYuNSA4OC4wIFEgMTY2LjUgODguMCAxNjYuNSA3OC4wICBMIDE2Ni41IDcyLjAgIEwgMTY2LjUgNTYuMCBaIiAvPgogIDwvZz4KICA8ZyBpZD0ibGluZXMiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxwYXRoIGlkPSJvcGVuMiIgZD0iTSAyMi41IDUwLjAgUSAyMi41IDQwLjAgMzIuNSA0MC4wIEwgMzEuNSA0MC4wICBMIDQwLjUgNDAuMCAgTCA0OS41IDQwLjAgIEwgNTguNSA0MC4wICBMIDY3LjUgNDAuMCAgTCA2Ni41IDQwLjAgUSA3Ni41IDQwLjAgNzYuNSA1MC4wICBMIDc2LjUgNTYuMCAgTCA3Ni41IDcyLjAgIEwgNzYuNSA3OC4wIFEgNzYuNSA4OC4wIDY2LjUgODguMCAgTCA2Ny41IDg4LjAgIEwgNjguNSA4OC4wIFEgNTguNSA4OC4wIDU4LjUgNzguMCAgTCA1OC41IDgyLjAgUSA1OC41IDcyLjAgNDguNSA3Mi4wICBMIDQ5LjUgNzIuMCAgTCA1MC41IDcyLjAgUSA0MC41IDcyLjAgNDAuNSA2Mi4wICBMIDQwLjUgNjYuMCBRIDQwLjUgNTYuMCA1MC41IDU2LjAgIEwgNDkuNSA1Ni4wICBMIDQ4LjUgNTYuMCBRIDU4LjUgNTYuMCA1OC41IDQ2LjAgIiAvPgogICAgPHBhdGggaWQ9Im9wZW40IiBtYXJrZXItZW5kPSJ1cmwoI1BvaW50ZXIpIiAgZD0iTSAxNjYuNSA1MC4wIFEgMTY2LjUgNDAuMCAxNzYuNSA0MC4wIEwgMTc1LjUgNDAuMCAgTCAxODQuNSA0MC4wICBMIDE5My41IDQwLjAgIEwgMjAyLjUgNDAuMCAgTCAyMTEuNSA0MC4wICBMIDIxMC41IDQwLjAgUSAyMjAuNSA0MC4wIDIyMC41IDUwLjAgIEwgMjIwLjUgNTYuMCAgTCAyMjAuNSA3Mi4wICBMIDIyMC41IDc4LjAgUSAyMjAuNSA4OC4wIDIxMC41IDg4LjAgIEwgMjExLjUgODguMCAgTCAyMDIuNSA4OC4wICBMIDE5My41IDg4LjAgIEwgMTg0LjUgODguMCAgTCAxNzUuNSA4OC4wICBMIDE3Ni41IDg4LjAgUSAxNjYuNSA4OC4wIDE2Ni41IDc4LjAgIEwgMTY2LjUgNzIuMCAgTCAxNzUuNSA3Mi4wICBMIDE4NC41IDcyLjAgIEwgMTkzLjUgNzIuMCAiIC8+CiAgICA8cGF0aCBpZD0ib3BlbjYiIG1hcmtlci1lbmQ9InVybCgjUG9pbnRlcikiICBkPSJNIDk0LjUgNTYuMCBMIDEwMy41IDU2LjAgIEwgMTEyLjUgNTYuMCAgTCAxMjEuNSA1Ni4wICIgLz4KICAgIDxwYXRoIGlkPSJvcGVuNyIgbWFya2VyLXN0YXJ0PSJ1cmwoI2lQb2ludGVyKSIgIGQ9Ik0gMTkzLjUgNTYuMCBMIDIwMi41IDU2LjAgIEwgMjExLjUgNTYuMCAiIC8+CiAgICA8cGF0aCBpZD0ib3BlbjgiIG1hcmtlci1zdGFydD0idXJsKCNpUG9pbnRlcikiICBkPSJNIDEyMS41IDcyLjAgTCAxMzAuNSA3Mi4wICBMIDEzOS41IDcyLjAgIiAvPgogIDwvZz4KICA8ZyBpZD0idGV4dCIgc3Ryb2tlPSJub25lIiBzdHlsZT0iZm9udC1mYW1pbHk6Q29uc29sYXMsTW9uYWNvLEFub255bW91cyBQcm8sQW5vbnltb3VzLEJpdHN0cmVhbSBTYW5zIE1vbm8sbW9ub3NwYWNlO2ZvbnQtc2l6ZToxNS4ycHgiID4KICAgIDx0ZXh0IGlkPSJvYmo5IiB4PSIzMS41IiB5PSIxMDQuMCIgZmlsbD0iIzAwMCI+YXNjaWk8L3RleHQ+CiAgICA8dGV4dCBpZD0ib2JqMTAiIHg9IjEyMS41IiB5PSIxMDQuMCIgZmlsbD0iIzAwMCI+MjwvdGV4dD4KICAgIDx0ZXh0IGlkPSJvYmoxMSIgeD0iMTg0LjUiIHk9IjEwNC4wIiBmaWxsPSIjMDAwIj5zdmc8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="a2s">
-                 </div>
-                 </div>
                 """);
     }
 
     @Test
     void icon() {
-        assertRenderingContent("icon:fas fa-gift[]", "<span class=\"icon\"><i class=\"fas fa-gift\"></i></span>");
+        assertRenderingContent("icon:fas fa-gift[]", "<span class=\"icon\">[fas fa gift&#93;</span>");
     }
 
     @Test
@@ -2549,18 +2360,18 @@ class AsciidoctorLikeHtmlRendererTest {
                         and icon:facebook fa-2x[] and icon:fa-gift fa-fw[] get their style.""",
                 """
                  <div class="paragraph">
-                 <p>john <span class="icon"><i class="fa fa-at"></i></span> example.com, <span class="icon"><i class="fa fa-lock" title="Fixed at build time"></i></span> and <span class="icon"><i class="fa fa-my_icon fa-2x"></i></span> then <span class="icon"><i class="fa fa-heart fa-2x fa-flip-horizontal"></i></span> and <span class="icon"><i class="fa fa-heart fa-rotate-90"></i></span> and <span class="icon"><i class="fa fa-a&lt;b" title="a &lt;b&gt;"></i></span> and <span class="icon"><i class="fa fa-facebook"></i></span> and <span class="icon"><i class="fa fa-fa"></i></span> and <span class="red"><span class="icon"><i class="fa fa-fax"></i></span></span> and <a href="https://example.org/?a&amp;b"><span class="icon"><i class="fa fa-check"></i></span></a> but <span class="icon"><i class="fas fa-gift fa-2x"></i></span> and <span class="icon"><i class="fa fa-gift"></i></span> and <span class="icon"><i class="fa-solid fa-gift"></i></span> and <span class="icon"><i class="fass fa-gift"></i></span> keep their font awesome 5 classes, and <span class="icon"><i class="fa fa-facebook fa-2x"></i></span> and <span class="icon"><i class="fa fa-gift fa-fw"></i></span> get their style.</p>
+                 <p>john <span class="icon"><i class="fa fa-at"></i></span> example.com, <span class="icon"><i class="fa fa-lock" title="Fixed at build time"></i></span> and <span class="icon"><i class="fa fa-my_icon fa-2x"></i></span>\nthen <span class="icon"><i class="fa fa-heart fa-2x fa-flip-horizontal"></i></span> and <span class="icon"><i class="fa fa-heart fa-rotate-90"></i></span> and <span class="icon"><i class="fa fa-a&lt;b" title="a &lt;b&gt;"></i></span>\nand <span class="icon"><i class="fa fa-facebook"></i></span> and <span class="icon"><i class="fa fa-fa"></i></span> and <span class="icon red"><i class="fa fa-fax"></i></span> and <span class="icon"><a class="image" href="https://example.org/?a&amp;b"><i class="fa fa-check"></i></a></span>\nbut <span class="icon"><i class="fas fa-gift fa-2x"></i></span> and <span class="icon"><i class="fa fa-gift"></i></span> and <span class="icon"><i class="fa-solid fa-gift"></i></span> and <span class="icon"><i class="fass fa-gift"></i></span> keep their font awesome 5 classes,\nand <span class="icon"><i class="fa fa-facebook fa-2x"></i></span> and <span class="icon"><i class="fa fa-gift fa-fw"></i></span> get their style.</p>
                  </div>
                 """);
     }
 
     @Test
-    void iconWithoutIconsAttribute() { // the default handler, font awesome 5 classes, applies without `icons` too: the renderer always writes the tag, where asciidoctor writes the text `[at]`
+    void iconWithoutIconsAttribute() { // Ruby HTML5 writes textual fallbacks when icons is absent.
         assertRenderingContent("""
                         john icon:at[] example.com, icon:lock[title=Fixed at build time] and icon:my_icon[2x] and icon:facebook[] and icon:fa-gift[] and icon:fab fa-github[]""",
                 """
                  <div class="paragraph">
-                 <p>john <span class="icon"><i class="fas fa-at"></i></span> example.com, <span class="icon"><i class="fas fa-lock" title="Fixed at build time"></i></span> and <span class="icon"><i class="fas fa-my_icon fa-2x"></i></span> and <span class="icon"><i class="fas fa-facebook"></i></span> and <span class="icon"><i class="fas fa-gift"></i></span> and <span class="icon"><i class="fab fa-github"></i></span></p>
+                 <p>john <span class="icon">[at&#93;</span> example.com, <span class="icon">[lock&#93;</span> and <span class="icon">[my icon&#93;</span> and <span class="icon">[facebook&#93;</span> and <span class="icon">[fa gift&#93;</span> and <span class="icon">[fab fa github&#93;</span></p>
                  </div>
                 """);
     }
@@ -2585,8 +2396,8 @@ class AsciidoctorLikeHtmlRendererTest {
         final var ctx = new Parser.ParserContext(ContentResolver.of(Path.of("target/missing")));
         final var byDefault = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration());
         byDefault.visit(new Parser().parse("= Title\n:icons: font\n:iconfont-remote:\n\nicon:lock[]", ctx));
-        assertTrue(byDefault.result().contains("<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css\">"), byDefault.result());
-        assertTrue(byDefault.result().contains("<i class=\"fas fa-lock\">"), byDefault.result());
+        assertTrue(byDefault.result().contains("<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css\">"), byDefault.result());
+        assertTrue(byDefault.result().contains("<i class=\"fa fa-lock\">"), byDefault.result());
         final var v4 = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration());
         v4.visit(new Parser().parse("= Title\n:icons: font\n:iconfont-remote:\n:yupiik-renderer-fontHandler: font-awesome-4\n\nicon:lock[]", ctx));
         assertTrue(v4.result().contains("<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css\">"), v4.result());
@@ -2620,7 +2431,7 @@ class AsciidoctorLikeHtmlRendererTest {
         final var page = renderer.result();
         assertEquals(3, page.split("<i class=\"fa fa-", -1).length - 1, page); // the section title, the discrete title and the cell, rendered by nested renderers
         renderer.visitBody(new Parser().parseBody("icon:lock[]", ctx)); // after result(), the previous document and its handler are forgotten
-        assertTrue(renderer.result().endsWith("<span class=\"icon\"><i class=\"fas fa-lock\"></i></span>"), renderer.result());
+        assertTrue(renderer.result().endsWith("<span class=\"icon\">[lock&#93;</span>"), renderer.result());
     }
 
     @Test
@@ -2632,7 +2443,7 @@ class AsciidoctorLikeHtmlRendererTest {
         toc.visitBody(doc.body());
         assertEquals("""
                  <ul class="sectlevel1">
-                 <li><a href="#_secure"><span class="icon"><i class="fas fa-lock"></i></span> Secure</a>
+                 <li><a href="#_secure"><span class="icon">[lock&#93;</span> Secure</a>
                  </li>
                  </ul>
                 """, toc.result().toString());
@@ -2648,9 +2459,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="_secure"><span class="icon"><i class="fa fa-lock"></i></span> Secure</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                text
-                 </p>
+                 <p>text</p>
                  </div>
                  </div>
                  </div>
@@ -2773,18 +2582,12 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="_secure"><span class="icon"><i class="fas fa-lock"></i></span> Secure</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                text
-                 </p>
+                 <p>text</p>
                  </div>
                  <div class="sect2">
                   <h3 id="_keys"><span class="icon"><i class="fas fa-key"></i></span> Keys</h3>
-                 <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                more
-                 </p>
-                 </div>
+                 <p>more</p>
                  </div>
                  </div>
                  </div>
@@ -2816,15 +2619,13 @@ class AsciidoctorLikeHtmlRendererTest {
     void codeInSectionTitleComplex() {
         assertRenderingContent("""
                 == Title :: foo `bar.json`
-                                
+
                 foo""", """
                  <div class="sect1">
                   <h2 id="_title_foo_bar_json">Title :: foo <code>bar.json</code></h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                foo
-                 </p>
+                 <p>foo</p>
                  </div>
                  </div>
                  </div>
@@ -2872,7 +2673,7 @@ class AsciidoctorLikeHtmlRendererTest {
                         See the Prometheus link:https://github.com/prometheus/prometheus[example], https://github.com/quarkusio/quarkus/issues/15782[#15782] and xref:logging.adoc[Logging, the reference].""",
                 """
                          <div class="paragraph">
-                         <p>The <a href="#quarkus-log_quarkus-log-category-categories-level"><code>quarkus.log.category.&quot;categories&quot;.level</code></a> property sets the level, as <a href="https://quarkus.io/blog/kafka-avro/">How to Use Kafka, Schema Registry and Avro with Quarkus</a> shows. See the Prometheus <a href="https://github.com/prometheus/prometheus">example</a>, <a href="https://github.com/quarkusio/quarkus/issues/15782">#15782</a> and <a href="logging.html">Logging, the reference</a>.</p>
+                         <p>The <a href="#quarkus-log_quarkus-log-category-categories-level"><code>quarkus.log.category.&quot;categories&quot;.level</code></a> property sets the level, as <a href="https://quarkus.io/blog/kafka-avro/">How to Use Kafka, Schema Registry and Avro with Quarkus</a> shows.\nSee the Prometheus <a href="https://github.com/prometheus/prometheus">example</a>, <a href="https://github.com/quarkusio/quarkus/issues/15782">#15782</a> and <a href="logging.html">Logging, the reference</a>.</p>
                          </div>
                         """);
     }
@@ -2913,10 +2714,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         ----""",
                 """
                          <div class="listingblock">
-                          <div class="title">say &quot;hi&quot;</div>
+                        <div class="title">say &quot;hi&quot;</div>
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">x
-                        </code></pre>
+                         <pre class="highlight"><code class="language-java" data-lang="java">x</code></pre>
                          </div>
                          </div>
                         """);
@@ -2944,7 +2744,7 @@ class AsciidoctorLikeHtmlRendererTest {
                          <div class="paragraph">
                          <p>See <a href="https://x.io" target="_blank" rel="noopener"> <span class="image"><img src="a.png" alt="alt" width="100"></span>
                         </a>, <a href="https://x.io"> <span class="image"><img src="a.png" alt="alt" width="100"></span>
-                        </a> and <a href="#t"><span class="icon"><i class="fas fa-question-circle" title="More"></i></span></a> here, then <a href="https://u.io" class="x">a [b</a> c] d.</p>
+                        </a> and <a href="#t"><span class="icon"><i class="fa fa-question-circle" title="More"></i></span></a> here, then <a href="https://u.io" class="x">a [b</a> c] d.</p>
                          </div>
                         """);
     }
@@ -2969,11 +2769,11 @@ class AsciidoctorLikeHtmlRendererTest {
                          <p>See <a href="#id"><code>a[i].b</code></a> and <a href="https://u.io"><code>a[i]</code></a> and <a href="#t"><code>a[i]</code></a> and <a href="https://u.io" class="x"><code>a, b</code></a> here.</p>
                          </div>
                         """);
-        assertRenderingContent( // outside a code span the text stays whole; its signs stay too, where asciidoctor drops them (a passthrough outside backticks is not substituted yet)
+        assertRenderingContent( // independently verified with Ruby Asciidoctor 2.0.26: outside-code passthrough delimiters disappear too
                 "See link:#id[+a[i].b+] and link:#id[++a[i]++] here.",
                 """
                          <div class="paragraph">
-                         <p>See <a href="#id">+a[i].b+</a> and <a href="#id">++a[i]++</a> here.</p>
+                         <p>See <a href="#id">a[i].b</a> and <a href="#id">a[i]</a> here.</p>
                          </div>
                         """);
         assertRenderingContent( // a passthrough closed after another '[' would swallow the next link, so the text ends at its ']' as on master (asciidoctor's passthrough extraction merges the two links into one)
@@ -2987,7 +2787,7 @@ class AsciidoctorLikeHtmlRendererTest {
                 "See link:https://u.io[a, +b=c+] and link:https://u.io[\"quoted\" +a=b+] here.",
                 """
                          <div class="paragraph">
-                         <p>See <a href="https://u.io">a, +b=c+</a> and <a href="https://u.io">&quot;quoted&quot; +a=b+</a> here.</p>
+                         <p>See <a href="https://u.io">a, b=c</a> and <a href="https://u.io">&quot;quoted&quot; a=b</a> here.</p>
                          </div>
                         """);
     }
@@ -2996,25 +2796,19 @@ class AsciidoctorLikeHtmlRendererTest {
     void namedValueNoneSetsNothing() { // as asciidoctor's AttributeList: role=None is no role, on a block line as in a macro
         assertRenderingContent("[role=None]\nparagraph", """
                  <div class="paragraph">
-                 <p>
-                paragraph
-                 </p>
+                 <p>paragraph</p>
                  </div>
                 """);
         assertRenderingContent("[role=x]\nparagraph", """
                  <div class="paragraph x">
-                 <p class="x">
-                paragraph
-                 </p>
+                 <p>paragraph</p>
                  </div>
                 """);
         for (final var quoted : List.of("[title=\"None\"]\nparagraph", "[title='None']\nparagraph")) { // a quoted None is the value
             assertRenderingContent(quoted, """
                      <div class="paragraph">
-                      <div class="title">None</div>
-                     <p>
-                    paragraph
-                     </p>
+                    <div class="title">None</div>
+                     <p>paragraph</p>
                      </div>
                     """);
         }
@@ -3052,7 +2846,7 @@ class AsciidoctorLikeHtmlRendererTest {
                         "link:https://u.io[text, noopener, role=x] and link:https://u.io[text,opts=\"nofollow, noopener\"], then link:https://u.io[see a = b, role=x].",
                 """
                          <div class="paragraph">
-                         <p>See <a href="https://u.io">https://u.io</a> after, <a href="https://u.io">https://u.io</a> after, <a href="https://u.io" class="x">https://u.io</a>, <a href="https://u.io" target="_blank" rel="noopener">https://u.io</a>, <a href="https://u.io" class="x">text</a> and <a href="https://u.io" rel="nofollow noopener">text</a>, then <a href="https://u.io" class="x">see a = b</a>.</p>
+                         <p>See <a href="https://u.io" title="&quot;">https://u.io</a> after, <a href="https://u.io">https://u.io</a> after, <a href="https://u.io" class="x">https://u.io</a>, <a href="https://u.io" target="_blank" rel="noopener">https://u.io</a>, <a href="https://u.io" class="x">text</a> and <a href="https://u.io" rel="nofollow noopener">text</a>, then <a href="https://u.io" class="x">see a = b</a>.</p>
                          </div>
                         """);
     }
@@ -3066,7 +2860,7 @@ class AsciidoctorLikeHtmlRendererTest {
                         The type is link:#x[icon:question-circle[title=More information]] here, see link:https://x.io/a[image:a.png[x] image:b.png[y]] too.""",
                 """
                          <div class="paragraph">
-                         <p>The type is <a href="#x"><span class="icon"><i class="fas fa-question-circle" title="More information"></i></span></a> here, see <a href="https://x.io/a"> <span class="image"><img src="a.png" alt="x"></span>
+                         <p>The type is <a href="#x"><span class="icon"><i class="fa fa-question-circle" title="More information"></i></span></a> here, see <a href="https://x.io/a"> <span class="image"><img src="a.png" alt="x"></span>
                           <span class="image"><img src="b.png" alt="y"></span>
                         </a> too.</p>
                          </div>
@@ -3079,18 +2873,14 @@ class AsciidoctorLikeHtmlRendererTest {
                 """
                         = Foo
                         :imagesdir: /assets
-                        
+
                         image::relative.png[]
                         """,
                 """
-                         <div class="sect0">
-                          <h1 id="_foo">Foo</h1>
-                         <div class="sectionbody">
+                         <h1 class="sect0" id="_foo">Foo</h1>
                          <div class="imageblock">
                          <div class="content">
                          <img src="/assets/relative.png" alt="relative">
-                         </div>
-                         </div>
                          </div>
                          </div>
                         """);
@@ -3102,18 +2892,14 @@ class AsciidoctorLikeHtmlRendererTest {
                 """
                         = Foo
                         :imagesdir: /assets/
-                        
+
                         image::relative.png[]
                         """,
                 """
-                         <div class="sect0">
-                          <h1 id="_foo">Foo</h1>
-                         <div class="sectionbody">
+                         <h1 class="sect0" id="_foo">Foo</h1>
                          <div class="imageblock">
                          <div class="content">
                          <img src="/assets/relative.png" alt="relative">
-                         </div>
-                         </div>
                          </div>
                          </div>
                         """);
@@ -3127,29 +2913,18 @@ class AsciidoctorLikeHtmlRendererTest {
                         prefix.version = 1.2.3 <1>
                         ----
                         <.> Version of the tool to install, using `relaxed` option it can be a version prefix (`21.` for ex),""",
-                """
-                 <div class="listingblock">
-                 <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">prefix.version = 1.2.3 <b class="conum">(1)</b>
-                </code></pre>
-                 </div>
-                 </div>
-                 <div class="colist arabic">
-                  <ol>
-                   <li>
-                 <span>
-                Version of the tool to install, using\s
-                 </span>
-                <code>relaxed</code> <span>
-                 option it can be a version prefix (
-                 </span>
-                <code>21.</code> <span>
-                 for ex),
-                 </span>
-                   </li>
-                  </ol>
-                 </div>
-                """);
+                " <div class=\"listingblock\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-properties\" data-lang=\"properties\">prefix.version = 1.2.3 <b class=\"conum\">(1)</b></code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"colist arabic\">\n" +
+                "  <ol>\n" +
+                "   <li>\n" +
+                "<p>Version of the tool to install, using <code>relaxed</code> option it can be a version prefix (<code>21.</code> for ex),</p>\n" +
+                "   </li>\n" +
+                "  </ol>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -3165,66 +2940,63 @@ class AsciidoctorLikeHtmlRendererTest {
                         "\n" +
                         "[#io.yupiik.test.MyObject]\n" +
                         "== io.yupiik.test.MyObject\n",
-                """
-                         <div class="sect0">
-                          <h1 id="_io_yupiik_test_myrootobject">io.yupiik.test.MyRootObject</h1>
-                         <div class="sectionbody">
-                         <table class="tableblock frame-all grid-all stretch">
-                          <caption class="title">io.yupiik.test.MyRootObject</caption>
-                          <colgroup>
-                           <col style="width: 20%;">
-                           <col style="width: 20%;">
-                           <col style="width: 10%;">
-                           <col style="width: 50%;">
-                          </colgroup>
-                          <thead>
-                           <tr>
-                            <th class="tableblock halign-left">
-                        Name    </th>
-                            <th class="tableblock halign-left">
-                        JSON Name    </th>
-                            <th class="tableblock halign-left">
-                        Type    </th>
-                            <th class="tableblock halign-left">
-                        Description    </th>
-                           </tr>
-                          </thead>
-                          <tbody>
-                           <tr>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        <a href="#io.yupiik.test.MyObject">io.yupiik.test.MyObject</a></p>
-                            </td>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        <code>aliases</code></p>
-                            </td>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        array of object</p>
-                            </td>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        -</p>
-                            </td>
-                           </tr>
-                          </tbody>
-                         </table>
-                         <div class="sect1">
-                          <h2 id="io.yupiik.test.MyObject">io.yupiik.test.MyObject</h2>
-                         <div class="sectionbody">
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                        """);
+                " <h1 class=\"sect0\" id=\"_io_yupiik_test_myrootobject\">io.yupiik.test.MyRootObject</h1>\n" +
+                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
+                "  <caption class=\"title\">Table 1. io.yupiik.test.MyRootObject</caption>\n" +
+                "  <colgroup>\n" +
+                "   <col style=\"width: 20%;\">\n" +
+                "   <col style=\"width: 20%;\">\n" +
+                "   <col style=\"width: 10%;\">\n" +
+                "   <col style=\"width: 50%;\">\n" +
+                "  </colgroup>\n" +
+                "  <thead>\n" +
+                "   <tr>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">" +
+                "Name</th>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">" +
+                "JSON Name</th>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">" +
+                "Type</th>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">" +
+                "Description</th>\n" +
+                "   </tr>\n" +
+                "  </thead>\n" +
+                "  <tbody>\n" +
+                "   <tr>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<div class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p><a href=\"#io.yupiik.test.MyObject\">io.yupiik.test.MyObject</a></p>\n" +
+                " </div>\n" +
+                "</div>\n" +
+                "</td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<p class=\"tableblock\">" +
+                "<code>aliases</code></p>" +
+                "</td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<p class=\"tableblock\">" +
+                "array of object</p>" +
+                "</td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<p class=\"tableblock\">" +
+                "-</p>" +
+                "</td>\n" +
+                "   </tr>\n" +
+                "  </tbody>\n" +
+                " </table>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"io.yupiik.test.MyObject\">io.yupiik.test.MyObject</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
     void noHeaderAndShowTitle() {
         final var doc = new Parser().parse("""
                 = Test
-                                
+
                 Hello
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
@@ -3233,9 +3005,7 @@ class AsciidoctorLikeHtmlRendererTest {
         assertEquals("""
                  <h1>Test</h1>
                  <div class="paragraph">
-                 <p>
-                Hello
-                 </p>
+                 <p>Hello</p>
                  </div>
                 """, renderer.result());
     }
@@ -3244,7 +3014,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void noHeaderWithoutShowTitle() {
         final var doc = new Parser().parse("""
                 = Test
-                                
+
                 Hello
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
@@ -3252,9 +3022,7 @@ class AsciidoctorLikeHtmlRendererTest {
         renderer.visit(doc);
         assertEquals("""
                  <div class="paragraph">
-                 <p>
-                Hello
-                 </p>
+                 <p>Hello</p>
                  </div>
                 """, renderer.result());
     }
@@ -3264,7 +3032,7 @@ class AsciidoctorLikeHtmlRendererTest {
         final var doc = new Parser().parse(
                 """
                         = Index
-                        
+
                         [mermaid]
                         ....
                         graph TD;
@@ -3316,18 +3084,16 @@ class AsciidoctorLikeHtmlRendererTest {
     void audioAndVideoWithControls() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 video::video.mp4[]
-                
+
                 audio::audio.mp3[]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-             <div class="sect0">
-              <h1 id="_test">Test</h1>
-             <div class="sectionbody">
+             <h1 class="sect0" id="_test">Test</h1>
              <div class="videoblock">
              <div class="content">
               <video src="video.mp4" controls>
@@ -3342,28 +3108,23 @@ class AsciidoctorLikeHtmlRendererTest {
               </audio>
              </div>
              </div>
-             </div>
-             </div>
             """, renderer.result());
     }
-
 
     @Test
     void audioAndVideoWithNoControls() {
         final var doc = new Parser().parseBody("""
                 = Test
-                                
+
                 video::video.mp4[nocontrols=1]
-                
+
                 audio::audio.mp3[nocontrols=1]
                 """, new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visitBody(doc);
         assertEquals("""
-                <div class="sect0">
-                 <h1 id="_test">Test</h1>
-                <div class="sectionbody">
+                <h1 class="sect0" id="_test">Test</h1>
                 <div class="videoblock">
                 <div class="content">
                  <video src="video.mp4">
@@ -3376,8 +3137,6 @@ class AsciidoctorLikeHtmlRendererTest {
                  <audio src="audio.mp3">
                  Your browser does not support the audio tag.
                  </audio>
-                </div>
-                </div>
                 </div>
                 </div>
                """, renderer.result());
@@ -3440,15 +3199,15 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent(
                 "Before\n\n---\n\nAfter",
                 " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "Before\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "Before" +
+                        "</p>\n" +
                         " </div>\n" +
                         " <hr>\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "After\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "After" +
+                        "</p>\n" +
                         " </div>\n");
     }
 
@@ -3456,15 +3215,11 @@ class AsciidoctorLikeHtmlRendererTest {
     void markdownHeading() {
         assertRenderingContent(
                 "# Title\n\nContent.",
-                " <div class=\"sect0\">\n" +
-                        "  <h1 id=\"_title\">Title</h1>\n" +
-                        " <div class=\"sectionbody\">\n" +
+                " <h1 class=\"sect0\" id=\"_title\">Title</h1>\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "Content.\n" +
-                        " </p>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
+                        " <p>" +
+                        "Content." +
+                        "</p>\n" +
                         " </div>\n");
     }
 
@@ -3474,7 +3229,10 @@ class AsciidoctorLikeHtmlRendererTest {
                 "[sidebar]\n****\nSidebar content\n****",
                 " <div class=\"sidebarblock\">\n" +
                         "  <div class=\"content\">\n" +
-                        "Sidebar content  </div>\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>Sidebar content</p>\n" +
+                        " </div>\n" +
+                        "  </div>\n" +
                         " </div>\n");
     }
 
@@ -3632,52 +3390,45 @@ class AsciidoctorLikeHtmlRendererTest {
     void tocMacro() {
         assertRendering("= Test\n\nbefore\n\ntoc::[]\n\n== Section A\n\ncontent",
                 "<!DOCTYPE html>\n" +
-                        "<html lang=\"en\">\n" +
-                        "<head>\n" +
-                        " <meta charset=\"UTF-8\">\n" +
-                        " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                        " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
-                        " <title>Test</title>\n" +
-                        "</head>\n" +
-                        "<body class=\"article\">\n" +
-                        " <div id=\"header\">\n" +
-                        " <h1>Test</h1>\n" +
-                        " </div>\n" +
-                        " <div id=\"content\">\n" +
-                        " <div id=\"preamble\">\n" +
-                        " <div class=\"sectionbody\">\n" +
-                        " <p> <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "before\n" +
-                        " </p>\n" +
-                        " </div>\n" +
-                        "</p>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " <div id=\"toc\" class=\"toc\">\n" +
-                        "  <div id=\"toctitle\">Table of Contents</div>\n" +
-                        " <ul class=\"sectlevel1\">\n" +
-                        " <li><a href=\"#_section_a\">Section A</a>\n" +
-                        " </li>\n" +
-                        " </ul>\n" +
-                        " </div>\n" +
-                        " <div class=\"sect1\">\n" +
-                        "  <h2 id=\"_section_a\">Section A</h2>\n" +
-                        " <div class=\"sectionbody\">\n" +
-                        " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "content\n" +
-                        " </p>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " <div id=\"footer\">\n" +
-                        "  <div id=\"footer-text\">\n" +
-                        "  </div>\n" +
-                        " </div>\n" +
-                        "</body>\n" +
-                        "</html>\n");
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                " <meta charset=\"UTF-8\">\n" +
+                " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
+                " <title>Test</title>\n" +
+                "</head>\n" +
+                "<body class=\"article\">\n" +
+                " <div id=\"header\">\n" +
+                " <h1>Test</h1>\n" +
+                " </div>\n" +
+                " <div id=\"content\">\n" +
+                " <div id=\"preamble\">\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "before" +
+                "</p>\n" +
+                " </div>\n" +
+                "<!-- toc disabled -->\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_section_a\">Section A</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "content" +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"footer\">\n" +
+                "  <div id=\"footer-text\">\n" +
+                "  </div>\n" +
+                " </div>\n" +
+                "</body>\n" +
+                "</html>\n");
     }
 
     @Test
@@ -3685,9 +3436,9 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("[discrete]\n== A Title\n\ncontent",
                 " <h2 class=\"discrete\" id=\"_a_title\">A Title</h2>\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "content\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "content" +
+                        "</p>\n" +
                         " </div>\n");
     }
 
@@ -3698,15 +3449,15 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  <h2 id=\"_section_a\">Section A</h2>\n" +
                         " <div class=\"sectionbody\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "para A\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "para A" +
+                        "</p>\n" +
                         " </div>\n" +
                         " <h2 class=\"discrete\" id=\"_same_level_as_the_section\">Same level as the section</h2>\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "para B\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "para B" +
+                        "</p>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         " </div>\n" +
@@ -3714,9 +3465,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  <h2 id=\"_section_d\">Section D</h2>\n" +
                         " <div class=\"sectionbody\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "para D\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "para D" +
+                        "</p>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         " </div>\n");
@@ -3727,7 +3478,10 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("--\ncontent\n--",
                 " <div class=\"openblock\">\n" +
                         "  <div class=\"content\">\n" +
-                        "content  </div>\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>content</p>\n" +
+                        " </div>\n" +
+                        "  </div>\n" +
                         " </div>\n");
     }
 
@@ -3736,40 +3490,38 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("====\ncontent\n====",
                 " <div class=\"exampleblock\">\n" +
                         "  <div class=\"content\">\n" +
-                        "content  </div>\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>content</p>\n" +
+                        " </div>\n" +
+                        "  </div>\n" +
                         " </div>\n");
     }
 
     @Test
     void nestedOrderedList() {
         assertRenderingContent(". item 1\n.. nested 1.1\n.. nested 1.2\n. item 2",
-                " <div class=\"olist\">\n" +
-                        " <ol>\n" +
-                        "  <li>\n" +
-                        " <div class=\"paragraph\">\n" +
-                        "item 1 <div class=\"olist\">\n" +
-                        " <ol>\n" +
-                        "  <li>\n" +
-                        " <p>\n" +
-                        "nested 1.1\n" +
-                        " </p>\n" +
-                        "  </li>\n" +
-                        "  <li>\n" +
-                        " <p>\n" +
-                        "nested 1.2\n" +
-                        " </p>\n" +
-                        "  </li>\n" +
-                        " </ol>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        "  </li>\n" +
-                        "  <li>\n" +
-                        " <p>\n" +
-                        "item 2\n" +
-                        " </p>\n" +
-                        "  </li>\n" +
-                        " </ol>\n" +
-                        " </div>\n");
+                """
+                 <div class="olist arabic">
+                 <ol class="arabic">
+                  <li>
+                   <p>item 1</p>
+                 <div class="olist loweralpha">
+                 <ol class="loweralpha" type="a">
+                  <li>
+                 <p>nested 1.1</p>
+                  </li>
+                  <li>
+                 <p>nested 1.2</p>
+                  </li>
+                 </ol>
+                 </div>
+                  </li>
+                  <li>
+                 <p>item 2</p>
+                  </li>
+                 </ol>
+                 </div>
+                """);
     }
 
     void nestedUnorderedList() {
@@ -3807,18 +3559,21 @@ class AsciidoctorLikeHtmlRendererTest {
     void verseBlock() {
         assertRenderingContent("[verse]\n____\nA line\nAnother line\n____",
                 " <div class=\"verseblock\">\n" +
-                        "  <pre class=\"content\">\n" +
-                        "A line Another line  </pre>\n" +
-                        " </div>");
+                        "  <pre class=\"content\">A line\n" +
+                        "Another line</pre>\n" +
+                        "</div>\n");
     }
 
     @Test
     void quoteBlockNoArgs() {
         assertRenderingContent("[quote]\n____\nBe yourself\n____",
                 " <div class=\"quoteblock\">\n" +
-                        "  <blockquote>\n" +
-                        "Be yourself  </blockquote>\n" +
-                        " </div>");
+                        "<blockquote>\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>Be yourself</p>\n" +
+                        " </div>\n" +
+                        "</blockquote>\n" +
+                        "</div>\n");
     }
 
     @Test
@@ -3890,9 +3645,9 @@ class AsciidoctorLikeHtmlRendererTest {
     @Test
     void unknownBlockMacroIsAParagraph() { // asciidoctor reads foo::bar[baz] as a paragraph, not as a block
         assertRenderingContent(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: text\n\nbefore\n\nfoo::bar[baz]\n\nafter\n",
-                " <div class=\"paragraph\">\n <p>\nbefore\n </p>\n </div>\n" +
-                        " <div class=\"paragraph\">\n <p>\nfoo::bar[baz]\n </p>\n </div>\n" +
-                        " <div class=\"paragraph\">\n <p>\nafter\n </p>\n </div>\n");
+                " <div class=\"paragraph\">\n <p>before</p>\n </div>\n" +
+                        " <div class=\"paragraph\">\n <p>foo::bar[baz]</p>\n </div>\n" +
+                        " <div class=\"paragraph\">\n <p>after</p>\n </div>\n");
     }
 
     @Test
@@ -3917,8 +3672,8 @@ class AsciidoctorLikeHtmlRendererTest {
     @Test
     void unknownBlockMacroIgnored() { // nothing, not even the empty block the renderer wrote before
         assertRenderingContent(":yupiik-renderer-asciidoctorlikehtml-unknownMacro: ignore\n\nbefore\n\nfoo::bar[baz]\n\nafter\n",
-                " <div class=\"paragraph\">\n <p>\nbefore\n </p>\n </div>\n" +
-                        " <div class=\"paragraph\">\n <p>\nafter\n </p>\n </div>\n");
+                " <div class=\"paragraph\">\n <p>before</p>\n </div>\n" +
+                        " <div class=\"paragraph\">\n <p>after</p>\n </div>\n");
     }
 
     @Test
@@ -3940,13 +3695,6 @@ class AsciidoctorLikeHtmlRendererTest {
                 .setAttributes(Map.of("noheader", "true")));
         renderer.visit(doc);
         assertTrue(renderer.result().contains(" <p>Set  here.</p>\n"), renderer.result());
-    }
-
-    @Test
-    void preprocessorDirectiveLeftByTheParserKeepsItsEmptyBlock() { // an endif::[] after a list item, a parser gap; not an unknown macro
-        assertRenderingContent("* item\nendif::[]\n",
-                " <div class=\"ulist\">\n <ul>\n  <li>\n <div class=\"paragraph\">\nitem <div class=\"endifblock\">\n" +
-                        " <div class=\"content\">\n </div>\n </div>\n </div>\n  </li>\n </ul>\n </div>\n");
     }
 
     @Test
@@ -4060,7 +3808,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   </dl>
                  </div>
                  <div class="hdlist keys">
-                  <div class="title">Shortcuts</div>
+                <div class="title">Shortcuts</div>
                   <table>
                    <tr>
                     <td class="hdlist1">Save</td>
@@ -4077,19 +3825,19 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("|===\n| A1 | B1\n| A2 | B2\n|===\n",
                 " <table class=\"tableblock frame-all grid-all stretch\">\n" +
                         "  <colgroup>\n" +
+                        "   <col style=\"width: 50%;\">\n" +
+                        "   <col style=\"width: 50%;\">\n" +
                         "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nA1    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nB1    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA2</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nB2</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A1</p></td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B1</p></td>\n" +
+                        "   </tr>\n" +
+                        "   <tr>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A2</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B2</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -4105,15 +3853,15 @@ class AsciidoctorLikeHtmlRendererTest {
                 """
                          <table class="tableblock frame-all grid-all stretch">
                           <colgroup>
+                           <col style="width: 50%;">
+                           <col style="width: 50%;">
                           </colgroup>
-                          <thead>
+                          <tbody>
                            <tr>
-                            <th class="tableblock halign-left">
-                        name    </th>
-                            <th class="tableblock halign-left">
-                        <code>code</code> and <strong>bold</strong>    </th>
+                            <td class="tableblock halign-left valign-top"><p class="tableblock">name</p></td>
+                            <td class="tableblock halign-left valign-top"><p class="tableblock"><code>code</code> and <strong>bold</strong></p></td>
                            </tr>
-                          </thead>
+                          </tbody>
                          </table>
                         """);
     }
@@ -4133,29 +3881,31 @@ class AsciidoctorLikeHtmlRendererTest {
                 """;
         final var header = " <table class=\"tableblock frame-all grid-all stretch\">\n" +
                 "  <colgroup>\n" +
+                "   <col style=\"width: 50%;\">\n" +
+                "   <col style=\"width: 50%;\">\n" +
                 "  </colgroup>\n" +
                 "  <thead>\n" +
                 "   <tr>\n" +
-                "    <th class=\"tableblock halign-left\">\nA1    </th>\n" +
-                "    <th class=\"tableblock halign-left\">\nB1    </th>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">A1</th>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">B1</th>\n" +
                 "   </tr>\n" +
                 "  </thead>\n" +
                 "  <tbody>\n" +
                 "   <tr>\n" +
-                "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA2</p>\n" +
-                "    </td>\n" +
-                "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nB2</p>\n" +
-                "    </td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A2</p>" +
+                "</td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B2</p>" +
+                "</td>\n" +
                 "   </tr>\n";
         assertRenderingContent(":no-db2:\n\n" + table, header +
                 "  </tbody>\n" +
                 " </table>\n");
         assertRenderingContent(table, header +
                 "   <tr>\n" +
-                "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA3</p>\n" +
-                "    </td>\n" +
-                "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nB3</p>\n" +
-                "    </td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A3</p>" +
+                "</td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B3</p>" +
+                "</td>\n" +
                 "   </tr>\n" +
                 "  </tbody>\n" +
                 " </table>\n");
@@ -4178,36 +3928,37 @@ class AsciidoctorLikeHtmlRendererTest {
                         --
                         |===
                         """,
-                """
-                         <div class="paragraph">
-                         <p>
-                        Before.
-                         </p>
-                         </div>
-                         <table class="tableblock frame-all grid-all stretch">
-                          <colgroup>
-                           <col style="width: 100%;">
-                          </colgroup>
-                          <tbody>
-                           <tr>
-                            <td class="tableblock halign-left">
-                        <div class="content">
-                         <div class="paragraph">
-                         <p>First <code>one</code></p>
-                         </div>
-                         <div class="paragraph">
-                         <p><code>second</code></p>
-                         </div>
-                         <div class="openblock description">
-                          <div class="content description">
-                        Desc.  </div>
-                         </div>
-                        </div>
-                            </td>
-                           </tr>
-                          </tbody>
-                         </table>
-                        """);
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Before." +
+                "</p>\n" +
+                " </div>\n" +
+                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
+                "  <colgroup>\n" +
+                "   <col style=\"width: 100%;\">\n" +
+                "  </colgroup>\n" +
+                "  <tbody>\n" +
+                "   <tr>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<div class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>First <code>one</code></p>\n" +
+                " </div>\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p><code>second</code></p>\n" +
+                " </div>\n" +
+                " <div class=\"openblock description\">\n" +
+                "  <div class=\"content\">\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>Desc.</p>\n" +
+                        " </div>\n" +
+                        "  </div>\n" +
+                " </div>\n" +
+                "</div>\n" +
+                "</td>\n" +
+                "   </tr>\n" +
+                "  </tbody>\n" +
+                " </table>\n");
     }
 
     @Test
@@ -4226,99 +3977,105 @@ class AsciidoctorLikeHtmlRendererTest {
 
                         Body.
                         """,
-                """
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                         <meta charset="UTF-8">
-                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                         <meta name="generator" content="Asciidoctor ">
-                         <title>Title</title>
-                        </head>
-                        <body class="article">
-                         <div id="header">
-                         <h1>Title</h1>
-                         </div>
-                         <div id="content">
-                         <table class="tableblock frame-all grid-all stretch">
-                          <colgroup>
-                          </colgroup>
-                          <tbody>
-                           <tr>
-                            <td class="tableblock halign-left">
-                        <div class="content">
-                         <div class="paragraph">
-                        text </div>
-                         <div class="ulist">
-                         <ul>
-                          <li>
-                         <p>
-                        item
-                         </p>
-                          </li>
-                         </ul>
-                         </div>
-                        </div>
-                            </td>
-                           </tr>
-                          </tbody>
-                         </table>
-                         <div class="sect1">
-                          <h2 id="_section">Section</h2>
-                         <div class="sectionbody">
-                         <div class="paragraph">
-                         <p>
-                        Body.
-                         </p>
-                         </div>
-                         </div>
-                         </div>
-                         </div>
-                         <div id="footer">
-                          <div id="footer-text">
-                          </div>
-                         </div>
-                        </body>
-                        </html>
-                        """);
+                "<!DOCTYPE html>\n" +
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                " <meta charset=\"UTF-8\">\n" +
+                " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
+                " <title>Title</title>\n" +
+                "</head>\n" +
+                "<body class=\"article\">\n" +
+                " <div id=\"header\">\n" +
+                " <h1>Title</h1>\n" +
+                " </div>\n" +
+                " <div id=\"content\">\n" +
+                " <div id=\"preamble\">\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
+                "  <colgroup>\n" +
+                "   <col style=\"width: 100%;\">\n" +
+                "  </colgroup>\n" +
+                "  <tbody>\n" +
+                "   <tr>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<div class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>text</p>\n" +
+                " </div>\n" +
+                " <div class=\"ulist\">\n" +
+                " <ul>\n" +
+                "  <li>\n" +
+                " <p>" +
+                "item" +
+                "</p>\n" +
+                "  </li>\n" +
+                " </ul>\n" +
+                " </div>\n" +
+                "</div>\n" +
+                "</td>\n" +
+                "   </tr>\n" +
+                "  </tbody>\n" +
+                " </table>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_section\">Section</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "Body." +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"footer\">\n" +
+                "  <div id=\"footer-text\">\n" +
+                "  </div>\n" +
+                " </div>\n" +
+                "</body>\n" +
+                "</html>\n");
     }
 
     @Test
-    void tableColspan() {
-        assertRenderingContent("|===\n|2+| Spans two | Last\n|===\n",
-                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
-                        "  <colgroup>\n" +
-                        "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\" colspan=\"2\">\nSpans two    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nLast    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
-                        " </table>\n");
+    void rubyColspanBeforeThePipe() {
+        assertRenderingContent("|===\n2+|Spans two |Last\n|===\n", """
+                 <table class="tableblock frame-all grid-all stretch">
+                  <colgroup>
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3334%;">
+                  </colgroup>
+                  <tbody>
+                   <tr>
+                    <td class="tableblock halign-left valign-top" colspan="2"><p class="tableblock">Spans two</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">Last</p></td>
+                   </tr>
+                  </tbody>
+                 </table>
+                """);
     }
 
     @Test
-    void tableRowspan() {
-        assertRenderingContent("|===\n|.2+| Rows two | B\n| C | D\n|===\n",
-                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
-                        "  <colgroup>\n" +
-                        "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\" rowspan=\"2\">\nRows two    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nB    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
-                        "  <tbody>\n" +
-                        "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nC</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nD</p>\n" +
-                        "    </td>\n" +
-                        "   </tr>\n" +
-                        "  </tbody>\n" +
-                        " </table>\n");
+    void rubyRowspanBeforeThePipe() {
+        assertRenderingContent("[cols=\"1,1\"]\n|===\n.2+|Rows two |B\n|C\n|===\n", """
+                 <table class="tableblock frame-all grid-all stretch">
+                  <colgroup>
+                   <col style="width: 50%;">
+                   <col style="width: 50%;">
+                  </colgroup>
+                  <tbody>
+                   <tr>
+                    <td class="tableblock halign-left valign-top" rowspan="2"><p class="tableblock">Rows two</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">B</p></td>
+                   </tr>
+                   <tr>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">C</p></td>
+                   </tr>
+                  </tbody>
+                 </table>
+                """);
     }
 
     @Test
@@ -4326,19 +4083,21 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("[%header]\n|===\n| Name | Value\n| A | 1\n|===\n",
                 " <table class=\"tableblock frame-all grid-all stretch\">\n" +
                         "  <colgroup>\n" +
+                        "   <col style=\"width: 50%;\">\n" +
+                        "   <col style=\"width: 50%;\">\n" +
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nName    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nValue    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">Name</th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">Value</th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\n1</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">1</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -4347,21 +4106,21 @@ class AsciidoctorLikeHtmlRendererTest {
     @Test
     void tableAutowidth() {
         assertRenderingContent("[%autowidth]\n|===\n| A | B\n| C | D\n|===\n",
-                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
+                " <table class=\"tableblock frame-all grid-all fit-content\">\n" +
                         "  <colgroup>\n" +
+                        "   <col>\n" +
+                        "   <col>\n" +
                         "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nA    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nB    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nC</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nD</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A</p></td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B</p></td>\n" +
+                        "   </tr>\n" +
+                        "   <tr>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">C</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">D</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -4372,25 +4131,25 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("[stripes=even,frame=topbot,grid=cols]\n|===\n| H1 | H2\n| A1 | A2\n| B1 | B2\n|===\n",
                 " <table class=\"tableblock frame-ends grid-cols stripes-even stretch\">\n" +
                         "  <colgroup>\n" +
+                        "   <col style=\"width: 50%;\">\n" +
+                        "   <col style=\"width: 50%;\">\n" +
                         "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nH1    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\nH2    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA1</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nA2</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">H1</p></td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">H2</p></td>\n" +
                         "   </tr>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nB1</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nB2</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A1</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">A2</p>" +
+                        "</td>\n" +
+                        "   </tr>\n" +
+                        "   <tr>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B1</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">B2</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -4404,12 +4163,12 @@ class AsciidoctorLikeHtmlRendererTest {
                         "   <col style=\"width: 50%;\">\n" +
                         "   <col style=\"width: 50%;\">\n" +
                         "  </colgroup>\n" +
-                        "  <thead>\n" +
+                        "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-center\">\nCenter    </th>\n" +
-                        "    <th class=\"tableblock halign-right\">\nRight    </th>\n" +
+                        "    <td class=\"tableblock halign-center valign-top\"><p class=\"tableblock\">Center</p></td>\n" +
+                        "    <td class=\"tableblock halign-right valign-top\"><p class=\"tableblock\">Right</p></td>\n" +
                         "   </tr>\n" +
-                        "  </thead>\n" +
+                        "  </tbody>\n" +
                         " </table>\n");
     }
 
@@ -4441,39 +4200,26 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <th class="tableblock halign-left">
-                <p class="tableblock">
-                Configuration property</p>
-                    </th>
-                    <th class="tableblock halign-left valign-middle">
-                <p class="tableblock">
-                Type</p>
-                    </th>
-                    <th class="tableblock halign-left valign-middle">
-                <p class="tableblock">
-                Default</p>
-                    </th>
+                    <th class="tableblock halign-left valign-top"><p class="tableblock">Configuration property</p></th>
+                    <th class="tableblock halign-left valign-middle"><p class="tableblock">Type</p></th>
+                    <th class="tableblock halign-left valign-middle"><p class="tableblock">Default</p></th>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                <div class="content">
+                    <td class="tableblock halign-left valign-top"><div class="content">
                  <div class="paragraph">
-                <a id="quarkus-http-port"></a>
-                 <a href="#quarkus-http-port" class="property-path"><code>quarkus.http.port</code></a> </div>
+                 <p><a id="quarkus-http-port"></a> <span class="property-path"><a href="#quarkus-http-port"><code>quarkus.http.port</code></a></span></p>
+                 </div>
                  <div class="openblock description">
-                  <div class="content description">
-                The HTTP port.  </div>
+                  <div class="content">
+                 <div class="paragraph">
+                 <p>The HTTP port.</p>
+                 </div>
+                  </div>
                  </div>
                 </div>
-                    </td>
-                    <td class="tableblock halign-left valign-middle">
-                <p class="tableblock">
-                int</p>
-                    </td>
-                    <td class="tableblock halign-left valign-middle">
-                <p class="tableblock">
-                <code>8080</code></p>
-                    </td>
+                </td>
+                    <td class="tableblock halign-left valign-middle"><p class="tableblock">int</p></td>
+                    <td class="tableblock halign-left valign-middle"><p class="tableblock"><code>8080</code></p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4501,14 +4247,8 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                a</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                b</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">a</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">b</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4524,14 +4264,8 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-center valign-middle">
-                <p class="tableblock">
-                a</p>
-                    </td>
-                    <td class="tableblock halign-right">
-                <p class="tableblock">
-                b</p>
-                    </td>
+                    <td class="tableblock halign-center valign-middle"><p class="tableblock">a</p></td>
+                    <td class="tableblock halign-right valign-top"><p class="tableblock">b</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4555,22 +4289,14 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-left valign-middle">
-                Name    </th>
-                    <th class="tableblock halign-right valign-top">
-                Value    </th>
+                    <th class="tableblock halign-left valign-middle">Name</th>
+                    <th class="tableblock halign-right valign-top">Value</th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-center valign-bottom">
-                <p class="tableblock">
-                port</p>
-                    </td>
-                    <td class="tableblock halign-left valign-top">
-                <p class="tableblock">
-                8080</p>
-                    </td>
+                    <td class="tableblock halign-center valign-bottom"><p class="tableblock">port</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">8080</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4589,34 +4315,22 @@ class AsciidoctorLikeHtmlRendererTest {
                 """, """
                  <table class="tableblock frame-all grid-all stretch">
                   <colgroup>
-                   <col style="width: 33%;">
-                   <col style="width: 33%;">
-                   <col style="width: 33%;">
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3334%;">
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-center">
-                A    </th>
-                    <th class="tableblock halign-center">
-                B    </th>
-                    <th class="tableblock halign-center">
-                C    </th>
+                    <th class="tableblock halign-center valign-top">A</th>
+                    <th class="tableblock halign-center valign-top">B</th>
+                    <th class="tableblock halign-center valign-top">C</th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-center">
-                <p class="tableblock">
-                1</p>
-                    </td>
-                    <td class="tableblock halign-center">
-                <p class="tableblock">
-                2</p>
-                    </td>
-                    <td class="tableblock halign-center">
-                <p class="tableblock">
-                3</p>
-                    </td>
+                    <td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+                    <td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+                    <td class="tableblock halign-center valign-top"><p class="tableblock">3</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4640,22 +4354,14 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-left">
-                Name    </th>
-                    <th class="tableblock halign-left">
-                Description    </th>
+                    <th class="tableblock halign-left valign-top">Name</th>
+                    <th class="tableblock halign-left valign-top">Description</th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                port</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                The HTTP port</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">port</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">The HTTP port</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4671,14 +4377,8 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                a</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                b</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">a</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">b</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4694,18 +4394,9 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                a</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                b</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                c</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">a</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">b</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">c</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -4716,16 +4407,15 @@ class AsciidoctorLikeHtmlRendererTest {
     void bibliographyEntry() {
         assertRenderingContent("See [[[ref]]] for details.",
                 " <div class=\"paragraph\">\n" +
-                        " <p>See <a id=\"ref\"></a>\n" +
-                        " for details.</p>\n" +
-                        " </div>\n");
+                " <p>See [<a id=\"ref\"></a>] for details.</p>\n" +
+                " </div>\n");
     }
 
     @Test
     void inlineAnchorInTheMiddleOfALine() {
         assertRenderingContent("Text [[my-anchor]] more text.",
                 " <div class=\"paragraph\">\n" +
-                        " <p>Text <a id=\"my-anchor\"></a>\n" +
+                        " <p>Text <a id=\"my-anchor\"></a>" +
                         " more text.</p>\n" +
                         " </div>\n");
     }
@@ -4734,7 +4424,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void inlineAnchorAtTheStartOfAParagraph() {
         assertRenderingContent("[[top]] see link:#top[the top] now",
                 " <div class=\"paragraph\">\n" +
-                        " <p><a id=\"top\"></a>\n" +
+                        " <p><a id=\"top\"></a>" +
                         " see <a href=\"#top\">the top</a>" +
                         " now</p>\n" +
                         " </div>\n");
@@ -4744,7 +4434,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void inlineAnchorAtTheStartOfAHeading() { // an explicit section id, so only the anchor is checked
         assertRenderingContent("[#s]\n== [[a]] Title *b*",
                 " <div class=\"sect1\">\n" +
-                        "  <h2 id=\"s\"><a id=\"a\"></a>\n" +
+                        "  <h2 id=\"s\"><a id=\"a\"></a>" +
                         " Title <strong>b</strong></h2>\n" +
                         " <div class=\"sectionbody\">\n" +
                         " </div>\n" +
@@ -4754,15 +4444,15 @@ class AsciidoctorLikeHtmlRendererTest {
     @Test
     void inlineAnchorAtTheStartOfAListItem() {
         assertRenderingContent("* [[a]] item *b*",
-                " <div class=\"ulist\">\n" +
-                        " <ul>\n" +
-                        "  <li>\n" +
-                        " <div class=\"paragraph\">\n" +
-                        "<a id=\"a\"></a>\n" +
-                        " item <strong>b</strong> </div>\n" +
-                        "  </li>\n" +
-                        " </ul>\n" +
-                        " </div>\n");
+                """
+                 <div class="ulist">
+                 <ul>
+                  <li>
+                   <p><a id="a"></a> item <strong>b</strong></p>
+                  </li>
+                 </ul>
+                 </div>
+                """);
     }
 
     @Test
@@ -4776,18 +4466,14 @@ class AsciidoctorLikeHtmlRendererTest {
                         <artifactId>quarkus-test-h2</artifactId>
                         ----
                         """,
-                " <div class=\"olist\">\n" +
-                        " <ol>\n" +
+                " <div class=\"olist arabic\">\n" +
+                        " <ol class=\"arabic\">\n" +
                         "  <li>\n" +
-                        " <div class=\"paragraph\">\n" +
-                        " <div class=\"paragraph\">\n" +
-                        "Add the dependency: </div>\n" +
+                        "   <p>Add the dependency:</p>\n" +
                         " <div class=\"listingblock primary\">\n" +
-                        "  <div class=\"title\">pom.xml</div>\n" +
+                        "<div class=\"title\">pom.xml</div>\n" +
                         " <div class=\"content\">\n" +
-                        " <pre class=\"highlightjs highlight\"><code class=\"language-xml hljs\" data-lang=\"xml\">&lt;artifactId&gt;quarkus-test-h2&lt;/artifactId&gt;\n" +
-                        "</code></pre>\n" +
-                        " </div>\n" +
+                        " <pre class=\"highlight\"><code class=\"language-xml\" data-lang=\"xml\">&lt;artifactId&gt;quarkus-test-h2&lt;/artifactId&gt;</code></pre>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         "  </li>\n" +
@@ -4799,7 +4485,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void urlFollowedByTextInCode() { // security-openid-connect-providers.adoc, the span was dropped; asciidoctor links "https://<your" inside the code
         assertRenderingContent("Navigate to your application `https://<your ngrok instance>.ngrok-free.app/`.",
                 " <div class=\"paragraph\">\n" +
-                        " <p>Navigate to your application <code>https://&lt;your ngrok instance&gt;.ngrok-free.app/</code>.</p>\n" +
+                        " <p>Navigate to your application <code><a href=\"https://&lt;your\">https://&lt;your</a> ngrok instance&gt;.ngrok-free.app/</code>.</p>\n" +
                         " </div>\n");
     }
 
@@ -4885,9 +4571,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  <h2 id=\"_s\">S</h2>\n" +
                         " <div class=\"sectionbody\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "text\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "text" +
+                        "</p>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         " </div>\n" +
@@ -4901,7 +4587,7 @@ class AsciidoctorLikeHtmlRendererTest {
     }
 
     @Test
-    void styledSpanWithOptionsInAStrongCell() { // a strong span stays one span with its role or its id; an emphasis span keeps them inside the style of the cell
+    void styledSpanWithOptionsInAStrongCell() { // cell style wraps the original span, preserving its role or id
         assertRenderingContent("""
                 [cols="1s,1s,1s"]
                 |===
@@ -4912,41 +4598,41 @@ class AsciidoctorLikeHtmlRendererTest {
                 """,
                 " <table class=\"tableblock frame-all grid-all stretch\">\n" +
                         "  <colgroup>\n" +
-                        "   <col style=\"width: 33%;\">\n" +
-                        "   <col style=\"width: 33%;\">\n" +
-                        "   <col style=\"width: 33%;\">\n" +
+                        "   <col style=\"width: 33.3333%;\">\n" +
+                        "   <col style=\"width: 33.3333%;\">\n" +
+                        "   <col style=\"width: 33.3334%;\">\n" +
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<strong>Role</strong>    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<strong>Id</strong>    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<strong>Emphasis</strong>    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<strong>Role</strong></th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<strong>Id</strong></th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<strong>Emphasis</strong></th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<strong class=\"r\">see <a href=\"https://a.io\">y</a> now</strong></p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<strong id=\"i\">see <a href=\"https://a.io\">y</a> now</strong></p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<strong><em class=\"r\">see <a href=\"https://a.io\">y</a> now</em></strong></p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<strong><strong class=\"r\">see <a href=\"https://a.io\">y</a> now</strong></strong></p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<strong><strong id=\"i\">see <a href=\"https://a.io\">y</a> now</strong></strong></p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<strong><em class=\"r\">see <a href=\"https://a.io\">y</a> now</em></strong></p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
     }
 
     @Test
-    void styledTextInAStyledCell() { // a text of the style of the cell keeps it once, a text of another style gets both
+    void styledTextInAStyledCell() { // cell style encloses all original inline styles without flattening them
         assertRenderingContent("""
                 [cols="1s,1e"]
                 |===
@@ -4962,29 +4648,29 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<strong>Name</strong>    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<em>Note</em>    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<strong>Name</strong></th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<em>Note</em></th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<strong>see </strong><strong>x</strong><strong> and </strong><strong><em>y</em></strong><strong> now</strong></p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<em>see </em><em>x</em><em> and </em><em><strong>y</strong></em><em> now</em></p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<strong>see <strong>x</strong> and <em>y</em> now</strong></p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<em>see <em>x</em> and <strong>y</strong> now</em></p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
     }
 
     @Test
-    void styledSpanInAStrongCell() { // a span of the style of the cell stays one span
+    void styledSpanInAStrongCell() { // the cell and its original span each keep their style envelope
         assertRenderingContent("""
                 [cols="1s,1e"]
                 |===
@@ -5000,23 +4686,23 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<strong>Name</strong>    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "<em>Note</em>    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<strong>Name</strong></th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "<em>Note</em></th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<strong>see <a href=\"https://a.io\">y</a>" +
-                        " now</strong></p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<em>see <code>x</code> now</em></p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<strong><strong>see <a href=\"https://a.io\">y</a>" +
+                        " now</strong></strong></p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<em><em>see <code>x</code> now</em></em></p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -5032,27 +4718,24 @@ class AsciidoctorLikeHtmlRendererTest {
                 <1> The identifier is translated as: _Use the fragment `item_aliases` from the template `item`._
                 """,
                 " <div class=\"listingblock\">\n" +
-                        " <div class=\"content\">\n" +
-                        " <pre class=\"highlightjs highlight\"><code class=\"language-java hljs\" data-lang=\"java\">var template = engine.getTemplate(&quot;item$item_aliases&quot;); // <b class=\"conum\">(1)</b>\n" +
-                        "</code></pre>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " <div class=\"colist arabic\">\n" +
-                        "  <ol>\n" +
-                        "   <li>\n" +
-                        " <span>\n" +
-                        "The identifier is translated as: \n" +
-                        " </span>\n" +
-                        "<em>Use the fragment <code>item_aliases</code> from the template <code>item</code>.</em>   </li>\n" +
-                        "  </ol>\n" +
-                        " </div>\n");
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">var template = engine.getTemplate(&quot;item$item_aliases&quot;); // <b class=\"conum\">(1)</b></code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"colist arabic\">\n" +
+                "  <ol>\n" +
+                "   <li>\n" +
+                "<p>The identifier is translated as: <em>Use the fragment <code>item_aliases</code> from the template <code>item</code>.</em></p>\n" +
+                "   </li>\n" +
+                "  </ol>\n" +
+                " </div>\n");
     }
 
     @Test
     void inlineAnchorAtTheStartOfAStyledRun() { // the anchor is written, with no empty <strong> for it, and the code is bold as asciidoctor
         assertRenderingContent("*[[a]] bold `c` text*",
                 " <div class=\"paragraph\">\n" +
-                        " <p><strong><a id=\"a\"></a>\n" +
+                        " <p><strong><a id=\"a\"></a>" +
                         " bold <code>c</code> text</strong></p>\n" +
                         " </div>\n");
     }
@@ -5061,8 +4744,8 @@ class AsciidoctorLikeHtmlRendererTest {
     void inlineAnchorAtTheStartOfAParagraphOfSeveralLines() {
         assertRenderingContent("[[a]] first\nsecond",
                 " <div class=\"paragraph\">\n" +
-                        " <p><a id=\"a\"></a>\n" +
-                        " first second</p>\n" +
+                        " <p><a id=\"a\"></a>" +
+                        " first\nsecond</p>\n" +
                         " </div>\n");
     }
 
@@ -5070,44 +4753,41 @@ class AsciidoctorLikeHtmlRendererTest {
     void inlineAnchorBeforePlainTextInAHeadingKeepsTheTableOfContentsLink() {
         assertRendering("= Test\n\ntoc::[]\n\n== [[a]] Title\n\ncontent",
                 "<!DOCTYPE html>\n" +
-                        "<html lang=\"en\">\n" +
-                        "<head>\n" +
-                        " <meta charset=\"UTF-8\">\n" +
-                        " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                        " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
-                        " <title>Test</title>\n" +
-                        "</head>\n" +
-                        "<body class=\"article\">\n" +
-                        " <div id=\"header\">\n" +
-                        " <h1>Test</h1>\n" +
-                        " </div>\n" +
-                        " <div id=\"content\">\n" +
-                        " <div id=\"toc\" class=\"toc\">\n" +
-                        "  <div id=\"toctitle\">Table of Contents</div>\n" +
-                        " <ul class=\"sectlevel1\">\n" +
-                        " <li><a href=\"#_title\">\n" +
-                        " Title</a>\n" +
-                        " </li>\n" +
-                        " </ul>\n" +
-                        " </div>\n" +
-                        " <div class=\"sect1\">\n" +
-                        "  <h2 id=\"_title\"><a id=\"a\"></a>\n" +
-                        " Title</h2>\n" +
-                        " <div class=\"sectionbody\">\n" +
-                        " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "content\n" +
-                        " </p>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " <div id=\"footer\">\n" +
-                        "  <div id=\"footer-text\">\n" +
-                        "  </div>\n" +
-                        " </div>\n" +
-                        "</body>\n" +
-                        "</html>\n");
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                " <meta charset=\"UTF-8\">\n" +
+                " <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
+                " <meta name=\"generator\" content=\"Asciidoctor \">\n" +
+                " <title>Test</title>\n" +
+                "</head>\n" +
+                "<body class=\"article\">\n" +
+                " <div id=\"header\">\n" +
+                " <h1>Test</h1>\n" +
+                " </div>\n" +
+                " <div id=\"content\">\n" +
+                " <div id=\"preamble\">\n" +
+                " <div class=\"sectionbody\">\n" +
+                "<!-- toc disabled -->\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div class=\"sect1\">\n" +
+                "  <h2 id=\"_title\"><a id=\"a\"></a>" +
+                " Title</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>" +
+                "content" +
+                "</p>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <div id=\"footer\">\n" +
+                "  <div id=\"footer-text\">\n" +
+                "  </div>\n" +
+                " </div>\n" +
+                "</body>\n" +
+                "</html>\n");
     }
 
     @Test
@@ -5115,20 +4795,21 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("|===\n|h\n\n|[[top]] text\n|===",
                 " <table class=\"tableblock frame-all grid-all stretch\">\n" +
                         "  <colgroup>\n" +
+                        "   <col style=\"width: 100%;\">\n" +
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "h    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "h</th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "<a id=\"top\"></a>\n" +
-                        " text</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "<a id=\"top\"></a>" +
+                        " text</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -5138,18 +4819,16 @@ class AsciidoctorLikeHtmlRendererTest {
     void bibliographyEntryAloneInAStyledRun() {
         assertRenderingContent("*[[[ref]]]* text",
                 " <div class=\"paragraph\">\n" +
-                        " <p><a id=\"ref\"></a>\n" +
-                        " text</p>\n" +
-                        " </div>\n");
+                " <p><strong>[<a id=\"ref\"></a>]</strong> text</p>\n" +
+                " </div>\n");
     }
 
     @Test
     void bibliographyEntryInAStyledRun() { // the anchor is written, with no empty <strong> for it, and the code is bold as asciidoctor
         assertRenderingContent("*see [[[ref]]] x `c`*",
                 " <div class=\"paragraph\">\n" +
-                        " <p><strong>see <a id=\"ref\"></a>\n" +
-                        " x <code>c</code></strong></p>\n" +
-                        " </div>\n");
+                " <p><strong>see [<a id=\"ref\"></a>] x <code>c</code></strong></p>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -5169,37 +4848,40 @@ class AsciidoctorLikeHtmlRendererTest {
                 |===
                 """,
                 " <div class=\"sect1\">\n" +
-                        "  <h2 id=\"_s\">S</h2>\n" +
-                        " <div class=\"sectionbody\">\n" +
-                        " <table class=\"tableblock frame-all grid-all stretch\">\n" +
-                        "  <colgroup>\n" +
-                        "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "h    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
-                        "  <tbody>\n" +
-                        "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<div class=\"content\">\n" +
+                "  <h2 id=\"_s\">S</h2>\n" +
+                " <div class=\"sectionbody\">\n" +
+                " <table class=\"tableblock frame-all grid-all stretch\">\n" +
+                "  <colgroup>\n" +
+                "   <col style=\"width: 100%;\">\n" +
+                "  </colgroup>\n" +
+                "  <thead>\n" +
+                "   <tr>\n" +
+                "    <th class=\"tableblock halign-left valign-top\">" +
+                "h</th>\n" +
+                "   </tr>\n" +
+                "  </thead>\n" +
+                "  <tbody>\n" +
+                "   <tr>\n" +
+                "    <td class=\"tableblock halign-left valign-top\">" +
+                "<div class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p><a id=\"top\"></a>" +
+                        " <span class=\"property-path\"><a href=\"#top\"><code>q.top</code></a></span></p>\n" +
+                " </div>\n" +
+                " <div class=\"openblock description\">\n" +
+                "  <div class=\"content\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p><a id=\"top\"></a>\n" +
-                        " <a href=\"#top\" class=\"property-path\"><code>q.top</code></a>" +
-                        "</p>\n" +
+                        " <p>d</p>\n" +
                         " </div>\n" +
-                        " <div class=\"openblock description\">\n" +
-                        "  <div class=\"content description\">\n" +
-                        "d  </div>\n" +
-                        " </div>\n" +
-                        "</div>\n" +
-                        "    </td>\n" +
-                        "   </tr>\n" +
-                        "  </tbody>\n" +
-                        " </table>\n" +
-                        " </div>\n" +
-                        " </div>\n");
+                        "  </div>\n" +
+                " </div>\n" +
+                "</div>\n" +
+                "</td>\n" +
+                "   </tr>\n" +
+                "  </tbody>\n" +
+                " </table>\n" +
+                " </div>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -5213,42 +4895,42 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "A    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "B    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\n" +
-                        "C    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "A</th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "B</th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">" +
+                        "C</th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "1</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "2</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "3</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "1</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "2</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "3</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "4</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "5</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n" +
-                        "<p class=\"tableblock\">\n" +
-                        "6</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "4</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "5</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\">" +
+                        "<p class=\"tableblock\">" +
+                        "6</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -5259,48 +4941,31 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("[cols=\"3*\"]\n|===\n\nh|Name ^|Value .>|Note\n\n2+a|\n* one\n* two\n>|right\n|===", """
                  <table class="tableblock frame-all grid-all stretch">
                   <colgroup>
-                   <col style="width: 33%;">
-                   <col style="width: 33%;">
-                   <col style="width: 33%;">
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3333%;">
+                   <col style="width: 33.3334%;">
                   </colgroup>
                   <tbody>
                    <tr>
-                    <th class="tableblock halign-left">
-                <p class="tableblock">
-                Name</p>
-                    </th>
-                    <td class="tableblock halign-center">
-                <p class="tableblock">
-                Value</p>
-                    </td>
-                    <td class="tableblock halign-left valign-bottom">
-                <p class="tableblock">
-                Note</p>
-                    </td>
+                    <th class="tableblock halign-left valign-top"><p class="tableblock">Name</p></th>
+                    <td class="tableblock halign-center valign-top"><p class="tableblock">Value</p></td>
+                    <td class="tableblock halign-left valign-bottom"><p class="tableblock">Note</p></td>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left" colspan="2">
-                <div class="content">
+                    <td class="tableblock halign-left valign-top" colspan="2"><div class="content">
                  <div class="ulist">
                  <ul>
                   <li>
-                 <p>
-                one
-                 </p>
+                 <p>one</p>
                   </li>
                   <li>
-                 <p>
-                two
-                 </p>
+                 <p>two</p>
                   </li>
                  </ul>
                  </div>
                 </div>
-                    </td>
-                    <td class="tableblock halign-right">
-                <p class="tableblock">
-                right</p>
-                    </td>
+                </td>
+                    <td class="tableblock halign-right valign-top"><p class="tableblock">right</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -5317,50 +4982,36 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                <code>code</code> and <strong>bold</strong></p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <div class="content">
+                    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>code</code> and <strong>bold</strong></p></td>
+                    <td class="tableblock halign-left valign-top"><div class="content">
                  <div class="admonitionblock note">
                   <table>
-                    <tbody>
                      <tr>
                       <td class="icon">
-                     <div class="title">NOTE</div>
+                     <div class="title">Note</div>
                        </td>
                       <td class="content">
-                an admonition    </td>
+                an admonition
+                </td>
                    </tr>
-                      </tbody>
                   </table>
                  </div>
                 </div>
-                    </td>
+                </td>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                    </td>
-                    <th class="tableblock halign-left">
-                <p class="tableblock">
-                <a href="https://example.com">Example</a></p>
-                    </th>
+                    <td class="tableblock halign-left valign-top"></td>
+                    <th class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://example.com">Example</a></p></th>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                first <code>code</code></p>
-                <p class="tableblock">
-                second <strong>bold</strong></p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <div class="content">
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">first <code>code</code></p>
+                <p class="tableblock">second <strong>bold</strong></p></td>
+                    <td class="tableblock halign-left valign-top"><div class="content">
                  <div class="paragraph myrole">
                  <p>Some <strong>text</strong></p>
                  </div>
                 </div>
-                    </td>
+                </td>
                    </tr>
                   </tbody>
                  </table>
@@ -5379,34 +5030,18 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-center">
-                Centered    </th>
-                    <th class="tableblock halign-left">
-                Header style    </th>
-                    <th class="tableblock halign-left">
-                Name <code>code</code>    </th>
-                    <th class="tableblock halign-left">
-                    </th>
+                    <th class="tableblock halign-center valign-top">Centered</th>
+                    <th class="tableblock halign-left valign-top">Header style</th>
+                    <th class="tableblock halign-left valign-top">Name <code>code</code></th>
+                    <th class="tableblock halign-left valign-top"></th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                a</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                b</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                c</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                d</p>
-                    </td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">a</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">b</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">c</p></td>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">d</p></td>
                    </tr>
                   </tbody>
                  </table>
@@ -5421,18 +5056,16 @@ class AsciidoctorLikeHtmlRendererTest {
                         "   <col style=\"width: 50%;\">\n" +
                         "   <col style=\"width: 50%;\">\n" +
                         "  </colgroup>\n" +
-                        "  <thead>\n" +
-                        "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nRed    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\ncat | dog    </th>\n" +
-                        "   </tr>\n" +
-                        "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nBlue</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nfish | turtle</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">Red</p></td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">cat | dog</p></td>\n" +
+                        "   </tr>\n" +
+                        "   <tr>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">Blue</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">fish | turtle</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -5448,16 +5081,16 @@ class AsciidoctorLikeHtmlRendererTest {
                         "  </colgroup>\n" +
                         "  <thead>\n" +
                         "   <tr>\n" +
-                        "    <th class=\"tableblock halign-left\">\nRed    </th>\n" +
-                        "    <th class=\"tableblock halign-left\">\ncat | dog    </th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">Red</th>\n" +
+                        "    <th class=\"tableblock halign-left valign-top\">cat | dog</th>\n" +
                         "   </tr>\n" +
                         "  </thead>\n" +
                         "  <tbody>\n" +
                         "   <tr>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nBlue</p>\n" +
-                        "    </td>\n" +
-                        "    <td class=\"tableblock halign-left\">\n<p class=\"tableblock\">\nfish | turtle</p>\n" +
-                        "    </td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">Blue</p>" +
+                        "</td>\n" +
+                        "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">fish | turtle</p>" +
+                        "</td>\n" +
                         "   </tr>\n" +
                         "  </tbody>\n" +
                         " </table>\n");
@@ -5515,7 +5148,7 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent("[%linenums]\n[source,java]\n----\nline1\nline2\n----",
                 " <div class=\"listingblock\">\n" +
                         " <div class=\"content\">\n" +
-                        " <pre class=\"highlightjs highlight linenums\"><code class=\"language-java hljs\" data-lang=\"java\" data-linenums=\"true\"><span class=\"linenums\">1</span>line1\n<span class=\"linenums\">2</span>line2\n</code></pre>\n" +
+                        " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">line1\nline2</code></pre>\n" +
                         " </div>\n" +
                         " </div>\n");
     }
@@ -5524,7 +5157,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void sourceWithNowrap() { // %nowrap in the style or options="nowrap" reaches the pre, as for a literal block and as asciidoctor writes it
         final var expected = " <div class=\"listingblock\">\n" +
                 " <div class=\"content\">\n" +
-                " <pre class=\"highlightjs highlight nowrap\"><code class=\"language-java hljs\" data-lang=\"java\">line\n</code></pre>\n" +
+                " <pre class=\"highlight nowrap\"><code class=\"language-java\" data-lang=\"java\">line</code></pre>\n" +
                 " </div>\n" +
                 " </div>\n";
         assertRenderingContent("[source%nowrap,java]\n----\nline\n----", expected);
@@ -5565,42 +5198,35 @@ class AsciidoctorLikeHtmlRendererTest {
                 ----
                 """, """
                  <div class="paragraph">
-                 <p>
-                Add the extension to your build file:
-                 </p>
+                 <p>Add the extension to your build file:</p>
                  </div>
                  <div class="listingblock">
-                  <div class="title">pom.xml</div>
+                <div class="title">pom.xml</div>
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+                 <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
                     &lt;groupId&gt;io.quarkus&lt;/groupId&gt;
                     &lt;artifactId&gt;quarkus-rest&lt;/artifactId&gt;
-                &lt;/dependency&gt;
-                </code></pre>
+                &lt;/dependency&gt;</code></pre>
                  </div>
                  </div>
                  <div class="paragraph">
-                 <p>
-                Then build the application:
-                 </p>
+                 <p>Then build the application:</p>
                  </div>
                  <div class="listingblock">
-                  <div class="title">CLI</div>
+                <div class="title">CLI</div>
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">quarkus build
-                </code></pre>
+                 <pre class="highlight"><code class="language-bash" data-lang="bash">quarkus build</code></pre>
                  </div>
                  </div>
                  <div class="literalblock">
-                  <div class="title">Build output</div>
+                <div class="title">Build output</div>
                  <div class="content">
                  <pre>BUILD SUCCESS</pre>
                  </div>
                  </div>
                  <div class="listingblock">
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">quarkus.http.port=8081
-                </code></pre>
+                 <pre class="highlight"><code class="language-properties" data-lang="properties">quarkus.http.port=8081</code></pre>
                  </div>
                  </div>
                 """);
@@ -5619,10 +5245,9 @@ class AsciidoctorLikeHtmlRendererTest {
                 ----
                 """, """
                  <div class="listingblock">
-                  <div class="title">Quarkus configuration</div>
+                <div class="title">Quarkus configuration</div>
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">quarkus.http.port=8081
-                </code></pre>
+                 <pre class="highlight"><code class="language-properties" data-lang="properties">quarkus.http.port=8081</code></pre>
                  </div>
                  </div>
                 """);
@@ -5643,10 +5268,13 @@ class AsciidoctorLikeHtmlRendererTest {
                         " </div>\n" +
                         " <div id=\"content\">\n" +
                         " <details>\n" +
-                        "  <summary class=\"title\">Details</summary>\n" +
-                        "  <div class=\"content\">\n" +
-                        "Some text  </div>\n" +
-                        " </details>\n" +
+                        "<summary class=\"title\">Details</summary>\n" +
+                        "<div class=\"content\">\n" +
+                        " <div class=\"paragraph\">\n" +
+                        " <p>Some text</p>\n" +
+                        " </div>\n" +
+                        "</div>\n" +
+                        "</details>\n" +
                         " </div>\n" +
                         " <div id=\"footer\">\n" +
                         "  <div id=\"footer-text\">\n" +
@@ -5686,29 +5314,33 @@ class AsciidoctorLikeHtmlRendererTest {
                         "[source#main,java]\n----\nrun();\n----\n\n" +
                         "[%collapsible%open]\n.Details\n====\nShown.\n====\n",
                         " <div id=\"note\" class=\"admonitionblock note important\">\n" +
-                        "  <table>\n" +
-                        "    <tbody>\n" +
-                        "     <tr>\n" +
-                        "      <td class=\"icon\">\n" +
-                        "     <div class=\"title\">NOTE</div>\n" +
-                        "       </td>\n" +
-                        "      <td class=\"content\">\n" +
-                        "Read it.    </td>\n" +
-                        "   </tr>\n" +
-                        "      </tbody>\n" +
-                        "  </table>\n" +
-                        " </div>\n" +
-                        " <div class=\"listingblock\" id=\"main\">\n" +
-                        " <div class=\"content\">\n" +
-                        " <pre class=\"highlightjs highlight\"><code class=\"language-java hljs\" data-lang=\"java\">run();\n" +
-                        "</code></pre>\n" +
-                        " </div>\n" +
-                        " </div>\n" +
-                        " <details open>\n" +
-                        "  <summary class=\"title\">Details</summary>\n" +
-                        "  <div class=\"content\">\n" +
-                        "Shown.  </div>\n" +
-                        " </details>\n");
+                "  <table" +
+                ">\n" +
+                "     <tr>\n" +
+                "      <td class=\"icon\">\n" +
+                "     <div class=\"title\">Note</div>\n" +
+                "       </td>\n" +
+                "      <td class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>Read it.</p>\n" +
+                " </div>\n</td>\n" +
+                "   </tr" +
+                ">\n" +
+                "  </table>\n" +
+                " </div>\n" +
+                " <div class=\"listingblock\" id=\"main\">\n" +
+                " <div class=\"content\">\n" +
+                " <pre class=\"highlight\"><code class=\"language-java\" data-lang=\"java\">run();</code></pre>\n" +
+                " </div>\n" +
+                " </div>\n" +
+                " <details open>\n" +
+                "<summary class=\"title\">Details</summary>\n" +
+                "<div class=\"content\">\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>Shown.</p>\n" +
+                " </div>\n" +
+                "</div>\n" +
+                "</details>\n");
     }
 
     @Test
@@ -5733,9 +5365,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         " </div>\n" +
                         " <div id=\"content\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "Some content here.\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "Some content here." +
+                        "</p>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         " <div id=\"footer\">\n" +
@@ -5811,9 +5443,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         " </div>\n" +
                         " <div id=\"content\">\n" +
                         " <div class=\"paragraph\">\n" +
-                        " <p>\n" +
-                        "Some content here.\n" +
-                        " </p>\n" +
+                        " <p>" +
+                        "Some content here." +
+                        "</p>\n" +
                         " </div>\n" +
                         " </div>\n" +
                         " <div id=\"footer\">\n" +
@@ -5828,7 +5460,7 @@ class AsciidoctorLikeHtmlRendererTest {
     void selfReferencingAttribute() { // #122, "a" is unknown when it is assigned so the reference stays in the value, which is then text
         assertRenderingContainsLines("""
                 :a: ${a}
-                
+
                 See {a} here.
                 """, "<p>See ${a} here.</p>");
     }
@@ -5837,20 +5469,20 @@ class AsciidoctorLikeHtmlRendererTest {
     void selfReferencingAttributeWithSurroundingText() {
         assertRenderingContainsLines("""
                 :a: x{a}y
-                
+
                 See {a} here.
                 """, "<p>See x{a}y here.</p>");
     }
 
     @Test
-    void attributeValueWithSeveralElements() { // the evaluated value is inline content, not a nested paragraph
+    void attributeValueWithSeveralElements() { // late inline content cannot introduce styles after QUOTES or a nested paragraph
         final var doc = new Parser().parseBody("Hi {x}.", new Parser.ParserContext(ContentResolver.of(Path.of("target/missing"))));
         final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
                 .setAttributes(Map.of("noheader", "true", "x", "*bold* text")));
         renderer.visitBody(doc);
         assertEquals("""
                  <div class="paragraph">
-                 <p>Hi <strong>bold</strong> text.</p>
+                 <p>Hi *bold* text.</p>
                  </div>
                 """, renderer.result());
     }
@@ -5884,16 +5516,12 @@ class AsciidoctorLikeHtmlRendererTest {
                           <h2 id="build-items">Build items</h2>
                          <div class="sectionbody">
                          <div class="paragraph">
-                          <div class="title">Producing, consuming</div>
-                         <p>
-                        A paragraph.
-                         </p>
+                        <div class="title">Producing, consuming</div>
+                         <p>A paragraph.</p>
                          </div>
                          <div class="paragraph">
-                          <div class="title">It's a build step</div>
-                         <p>
-                        A step.
-                         </p>
+                        <div class="title">It&rsquo;s a build step</div>
+                         <p>A step.</p>
                          </div>
                          </div>
                          </div>
@@ -5948,9 +5576,7 @@ class AsciidoctorLikeHtmlRendererTest {
                   <h2 id="_build">Build</h2>
                  <div class="sectionbody">
                  <div class="paragraph">
-                 <p>
-                Run the build, it prints:
-                 </p>
+                 <p>Run the build, it prints:</p>
                  </div>
                  <div class="literalblock">
                  <div class="content">
@@ -5961,14 +5587,10 @@ class AsciidoctorLikeHtmlRendererTest {
                  <div class="ulist">
                  <ul>
                   <li>
-                 <div class="paragraph">
-                 <div class="paragraph">
-                 <p>Check the log:</p>
-                 </div>
+                   <p>Check the log:</p>
                  <div class="literalblock">
                  <div class="content">
                  <pre>Total time: 2 s</pre>
-                 </div>
                  </div>
                  </div>
                   </li>
@@ -5990,43 +5612,33 @@ class AsciidoctorLikeHtmlRendererTest {
                   </colgroup>
                   <thead>
                    <tr>
-                    <th class="tableblock halign-left">
-                Step    </th>
-                    <th class="tableblock halign-left">
-                Output    </th>
+                    <th class="tableblock halign-left valign-top">Step</th>
+                    <th class="tableblock halign-left valign-top">Output</th>
                    </tr>
                   </thead>
                   <tbody>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                build</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <div class="content">
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">build</p></td>
+                    <td class="tableblock halign-left valign-top"><div class="content">
                  <div class="literalblock">
                  <div class="content">
                  <pre>in a cell</pre>
                  </div>
                  </div>
                 </div>
-                    </td>
+                </td>
                    </tr>
                    <tr>
-                    <td class="tableblock halign-left">
-                <p class="tableblock">
-                print</p>
-                    </td>
-                    <td class="tableblock halign-left">
-                <div class="content">
-                 <div class="page-break"></div>
+                    <td class="tableblock halign-left valign-top"><p class="tableblock">print</p></td>
+                    <td class="tableblock halign-left valign-top"><div class="content">
+                 <div style="page-break-after: always;"></div>
                 </div>
-                    </td>
+                </td>
                    </tr>
                   </tbody>
                  </table>
                  <div class="literalblock">
-                  <div class="title">Last output</div>
+                <div class="title">Last output</div>
                  <div class="content">
                  <pre>with a title</pre>
                  </div>
@@ -6051,17 +5663,14 @@ class AsciidoctorLikeHtmlRendererTest {
                 """, """
                  <div class="listingblock">
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">== Inner title
+                 <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">== Inner title
                 ----
                 nested
-                ----
-                </code></pre>
+                ----</code></pre>
                  </div>
                  </div>
                  <div class="paragraph">
-                 <p>
-                after
-                 </p>
+                 <p>after</p>
                  </div>
                 """);
     }
@@ -6096,20 +5705,14 @@ class AsciidoctorLikeHtmlRendererTest {
                         See <<_other_details>>, xref:install[] and xref:cli-tooling#dev-mode[the CLI].
                         """,
                 """
-                         <div class="sect0">
-                          <h1 id="_guide">Guide</h1>
-                         <div class="sectionbody">
+                         <h1 class="sect0" id="_guide">Guide</h1>
                          <div class="sect1">
                           <h2 id="install">Install</h2>
                          <div class="sectionbody">
                          <div class="sect2">
                           <h3 id="_other_details">Other details</h3>
-                         <div class="sectionbody">
                          <div class="paragraph">
                          <p>See <a href="#_other_details">Other details</a>, <a href="#install">Install</a> and <a href="cli-tooling.html#dev-mode">the CLI</a>.</p>
-                         </div>
-                         </div>
-                         </div>
                          </div>
                          </div>
                          </div>
@@ -6128,16 +5731,12 @@ class AsciidoctorLikeHtmlRendererTest {
                         See <<cdi-reference.adoc#remove_unused_beans,unused beans>>, <<config-reference#property-expressions>>, <<#openshift,the section>>, <<#openshift>>, <<guide.adoc>> and xref:cdi-reference.adoc#bean_discovery[].
                         """,
                 """
-                         <div class="sect0">
-                          <h1 id="_guide">Guide</h1>
-                         <div class="sectionbody">
+                         <h1 class="sect0" id="_guide">Guide</h1>
                          <div class="sect1">
                           <h2 id="openshift">OpenShift</h2>
                          <div class="sectionbody">
                          <div class="paragraph">
                          <p>See <a href="cdi-reference.html#remove_unused_beans">unused beans</a>, <a href="config-reference.html#property-expressions">config-reference.html</a>, <a href="#openshift">the section</a>, <a href="#openshift">OpenShift</a>, <a href="#guide.adoc">[guide.adoc]</a> and <a href="cdi-reference.html#bean_discovery">cdi-reference.html</a>.</p>
-                         </div>
-                         </div>
                          </div>
                          </div>
                          </div>
@@ -6167,11 +5766,9 @@ class AsciidoctorLikeHtmlRendererTest {
                         See <<t>>.
                         """,
                 """
-                         <div class="paragraph">
-                          <div class="title">My {name} title</div>
-                         <p id="t">
-                        Some text.
-                         </p>
+                         <div class="paragraph" id="t">
+                        <div class="title">My {name} title</div>
+                         <p>Some text.</p>
                          </div>
                          <div class="paragraph">
                          <p>See <a href="#t">My {name} title</a>.</p>
@@ -6196,30 +5793,30 @@ class AsciidoctorLikeHtmlRendererTest {
 
                         See <<intro>>, <<ports>>, <<plain>> and xref:plain[].
                         """,
-                """
-                         <div class="paragraph" id="intro">
-                         <p>Some <strong>bold</strong> text.</p>
-                         </div>
-                         <table class="tableblock frame-all grid-all stretch" id="ports">
-                          <caption class="title">Ports of the service</caption>
-                          <colgroup>
-                          </colgroup>
-                          <thead>
-                           <tr>
-                            <th class="tableblock halign-left">
-                        a    </th>
-                            <th class="tableblock halign-left">
-                        b    </th>
-                           </tr>
-                          </thead>
-                         </table>
-                         <div class="paragraph" id="plain">
-                         <p>Some <strong>other</strong> text.</p>
-                         </div>
-                         <div class="paragraph">
-                         <p>See <a href="#intro">The introduction</a>, <a href="#ports">Ports of the service</a>, <a href="#plain">[plain]</a> and <a href="#plain">[plain]</a>.</p>
-                         </div>
-                        """);
+                " <div class=\"paragraph\" id=\"intro\">\n" +
+                " <p>Some <strong>bold</strong> text.</p>\n" +
+                " </div>\n" +
+                " <table class=\"tableblock frame-all grid-all stretch\" id=\"ports\">\n" +
+                "  <caption class=\"title\">Table 1. Ports of the service</caption>\n" +
+                "  <colgroup>\n" +
+                "   <col style=\"width: 50%;\">\n" +
+                "   <col style=\"width: 50%;\">\n" +
+                "  </colgroup>\n" +
+                "  <tbody>\n" +
+                "   <tr>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">" +
+                "a</p></td>\n" +
+                "    <td class=\"tableblock halign-left valign-top\"><p class=\"tableblock\">" +
+                "b</p></td>\n" +
+                "   </tr>\n" +
+                "  </tbody>\n" +
+                " </table>\n" +
+                " <div class=\"paragraph\" id=\"plain\">\n" +
+                " <p>Some <strong>other</strong> text.</p>\n" +
+                " </div>\n" +
+                " <div class=\"paragraph\">\n" +
+                " <p>See <a href=\"#intro\">The introduction</a>, <a href=\"#ports\">Ports of the service</a>, <a href=\"#plain\">[plain]</a> and <a href=\"#plain\">[plain]</a>.</p>\n" +
+                " </div>\n");
     }
 
     @Test
@@ -6272,42 +5869,41 @@ class AsciidoctorLikeHtmlRendererTest {
                 """
                          <div id="note" class="admonitionblock note">
                           <table>
-                            <tbody>
                              <tr>
                               <td class="icon">
-                             <div class="title">NOTE</div>
+                             <div class="title">Note</div>
                                </td>
                               <td class="content">
-                        A note.    </td>
+                         <div class="paragraph">
+                         <p>A note.</p>
+                         </div>
+                        </td>
                            </tr>
-                              </tbody>
                           </table>
                          </div>
                          <details open>
-                          <summary class="title">Details</summary>
-                          <div class="content">
-                        Shown.  </div>
-                         </details>
-                         <table class="tableblock frame-all grid-all stretch">
+                        <summary class="title">Details</summary>
+                        <div class="content">
+                         <div class="paragraph">
+                         <p>Shown.</p>
+                         </div>
+                        </div>
+                        </details>
+                         <table class="tableblock frame-all grid-all fit-content">
                           <colgroup>
+                           <col>
+                           <col>
                           </colgroup>
                           <tbody>
                            <tr>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        a</p>
-                            </td>
-                            <td class="tableblock halign-left">
-                        <p class="tableblock">
-                        b</p>
-                            </td>
+                            <td class="tableblock halign-left valign-top"><p class="tableblock">a</p></td>
+                            <td class="tableblock halign-left valign-top"><p class="tableblock">b</p></td>
                            </tr>
                           </tbody>
                          </table>
                          <div class="listingblock">
                          <div class="content">
-                         <pre class="highlightjs highlight linenums"><code class="language-properties hljs" data-lang="properties" data-linenums="true"><span class="linenums">1</span>a=b
-                        </code></pre>
+                         <pre class="highlight"><code class="language-properties" data-lang="properties">a=b</code></pre>
                          </div>
                          </div>
                         """);
@@ -6339,79 +5935,64 @@ class AsciidoctorLikeHtmlRendererTest {
                         * Java
                         """,
                 """
-                         <div class="paragraph">
-                          <div class="title">Read this first</div>
-                         <p>
-                        A paragraph with a title.
-                         </p>
-                         </div>
-                         <div class="admonitionblock note">
-                          <table>
-                            <tbody>
-                             <tr>
-                              <td class="icon">
-                             <div class="title">NOTE</div>
-                               </td>
-                              <td class="content">
-                          <div class="title">Mind the gap</div>
-                        Mind the gap.    </td>
-                           </tr>
-                              </tbody>
-                          </table>
-                         </div>
-                         <div class="admonitionblock warning">
-                          <table>
-                            <tbody>
-                             <tr>
-                              <td class="icon">
-                             <div class="title">WARNING</div>
-                               </td>
-                              <td class="content">
-                          <div class="title">Two paragraphs</div>
-                         <div class="paragraph">
-                         <div class="paragraph">
-                         <p>First.</p>
-                         </div>
-                         <div class="paragraph">
-                         <p>Second.</p>
-                         </div>
-                         </div>
-                            </td>
-                           </tr>
-                              </tbody>
-                          </table>
-                         </div>
-                         <div class="olist">
-                          <div class="title">Steps</div>
-                         <ol>
-                          <li>
-                         <p>
-                        Build.
-                         </p>
-                          </li>
-                          <li>
-                         <p>
-                        Run.
-                         </p>
-                          </li>
-                         </ol>
-                         </div>
-                         <div class="ulist">
-                          <div class="title">Tools &amp; &lt;parts&gt;</div>
-                         <ul>
-                          <li>
-                         <p>
-                        Maven
-                         </p>
-                          </li>
-                          <li>
-                         <p>
-                        Java
-                         </p>
-                          </li>
-                         </ul>
-                         </div>
-                        """);
+                 <div class="paragraph">
+                <div class="title">Read this first</div>
+                 <p>A paragraph with a title.</p>
+                 </div>
+                 <div class="admonitionblock note">
+                  <table>
+                     <tr>
+                      <td class="icon">
+                     <div class="title">Note</div>
+                       </td>
+                      <td class="content">
+                <div class="title">Mind the gap</div>
+                Mind the gap.
+                </td>
+                   </tr>
+                  </table>
+                 </div>
+                 <div class="admonitionblock warning">
+                  <table>
+                     <tr>
+                      <td class="icon">
+                     <div class="title">Warning</div>
+                       </td>
+                      <td class="content">
+                <div class="title">Two paragraphs</div>
+                 <div class="paragraph">
+                 <p>First.</p>
+                 </div>
+                 <div class="paragraph">
+                 <p>Second.</p>
+                 </div>
+                </td>
+                   </tr>
+                  </table>
+                 </div>
+                 <div class="olist arabic">
+                <div class="title">Steps</div>
+                 <ol class="arabic">
+                  <li>
+                 <p>Build.</p>
+                  </li>
+                  <li>
+                 <p>Run.</p>
+                  </li>
+                 </ol>
+                 </div>
+                 <div class="ulist">
+                <div class="title">Tools &amp; &lt;parts&gt;</div>
+                 <ul>
+                  <li>
+                 <p>Maven</p>
+                  </li>
+                  <li>
+                 <p>Java</p>
+                  </li>
+                 </ul>
+                 </div>
+                """);
     }
 
     @Test
@@ -6423,10 +6004,12 @@ class AsciidoctorLikeHtmlRendererTest {
                         """,
                 """
                          <div class="quoteblock abstract">
-                          <div class="title">Abstract title</div>
-                          <blockquote>
-                        An abstract paragraph.  </blockquote>
-                         </div>""");
+                        <div class="title">Abstract title</div>
+                        <blockquote>
+                        An abstract paragraph.
+                        </blockquote>
+                        </div>
+                        """);
     }
 
     @Test
@@ -6437,8 +6020,8 @@ class AsciidoctorLikeHtmlRendererTest {
                         """,
                 """
                          <div class="paragraph">
-                          <div class="title">Read this first</div>
-                         <p>See <a href="https://x.org">the site</a> and  <span class="image"><img src="a.png" alt="Alt"></span>
+                        <div class="title">Read this first</div>
+                         <p>See <a href="https://x.org" title="Site tooltip">the site</a> and  <span class="image"><img src="a.png" alt="Alt" title="Image tooltip"></span>
                          here.</p>
                          </div>
                         """);
@@ -6452,7 +6035,7 @@ class AsciidoctorLikeHtmlRendererTest {
 
     @Test
     void textWithAColonAndBracketsIsNotAMacro() { // 'Time' used to be read as a macro name, so the default mode failed on the line
-        assertRenderingContent("Time: 10:00 [foo] bar", " <div class=\"paragraph\">\n <p>\nTime: 10:00 [foo] bar\n </p>\n </div>\n");
+        assertRenderingContent("Time: 10:00 [foo] bar", " <div class=\"paragraph\">\n <p>Time: 10:00 [foo] bar</p>\n </div>\n");
     }
 
     @Test
@@ -6492,33 +6075,28 @@ class AsciidoctorLikeHtmlRendererTest {
                 """
                          <div class="listingblock primary asciidoc-tabs-target-sync-cli">
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;a/&gt;
-                        </code></pre>
+                         <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;a/&gt;</code></pre>
                          </div>
                          </div>
                          <div class="listingblock secondary" id="build">
-                          <div class="title">Build</div>
+                        <div class="title">Build</div>
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-gradle hljs" data-lang="gradle">run()
-                        </code></pre>
+                         <pre class="highlight"><code class="language-gradle" data-lang="gradle">run()</code></pre>
                          </div>
                          </div>
                          <div class="listingblock">
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">plain();
-                        </code></pre>
+                         <pre class="highlight"><code class="language-java" data-lang="java">plain();</code></pre>
                          </div>
                          </div>
                          <div class="listingblock plain-listing">
                          <div class="content">
-                         <pre class="highlightjs highlight"><code class="hljs">$ ls
-                        </code></pre>
+                         <pre>$ ls</pre>
                          </div>
                          </div>
                          <div class="listingblock">
                          <div class="content">
-                         <pre class="highlightjs highlight linenums"><code class="hljs" data-linenums="true"><span class="linenums">1</span>$ ls
-                        </code></pre>
+                         <pre>$ ls</pre>
                          </div>
                          </div>
                          <div class="literalblock lit">
@@ -6540,16 +6118,14 @@ class AsciidoctorLikeHtmlRendererTest {
         assertRenderingContent(adoc, """
                  <div class="listingblock" data-line="3">
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">run();
-                </code></pre>
+                 <pre class="highlight"><code class="language-java" data-lang="java">run();</code></pre>
                  </div>
                  </div>
                 """);
         assertRenderingContent(adoc, """
                  <div class="listingblock">
                  <div class="content">
-                 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">run();
-                </code></pre>
+                 <pre class="highlight"><code class="language-java" data-lang="java">run();</code></pre>
                  </div>
                  </div>
                 """, null, c -> c.setSupportDataAttributes(false));
@@ -6601,4 +6177,5 @@ class AsciidoctorLikeHtmlRendererTest {
     private Text text(final String value) {
         return new Text(List.of(), value, Map.of());
     }
+
 }

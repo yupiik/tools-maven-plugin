@@ -1,0 +1,5 @@
+= Title of Document
+Doc Writer
+:toc:
+
+This guide provides...

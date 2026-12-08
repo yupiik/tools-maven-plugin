@@ -1,0 +1,89 @@
+= Offline HTML structure contract
+
+This test-only lane compares the serialized element tree of the candidate with the independently captured Ruby Asciidoctor 2.0.26 HTML fragments.
+It uses only plain Java and the existing JUnit setup; it launches no processes, makes no network requests and requires no browser, XML parser, Swing parser or additional dependency.
+It does not modify oracle inputs, metadata, digests or goldens.
+
+== Run
+
+From the repository root, run the focused offline tests and both comparison reports:
+
+[source,shell]
+----
+mvn -o -pl asciidoc-java -Dtest=HtmlStructureTest,HtmlStructureEntityTest,StructureOracleLaneTest,OracleLaneTest -Dasciidoc.structure=report -Dasciidoc.conformance=report test
+----
+
+`asciidoc-java/target/conformance/structure/report.tsv` records independent exact and serialized-tree DOM-contract statuses and the first structural difference path.
+`asciidoc-java/target/conformance/structure/summary.tsv` separates reference/corpus/all counts for MATCH, DIFFERENT, BLOCKED and UNSUPPORTED in each lane.
+Actual and expected fragments are saved alongside the reports without modifying their contents.
+The existing exact comparator is still independently available through `OracleLaneTest` and `asciidoc.conformance`.
+The exact column uses that comparator's existing CRLF and fragment-edge whitespace policy, not byte equality.
+
+`asciidoc.structure=off` is the default and does not run candidate observations.
+`asciidoc.structure=report` generates observations without asserting candidate parity.
+`asciidoc.structure=strict` asserts that every inventoried fixture matches structurally, and fails for DIFFERENT, BLOCKED or UNSUPPORTED fixtures.
+A green report-generation test means only that observations were generated, not that conformance was achieved.
+The always-enabled tokenizer tests include goldens compared with themselves solely to establish supported-syntax coverage, explicitly not candidate parity.
+
+== Preserved contract
+
+* Element order, hierarchy, wrapper elements and text-node placement remain significant.
+* Every attribute, including IDs, class values and their order, styles, data attributes and links, remains significant.
+* Inline gaps, leading/trailing paragraph text, text newlines, non-breaking spaces and all code/preformatted whitespace remain significant.
+* Comments remain significant.
+* Tag/attribute name case and attribute order/quoting are serialization details, but attribute values are not trimmed or reordered.
+* Void HTML tags support HTML syntax without XML slashes; self-closing non-void tags are rejected.
+* Numeric references and the explicit, case-sensitive named-reference vocabulary below are decoded exactly once in text and attributes.
+* Only whitespace-only text containing a line break is discarded in block-only structural containers, with no meaningful text or inline children.
+* At a block-only fragment boundary, whitespace-only source indentation is also discarded even without a line break.
+* Pure spaces between blocks, whitespace-only leaf elements and mixed-content whitespace are not discarded.
+* Pre/code/kbd/samp descendants and subtrees with an explicit style or xml:space attribute disable indentation tolerance.
+
+== Bounded character references
+
+The named mappings are independently specified by the WHATWG HTML https://html.spec.whatwg.org/multipage/named-characters.html[named character references] and its https://html.spec.whatwg.org/entities.json[machine-readable table], not derived from candidate output or copied from goldens.
+The added vocabulary covers ellipsis, dashes, curly quotes, thin space, copyright/registered/trademark signs and left/right single/double arrows used by normal replacements and HTML escaping.
+The stored final-renderer observations specifically contain `hellip`, `mdash`, `rsquo` and `thinsp`; the remaining additions cover those related known replacement/typography characters, not the renderer's entire escape table.
+
+[cols="1,2",options="header"]
+|===
+|Name |Unicode code point
+|`amp`, `lt`, `gt`, `quot`, `apos` |U+0026, U+003C, U+003E, U+0022, U+0027 respectively
+|`nbsp`, `aacute` |U+00A0, U+00E1 respectively
+|`copy`, `reg`, `trade` |U+00A9, U+00AE, U+2122 respectively
+|`hellip`, `ndash`, `mdash` |U+2026, U+2013, U+2014 respectively
+|`lsquo`, `rsquo`, `ldquo`, `rdquo` |U+2018, U+2019, U+201C, U+201D respectively
+|`thinsp` |U+2009
+|`larr`, `rarr` |U+2190, U+2192 respectively
+|`lArr`, `rArr` |U+21D0, U+21D2 respectively
+|===
+
+Each supported name denotes exactly one code point; no multi-code-point named reference is needed for this extension.
+The zero-width space U+200B following some Ruby ellipsis/dash replacements is separate meaningful text, not part of `hellip` or `mdash`, and is neither inserted nor stripped.
+Case is not folded: `rarr` and `rArr` are both supported and different, while `Hellip` is unsupported.
+Even other standard names and aliases remain unsupported unless explicitly listed; this is not full HTML5 entity support.
+All reference spellings require a terminating semicolon; missing semicolons and malformed or unknown references are UNSUPPORTED even against themselves.
+The existing bare-ampersand boundary is unchanged: `a & b`, `&!` and a trailing `&` are literal, but `&index=1` is ambiguous and unsupported in both text and attributes.
+Decoding is one pass, so `&amp;hellip;` remains the literal text `&hellip;`, not an ellipsis.
+Decimal and hexadecimal references retain the existing strict checks: invalid scalars, NUL, surrogates, U+0080-U+009F and CR references are rejected rather than applying browser replacement rules.
+No Unicode normalization, typography substitution or attribute/index cleanup is performed.
+
+`HtmlStructureEntityTest` checks all added identities in text, quoted/unquoted attributes, code and index-link fragments using literal Unicode, decimal, hexadecimal and named forms.
+Negative controls retain different glyphs, unknown and malformed references, raw-ampersand boundaries, attribute differences, wrappers, meaningful inline gaps and code whitespace.
+Supported decoding establishes only character identity within this bounded tree contract, never renderer parity.
+
+== Deliberate limits
+
+This is a serialized-tree DOM-contract observation, NOT a complete HTML5 tree builder, HTML validator, computed-style test or visual-equivalence claim.
+The small explicit element schema covers the recorded fragments, including Ruby's direct table/tr admonition structure.
+It never inserts an implicit tbody, unwraps paragraphs, moves nodes, merges classes or repairs malformed markup; direct table/tr and explicit table/tbody/tr remain distinct serialized contracts.
+The bounded character tokenizer rejects unbalanced tags, duplicate attributes, unsupported elements/entities, raw-text elements, foreign markup, declarations and common nesting patterns requiring HTML5 repair.
+Unsupported syntax is reported as UNSUPPORTED, never MATCH, including identical unsupported input on both sides.
+The schema is not intended to validate every HTML content-model constraint.
+Unknown cases require a targeted, tested extension or remain unsupported, rather than silently falling back to string cleanup.
+
+Indentation tolerance is an explicit contract for generated block markup, not a proof about arbitrary CSS.
+External CSS can make even inter-block whitespace observable; no offline structural comparison without a CSS layout engine can prove general CSS equivalence.
+Missing wrappers/classes/IDs and inline or code whitespace changes are tested as failures independently of renderer evolution.
+Source-text line wrapping and paragraph padding are intentionally not normalized merely because a browser might collapse them.
+No complete corpus/site parity can be inferred while ready fixtures differ, unsupported syntax remains or generated/include inputs are blocked.

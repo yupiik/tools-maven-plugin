@@ -1,0 +1,4 @@
+A word or phrase between single pluses, such as +/document/{id}+, is not substituted.
+However, the special characters +<+ and +>+ are still escaped in the output.
+
+You can also escape formatting marks, like +``+.

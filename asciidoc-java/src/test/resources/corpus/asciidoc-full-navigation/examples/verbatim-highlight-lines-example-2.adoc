@@ -1,0 +1,13 @@
+= Document Title
+:source-highlighter: rouge
+:docinfo: shared
+
+[,ruby,highlight=2..5]
+----
+ORDERED_LIST_KEYWORDS = {
+  'loweralpha' => 'a',
+  'lowerroman' => 'i',
+  'upperalpha' => 'A',
+  'upperroman' => 'I',
+}
+----

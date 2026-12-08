@@ -1,0 +1,3 @@
+= My Diabolical Mathematical Opus
+Jamie Moriarty
+:stem: latexmath

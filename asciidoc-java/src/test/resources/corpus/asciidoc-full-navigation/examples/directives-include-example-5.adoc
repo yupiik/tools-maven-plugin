@@ -1,0 +1,9 @@
+:includedir: _includes
+:sourcedir: ../src/main/java
+
+include::{includedir}/fragment1.adoc[]
+
+[source,java]
+----
+include::{sourcedir}/org/asciidoctor/Asciidoctor.java[]
+----

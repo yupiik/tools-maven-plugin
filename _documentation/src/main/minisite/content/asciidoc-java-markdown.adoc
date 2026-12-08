@@ -103,7 +103,7 @@ Run `GuideBench` on the Fusion documentation to measure a change.
 |Cross reference (`<<id>>` or `xref:id[]`) without its own text
 |A link to the anchor, its text being the `reftext` of the target, else the title of the target, else the id between square brackets, as Asciidoctor writes it.
 
-|Cross reference to another page (`<<page.adoc#id>>`, `<<page#id>>` or `xref:page.adoc#id[]`)
+|Cross reference to another page (`+<<page.adoc#id>>+`, `+<<page#id>>+` or `+xref:page.adoc#id[]+`)
 |A link to the rendered page, `relfileprefix` + page + `relfilesuffix`, then `#id`; the `<<...>>` form is read as in xref:asciidoc-java-syntax.adoc#_links_cross_references_and_anchors[Links, cross references and anchors].
 
 |Table of contents (`:toc:`)
@@ -132,7 +132,7 @@ Run `GuideBench` on the Fusion documentation to measure a change.
 |Build the id of a section without an explicit id, as in the HTML renderer.
 
 |`relfileprefix`, `relfilesuffix`
-|Build the target of an `xref:page.adoc[]` link, `relfilesuffix` defaulting to `outfilesuffix` and then to `.md`.
+|Build the target of an `+xref:page.adoc[]+` link, `relfilesuffix` defaulting to `outfilesuffix` and then to `.md`.
 
 |`asciidoc-extensions`
 |The extensions of the documents an `xref:` link points at, `adoc,asciidoc` by default. A link to a file with another extension keeps the file name, and a file without extension before a `#` is a document, as in Asciidoctor.

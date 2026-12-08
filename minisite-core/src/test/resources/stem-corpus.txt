@@ -1,0 +1,47 @@
+# Shared stemmer parity corpus.
+# The search index is built server-side by the Java indexer
+# (io.yupiik.tools.minisite.stem.PorterStemmer); the browser query stemmer embedded in
+# minisite.js must produce identical stems or indexed terms never match their queries.
+# PorterStemmerTest (Java) and src/test/js/porter-stemmer-parity.js (Node) both assert
+# against this file. Format: <word><TAB><expected stem>.
+orchestrator	orchestra
+orchestration	orchestra
+orchestrating	orchestra
+orchestrate	orchestra
+gateway	gatewai
+gateways	gatewai
+distant	dista
+placement	place
+replacement	replac
+sensible	sensib
+admission	admission
+action	action
+station	state
+question	question
+performance	perform
+reference	refer
+compliance	compli
+relational	rela
+normalization	norm
+operator	opera
+definition	definition
+happiness	happi
+definitely	definit
+alternative	altern
+runs	run
+running	run
+easily	easili
+flies	fli
+classes	class
+caresses	caress
+agreement	agre
+property	properti
+environment	environ
+configuration	configura
+search	search
+searching	search
+searches	search
+AI	ai
+is	is
+an	an
+the	the

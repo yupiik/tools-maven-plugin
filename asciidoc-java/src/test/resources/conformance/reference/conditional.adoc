@@ -1,0 +1,9 @@
+:feature: enabled
+
+ifdef::feature[]
+Visible *feature*.
+endif::[]
+
+ifndef::feature[]
+Hidden.
+endif::[]

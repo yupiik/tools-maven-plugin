@@ -1,0 +1,2 @@
+[appendix#custom-id]
+== Appendix with Custom ID

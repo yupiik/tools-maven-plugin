@@ -1,0 +1,5 @@
+:fn-disclaimer: pass:c,q[footnote:disclaimer[Opinions are _mine_, and mine *alone*.]]
+
+A bold statement!{fn-disclaimer}
+
+Another outrageous statement.{fn-disclaimer}

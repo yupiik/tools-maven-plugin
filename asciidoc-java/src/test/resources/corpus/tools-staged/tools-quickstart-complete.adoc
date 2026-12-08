@@ -1,0 +1,110 @@
+= Asciidoc Java
+:minisite-index: 400
+:minisite-index-title: Asciidoc Java
+:minisite-index-icon: book
+:minisite-index-description: AsciiDoc parser and renderers in plain Java.
+:minisite-nav-next-label: Supported syntax
+:minisite-nav-next-link: asciidoc-java-syntax.html
+
+`asciidoc-java` is an AsciiDoc parser and renderers written in plain Java.
+It reads a document into a model you can walk, then renders that model as the HTML Asciidoctor writes, as GitHub-flavored Markdown, or as PDF.
+It needs no JRuby; `ascii2svg` is optional for `[a2s]` diagram blocks and `asciidoc-pdf-dependencies` is optional for PDF output when embedding the library.
+The Maven plugin and CLI include the PDF dependency aggregate by default.
+HTML and Markdown rendering do not require FOP.
+It implements a large subset of AsciiDoc, with Asciidoctor as the reference for what each construct gives.
+
+The documentation of the module is split into pages:
+
+// the [[id]] anchors keep the links to the sections of the 1.3.0 single page working
+* [[_syntax]][[_commonmark_syntax]][[_parser_attributes]]xref:asciidoc-java-syntax.adoc[Supported syntax]: the AsciiDoc and Markdown constructs the parser reads, the attributes that change how it reads them, and the known differences from Asciidoctor.
+* [[_html_renderer_configuration]]xref:asciidoc-java-html.adoc[HTML renderer]: `AsciidoctorLikeHtmlRenderer`, its options, the attributes it reads, icon fonts and slides.
+* [[_markdown_output]]xref:asciidoc-java-markdown.adoc[Markdown renderer]: `GithubFlavoredMarkdownRenderer` and what each construct becomes in Markdown.
+* xref:asciidoc-java-pdf.adoc[PDF renderer]: native XSL-FO output, the PDF dependency aggregate, and the Yupiik print theme.
+* [[_reading_the_model_in_a_visitor]][[_source_positions]]xref:asciidoc-java-model.adoc[Model and visitors]: the parsed model, the `Visitor` contract, the readings the renderers share, source positions, and how to write your own renderer.
+
+== Quick start
+
+The module is published with the other artifacts of this repository:
+
+[source,xml]
+----
+<dependency>
+  <groupId>io.yupiik.maven</groupId>
+  <artifactId>asciidoc-java</artifactId>
+  <version>${yupiik-tools.version}</version>
+</dependency>
+----
+
+`ascii2svg`, with the same group and version, is optional: add it for the `[a2s]` diagram blocks.
+
+Parsing and rendering take three objects: a `Parser`, the `Document` it returns for the text `content`, and a renderer that visits the document.
+
+[source,java]
+----
+final var parser = new Parser();
+final var doc = parser.parse(content, new Parser.ParserContext(ContentResolver.of(base)));
+final var renderer = new AsciidoctorLikeHtmlRenderer();
+renderer.visit(doc);
+final var html = renderer.result();
+----
+
+The parser can be a singleton in an application.
+The `ContentResolver` says where the targets of `include::[]` are read from, the directory `base` here.
+The other constructors of the renderer take a configuration with attributes and options, see xref:asciidoc-java-html.adoc[HTML renderer], and a `VisitorSibling`, see xref:asciidoc-java-model.adoc#_reading_the_model_as_the_renderers_do[Reading the model as the renderers do].
+`result()` gives the output of the renderer.
+
+For this document:
+
+[source,asciidoc]
+----
+= Hello
+
+Hello *AsciiDoc* from Java.
+----
+
+`html` is the page:
+
+[source,html]
+----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="generator" content="Asciidoctor ">
+ <title>Hello</title>
+</head>
+<body class="article">
+ <div id="header">
+ <h1>Hello</h1>
+ </div>
+ <div id="content">
+ <div class="paragraph">
+ <p>Hello <strong>AsciiDoc</strong> from Java.</p>
+ </div>
+ </div>
+ <div id="footer">
+  <div id="footer-text">
+  </div>
+ </div>
+</body>
+</html>
+----
+
+TIP: The `Document` instance is thread safe and can be reused across threads, and so is the parser. A renderer is not: the HTML renderer keeps its output, so create one per rendering; the Markdown renderer starts from an empty output at each `visit`, so one instance renders documents one after the other in one thread.
+
+The same document renders to Markdown with `GithubFlavoredMarkdownRenderer` in place of the HTML renderer, see xref:asciidoc-java-markdown.adoc[Markdown renderer].
+
+== Where it is used
+
+* The `minisite` goal of the Maven plugin renders the pages with this parser instead of AsciidoctorJ when `yupiik.minisite.preferYupiikAsciidoc` is `true`; the `yupiik-tools-cli` minisite command does the same with `--useYupiikAsciidoc`.
+* The `asciidoc` goal of the Maven plugin renders one document to `output` and selects its backend with `yupiik.asciidoc.renderer`: case-insensitive `html`/`asciidoctor`, `shower`, `markdown`/`md`, or `pdf`; fully qualified custom visitor class names remain supported.
+See xref:asciidoc-java-html.adoc#_configuration_options[HTML renderer options], xref:asciidoc-java-html.adoc#_slides[Slides], and xref:asciidoc-java-pdf.adoc#_maven_plugin_usage[PDF plugin execution and shared parameter mapping].
+* Any Java application that embeds the module, as in the quick start above.
+
+== Compatibility
+
+Asciidoctor is the reference: when the parser or a renderer reads a construct, the result is meant to be what Asciidoctor gives for the same input, and the expected outputs of the tests are written from it.
+The HTML renderer writes the markup Asciidoctor's stylesheet expects, so that stylesheet applies to the output without changes, but byte-for-byte equality with Asciidoctor is not a goal.
+
+IMPORTANT: The AsciiDoc syntax is not 100% implemented yet. xref:asciidoc-java-syntax.adoc[Supported syntax] lists what the parser reads and the known differences from Asciidoctor. If you miss a construct, open an issue or a pull request on the bugtracker.

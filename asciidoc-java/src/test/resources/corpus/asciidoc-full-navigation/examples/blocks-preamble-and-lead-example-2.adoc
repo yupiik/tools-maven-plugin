@@ -1,0 +1,6 @@
+== Section title
+
+This is a regular paragraph.
+
+[.lead]
+This is a paragraph styled as a lead paragraph.

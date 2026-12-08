@@ -1,0 +1,169 @@
+= Offline parser conformance and API harness
+:description: Running compatibility tests, reviewing reference comparisons and understanding their limits.
+
+The parser tests separate Java API compatibility, fixture integrity and comparison with independent AsciiDoc processors.
+Passing one lane does not imply complete AsciiDoc support or complete website compatibility.
+The ordinary tests require no Ruby or Python process, network access, site generator or browser.
+Offline Maven invocations still need their build dependencies cached.
+
+== Choosing the syntax contract
+
+`new Parser()` selects BROAD, preserving supported mixed Markdown and Java-specific syntax extensions.
+Use `Parser.Configuration.setSyntaxProfile(Parser.SyntaxProfile.ASCIIDOCTOR)` for native AsciiDoc; the stock MiniSite Java adapter makes that selection explicitly.
+See xref:asciidoc-java-syntax.adoc#_syntax_profiles[Syntax profiles] for an executable configuration example and the dollar/passthrough distinction.
+Neither profile changes include security or establishes complete processor parity.
+The HTML renderer targets Asciidoctor HTML5, not a separate Python XHTML backend.
+
+== Test lanes
+
+[cols="1,3,2",options="header"]
+|===
+|Lane |What it checks |What it does not establish
+|Java API and behavior |Public parse/header/body dispatch, resolver authority, reader ownership, source callbacks, reusable sessions, manual models and renderer/decorator behavior |Every possible subclass or extension combination
+|Compiled release clients |Clients compiled against the pinned release JAR execute against current library classes in an isolated loader |Compatibility with every release, optional backend or third-party binary
+|Fixture integrity |Source/output hashes, provenance, processor/profile pins, licenses and blocked-input declarations |Candidate output equality
+|Corpus retention |Selected content and explicitly staged include closures remain available |Complete upstream documentation or site equivalence
+|Optional reference replay |The installed pinned processor reproduces captured output and diagnostics |Java candidate conformance
+|Optional comparison report |Actual/expected output and a disposition for each fixture |A passing parity verdict merely because the report was written
+|Optional strict comparison |Every selected ready fixture matches and no selected fixture is blocked |Browser layout, assets, PDF fidelity or all AsciiDoc syntax
+|===
+
+Compiled-client tests deliberately use release `1.3.0`, not every published release.
+Maven stages that artifact during `generate-test-resources`; direct JUnit invocation must supply `-Dasciidoc.compatibility.releaseJar=/path/to/asciidoc-java-1.3.0.jar` when the default staged path is unavailable.
+The tests never compile the old client against the candidate library as a substitute.
+API-surface checks also compare declarations with the captured baseline, with explicit exceptions for approved removals rather than a regenerated baseline.
+See xref:asciidoc-java.adoc#_parser_package_layout[Parser package layout] for migration guidance and removed hooks.
+
+== Running the lanes
+
+Build the reactor with JDK 21 or newer: the regex dependency compiles a Java 21 multi-release JAR overlay, even though the parser and base regex classes target Java 17.
+Run from the repository root with the usual dependencies already cached:
+
+[source,bash]
+----
+mvn -o -pl asciidoc-java -am test -Dskip.installnodenpm
+----
+
+To select the compatibility and conformance families only:
+
+[source,bash]
+----
+mvn -o -pl asciidoc-java -am test \
+  '-Dtest=io.yupiik.asciidoc.compatibility.baseline.*Test,io.yupiik.asciidoc.conformance.**.*Test' \
+  -Dsurefire.failIfNoSpecifiedTests=false -Dskip.installnodenpm
+----
+
+The reference lanes use Ruby Asciidoctor 2.0.26.
+Add `-Dasciidoc.ruby=true` to request replay through an already installed pinned processor, or set `-Dasciidoc.ruby.command=/path/to/ruby` to select its executable.
+An absent executable/gem or wrong version fails a requested replay; the tests do not install host tools.
+
+Add `-Dasciidoc.conformance=report` to write the candidate comparison without treating every recorded difference as a default-test failure.
+Use `-Dasciidoc.conformance=strict` to enforce all selected comparisons, including blocked-input failures.
+Unknown lane values are errors.
+No additional POM profile is required for these flags.
+
+Reports under `asciidoc-java/target/conformance/oracle/` contain `report.tsv` and separate actual/expected fragments.
+Statuses are `MATCH`, `DIFFERENT`, `UNSUPPORTED` (candidate exception) and `BLOCKED` (unstaged input).
+The exact comparator normalizes only CRLF and fragment-edge whitespace; meaningful code and inline whitespace remains significant.
+`-Dasciidoc.structure=report` additionally writes a serialized-tree comparison under `target/conformance/structure/`.
+That comparator retains hierarchy, wrappers, classes, IDs, attributes and code whitespace; markup requiring HTML5 tree repair is unsupported rather than repaired into a match.
+Neither comparator claims visual equivalence.
+
+The independent full-navigation report requires a fresh explicit output directory and candidate label:
+
+[source,bash]
+----
+mvn -o -pl asciidoc-java -am test \
+  -Dtest=FullNavigationCandidateReportTest \
+  -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dasciidoc.fullNavigation=report \
+  -Dasciidoc.fullNavigation.output="$PWD/asciidoc-java/target/navigation-review" \
+  -Dasciidoc.fullNavigation.candidateLabel=current-working-tree
+----
+
+Use `strict` instead of `report` to enforce its comparisons, and `-Dasciidoc.fullNavigation.ruby=true` with `FullNavigationCorpusTest` for its separate reference replay.
+The report refuses to overwrite an existing output directory.
+The manually dispatched `asciidoc-conformance.yml` workflow installs the pinned Ruby processor, replays the reference lanes and retains reports and diagnostics even on failure.
+It neither reacquires the documentation nor provisions the separate Python runtime.
+
+NOTE: Parser-only tests require no Node.js or browser tooling; a full offline reactor also needs the existing MiniSite frontend assets prepared, since `clean` removes generated frontend output.
+
+== Fixture provenance and generated inputs
+
+Lane-local `manifest.properties` files under `asciidoc-java/src/test/resources` record stable fixture IDs, origin/revision, source ranges, licenses, generated-input status and hashes.
+Independent `golden/<id>.oracle.properties` files record the actual processor/profile and source/output/runner digests.
+The fixture loader validates these contracts before comparison.
+Upstream bytes, including meaningful non-ASCII text, retain their licenses and are not rewritten to make the candidate pass.
+
+The corpus contains authored probes, pinned Tools/Fusion/Quarkus sources, staged include closures and selected language-documentation snippets.
+A complete source file is not necessarily a complete render: generated partials, filtered properties and project preactions can be required.
+Historical blocked rows remain blocked in their original manifests even when a separate supplement supplies an independently captured closure.
+A missing optional include does not prove complete source coverage.
+The full-navigation acquisition also distinguishes self-contained snippets from contextual displays and embedded-HTML evidence that cannot be reconstructed faithfully.
+Its latest-URL snapshots are content-addressed, not immutable repository revisions.
+Consult the resource-family README and manifest for exact pins, attribution, selection and blocked scopes.
+
+Missing inputs must not be replaced with empty content, guessed generated text, candidate output or newly optional includes.
+Blocked fixtures have no golden and cannot be rendered as an oracle.
+Fixture acquisition and ordinary tests do not execute project preactions or complete site builds.
+
+== Acquiring and maintaining reference output
+
+`conformance/reference/acquire-corpus.rb` is a development-only acquisition tool, never a default-test step.
+It retrieves pinned public sources only when explicitly invoked and refuses to overwrite an existing manifest.
+Use a new review resources root:
+
+[source,bash]
+----
+ruby asciidoc-java/src/test/resources/conformance/reference/acquire-corpus.rb \
+  --capture /explicit/review/resources-root /path/to/tools /path/to/fusion
+----
+
+`conformance/reference/capture.rb` captures through the installed pinned Ruby processor, not the Java candidate.
+Review output and provenance before deliberately copying approved artifacts into the fixture tree:
+
+[source,bash]
+----
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --capture asciidoc-java/src/test/resources/conformance/reference/manifest.properties /explicit/review/golden
+
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --verify asciidoc-java/src/test/resources/conformance/reference/manifest.properties \
+  asciidoc-java/src/test/resources/conformance/reference/golden
+----
+
+`--verify` checks saved HTML and provenance without modifying them.
+`--refresh-provenance` independently reconverts and requires byte-identical HTML before updating provenance only; it refuses changed reference output.
+Ready cases in this lane are self-contained and use Ruby SECURE mode, without external includes or untrusted extensions.
+
+== Independent dialects and supported boundaries
+
+`conformance/python` retains separate AsciiDoc.py 10.2.1 and Ruby Asciidoctor 2.0.26 captures with explicit runtime, mode, safety and output-profile provenance.
+Its include-capable SAFE captures are not interchangeable with the SECURE fragment lane.
+Default Java tests validate integrity without launching either processor; opt-in replay verifies the supplied runtime and captured diagnostics as well as output.
+See that resource family's README for exact replay commands and runtime requirements.
+A reproduced reference failure or exit-zero capture with diagnostics is not a candidate parity pass.
+Differences in counters, missing-attribute handling, passthroughs and include behavior must be assessed as narrow contracts, not evidence for a blanket Python mode.
+
+The parser's public model is a compatibility boundary rather than a lossless copy of a reference processor's tree.
+Parsed description lists retain ordered lexical groups behind their lawful map projection; generic map copies lose that private sequence, while manual maps retain ordinary singleton-entry behavior.
+Inline groups and some table-cell groups also use `Paragraph` nodes and option conventions that custom visitors must respect.
+Source-aware provenance is intentionally lost by generic map copies; it is not exposed as synthetic user attributes.
+
+Ordered substitutions, passthrough barriers, attribute side effects, deferred fields and block boundaries have focused regression tests.
+Those tests cover their actual source/model scopes, not arbitrary substitution families or extension-defined content models.
+Registration recognizers are pure lookahead after preprocessing; see xref:asciidoc-java-extensions.adoc[Parser extensions] for lifetime and origin-ownership rules.
+Passing a regression family does not certify every upstream issue, every malformed input or every publishing environment.
+
+== Publishing and performance validation
+
+Source acquisition, reference conversion, candidate fragment comparison, full-site generation and browser validation are separate gates.
+Complete-site checks must include actual generated inputs, navigation, search, assets and theme scripts; PDF output needs its own backend/layout validation.
+External asset availability and processor safe modes do not replace filesystem/network isolation for untrusted input.
+No fragment or API report alone establishes these properties.
+
+The optional `parser-benchmarks` profile adds JMH to test compilation only, not to the library's runtime dependencies.
+See `asciidoc-java/src/jmh/README.adoc` for workloads and commands covering construction, header reading, parsing, rendering, includes and source tracking.
+Compare baseline and candidate on the same JDK without competing builds, retaining allocation data, fork settings and artifact digests alongside raw measurements.
+Do not use noisy timing ratios as unit-test thresholds or infer performance parity from passing correctness tests.
+Run-specific checkpoints, test counts, local paths and raw benchmark results belong in engineering evidence, not this usage guide.

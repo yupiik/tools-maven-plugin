@@ -1,0 +1,4 @@
+= Document Title
+:license-url: https://mit-license.org
+:license-title: MIT
+:docinfo: shared

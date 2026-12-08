@@ -18,6 +18,7 @@ package io.yupiik.asciidoc.parser.internal;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * The character scans of the parser over one line of text: whether a backslash escapes a character, where an inline
@@ -27,6 +28,97 @@ import java.util.List;
  * renderer. The methods are instance methods so an extension can override a rule.
  */
 public class TextScanner {
+    /**
+     * Recognizes a block title on the raw line, before trimming or attribute substitution.
+     * The dot must be in column one and followed by a non-blank, non-dot character.
+     * Callers must still exclude first list-item text and verbatim contexts.
+     *
+     * @param line the raw line.
+     * @return whether the line has a block-title prefix, such as {@code .pom.xml}.
+     */
+    public boolean isBlockTitle(final String line) {
+        return line.length() > 1 && line.charAt(0) == '.' && line.charAt(1) != '.' && line.charAt(1) > ' ';
+    }
+
+    /** Checks the outer brackets of a metadata candidate after the caller applies its whitespace rules. */
+    public boolean isBlockMetadataCandidate(final String line) {
+        // A line such as [[id]] https://example.org/[label] starts with an inline anchor, not metadata.
+        return line.startsWith("[") && line.endsWith("]") && (!line.startsWith("[[") || line.endsWith("]]"));
+    }
+
+    /**
+     * Recognizes a single block attribute list in column one, allowing trailing ASCII trim characters only.
+     * Anchors ({@code [[id]]}), adjacent inline lists ({@code [a]b[c]}) and Markdown links are not attribute lists.
+     * Quoted and escaped closing brackets in attribute values do not close the list.
+     * This is a lexical probe, not an attribute parser or a decision about block context.
+     *
+     * @param line the raw line, not {@link String#strip() stripped}.
+     * @return whether the entire line is one block attribute list.
+     */
+    public boolean isBlockAttributeLine(final String line) {
+        if (line.length() < 2 || line.charAt(0) != '[' || line.charAt(1) == '[') {
+            return false;
+        }
+        char quote = 0;
+        for (int i = 1; i < line.length(); i++) {
+            final char c = line.charAt(i);
+            if (c == '\\') {
+                i++;
+            } else if (quote != 0) {
+                if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == ']') {
+                for (int end = i + 1; end < line.length(); end++) {
+                    if (line.charAt(end) > ' ') {
+                        return false;
+                    }
+                }
+                return true;
+            } else if (c == '[' || c == '\n' || c == '\r') {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Finds a legacy attribute-reference candidate without retrying every brace of an unterminated run.
+     * A name may contain anything except a space or a closing brace; validity and escapes belong to the caller.
+     *
+     * @param value the text to scan.
+     * @param from the first offset to examine.
+     * @return the candidate's half-open range, or {@code null}.
+     */
+    public AttributeReference nextAttributeReference(final String value, final int from) {
+        int start = value.indexOf('{', from);
+        while (start >= 0) {
+            int end = start + 1;
+            while (end < value.length() && value.charAt(end) != ' ' && value.charAt(end) != '}') {
+                end++;
+            }
+            if (end == value.length()) {
+                return null;
+            }
+            if (end > start + 1 && value.charAt(end) == '}') {
+                return new AttributeReference(start, end + 1);
+            }
+            start = value.indexOf('{', end + 1);
+        }
+        return null;
+    }
+
+    /**
+     * A lexical attribute reference, including its opening and closing braces.
+     *
+     * @param start index of the opening brace.
+     * @param end index after the closing brace.
+     */
+    public record AttributeReference(int start, int end) {
+    }
+
     // -- escapes
 
     /**
@@ -98,6 +190,11 @@ public class TextScanner {
      * @return the index of the closing mark, or -1 when the pair does not open or never closes.
      */
     public int constrainedEnd(final String line, final int open, final char mark) {
+        return constrainedEnd(line, open, mark, offset -> isWordCharacter(line.charAt(offset)));
+    }
+
+    /** Scan with the owning grammar's token-aware word boundaries (opaque source is not a word). */
+    public int constrainedEnd(final String line, final int open, final char mark, final IntPredicate wordAt) {
         if (open > 0 && !opensConstrainedPair(line.charAt(open - 1))) {
             return -1;
         }
@@ -108,7 +205,7 @@ public class TextScanner {
             if (line.charAt(end - 1) == ' ') {
                 continue;
             }
-            if (end + 1 < line.length() && isWordCharacter(line.charAt(end + 1))) {
+            if (end + 1 < line.length() && wordAt.test(end + 1)) {
                 continue;
             }
             return end;
@@ -192,20 +289,109 @@ public class TextScanner {
             signs++;
         }
         for (; signs > 1; signs--) {
-            final int end = line.indexOf(signs == 3 ? "+++" : "++", start + signs);
-            if (end >= 0 && end + signs <= limit) {
-                return new InlinePassthrough(start, signs, end + signs);
+            for (int end = start + signs; end + signs <= limit; end++) {
+                if (line.startsWith(signs == 3 ? "+++" : "++", end)) {
+                    return new InlinePassthrough(start, signs, end + signs);
+                }
             }
         }
         if ((start > 0 && !opensPassthrough(line.charAt(start - 1))) || start + 1 >= limit || Character.isWhitespace(line.charAt(start + 1))) {
             return null;
         }
-        for (int end = line.indexOf('+', start + 2); end > 0 && end < limit; end = line.indexOf('+', end + 1)) {
-            if (!Character.isWhitespace(line.charAt(end - 1)) && (end + 1 >= line.length() || !isWordCharacter(line.charAt(end + 1)))) {
+        for (int end = start + 2; end < limit; end++) {
+            if (line.charAt(end) == '+' && !Character.isWhitespace(line.charAt(end - 1)) && (end + 1 >= line.length() || !isWordCharacter(line.charAt(end + 1)))) {
                 return new InlinePassthrough(start, 1, end + 1);
             }
         }
         return null;
+    }
+
+    /**
+     * Creates a line-local matcher for repeated probes, with lazily indexed closing candidates.
+     * Subclasses retain dispatch through {@link #passthroughAt(String, int, int)}, including its protected hooks.
+     * The matcher is owned by one scan, not cached on this scanner.
+     *
+     * @param line the text being scanned.
+     * @return a matcher whose probes have the same semantics as {@code passthroughAt}.
+     */
+    public PassthroughMatcher passthroughMatcher(final String line) {
+        return new PassthroughMatcher(line, 0, line.length());
+    }
+
+    /** Line-local closing candidates; no parser state or attribute resolution. */
+    public final class PassthroughMatcher {
+        private final String line;
+        private final int from;
+        private final int to;
+        private int[] singles;
+        private int[] doubles;
+        private int[] triples;
+
+        private PassthroughMatcher(final String line, final int from, final int to) {
+            this.line = line;
+            this.from = from;
+            this.to = to;
+        }
+
+        /**
+         * @param start index of the opening plus.
+         * @param limit exclusive bound for the complete passthrough.
+         * @return the same range as {@link TextScanner#passthroughAt(String, int, int)}.
+         */
+        public InlinePassthrough at(final int start, final int limit) {
+            if (TextScanner.this.getClass() != TextScanner.class) {
+                return passthroughAt(line, start, limit);
+            }
+            if (isEscaped(line, start)) {
+                return null;
+            }
+            if (singles == null) {
+                index();
+            }
+            int signs = 1;
+            while (signs < 3 && start + signs < limit && line.charAt(start + signs) == '+') {
+                signs++;
+            }
+            for (; signs > 1; signs--) {
+                final int end = (signs == 3 ? triples : doubles)[start + signs - from];
+                if (end + signs <= limit) {
+                    return new InlinePassthrough(start, signs, end + signs);
+                }
+            }
+            if ((start > 0 && !opensPassthrough(line.charAt(start - 1))) || start + 1 >= limit ||
+                    Character.isWhitespace(line.charAt(start + 1))) {
+                return null;
+            }
+            final int end = singles[start + 2 - from];
+            return end < limit ? new InlinePassthrough(start, 1, end + 1) : null;
+        }
+
+        private void index() {
+            final int length = to - from;
+            singles = new int[length + 1];
+            doubles = new int[length + 1];
+            triples = new int[length + 1];
+            int single = to;
+            int two = to;
+            int three = to;
+            for (int i = to; i >= from; i--) {
+                if (i < to && line.charAt(i) == '+') {
+                    if (i > 0 && !Character.isWhitespace(line.charAt(i - 1)) &&
+                            (i + 1 == line.length() || !isWordCharacter(line.charAt(i + 1)))) {
+                        single = i;
+                    }
+                    if (i + 1 < to && line.charAt(i + 1) == '+') {
+                        two = i;
+                        if (i + 2 < to && line.charAt(i + 2) == '+') {
+                            three = i;
+                        }
+                    }
+                }
+                singles[i - from] = single;
+                doubles[i - from] = two;
+                triples[i - from] = three;
+            }
+        }
     }
 
     /**
@@ -226,13 +412,22 @@ public class TextScanner {
      * @return the passthroughs of the code span content, in order, the opening one first when there is one.
      */
     public List<InlinePassthrough> passthroughs(final String line, final int from, final int to, final InlinePassthrough opening) {
+        // InlineParser also calls this for individual code spans: do not index the whole line for each span.
+        return passthroughs(line, from, to, opening, new PassthroughMatcher(line, from, to));
+    }
+
+    private List<InlinePassthrough> passthroughs(final String line, final int from, final int to,
+                                               final InlinePassthrough opening, final PassthroughMatcher matcher) {
         List<InlinePassthrough> found = null;
         if (opening != null) {
             found = new ArrayList<>(2);
             found.add(opening);
         }
-        for (int i = line.indexOf('+', opening == null ? from : opening.end()); i >= 0 && i < to; i = line.indexOf('+', i + 1)) {
-            final var passthrough = passthroughAt(line, i, to);
+        for (int i = opening == null ? from : opening.end(); i < to; i++) {
+            if (line.charAt(i) != '+') {
+                continue;
+            }
+            final var passthrough = matcher.at(i, to);
             if (passthrough == null) {
                 continue;
             }
@@ -255,13 +450,17 @@ public class TextScanner {
             return null;
         }
         BitSet indices = null;
+        final var matcher = passthroughMatcher(line);
         for (int open = line.indexOf('`'); open >= 0; ) {
-            final var opening = openingPassthrough(line, open);
+            final var opening = getClass() != TextScanner.class ? openingPassthrough(line, open) :
+                    (open + 1 < line.length() && line.charAt(open + 1) == '+' ? matcher.at(open + 1, line.length()) : null);
             final int close = line.indexOf('`', opening == null ? open + 1 : opening.end());
             if (close < 0) {
                 break;
             }
-            for (final var passthrough : passthroughs(line, open + 1, close, opening)) {
+            final var spans = getClass() != TextScanner.class ? passthroughs(line, open + 1, close, opening) :
+                    passthroughs(line, open + 1, close, opening, matcher);
+            for (final var passthrough : spans) {
                 if (indices == null) {
                     indices = new BitSet(line.length());
                 }
@@ -283,6 +482,7 @@ public class TextScanner {
      */
     public boolean hasOpenCodeSpan(final String line) {
         boolean open = false;
+        final var matcher = passthroughMatcher(line);
         for (int i = 0; i < line.length(); i++) {
             if (line.charAt(i) != '`') {
                 continue;
@@ -291,7 +491,7 @@ public class TextScanner {
                 continue;
             }
             if (!open && i + 1 < line.length() && line.charAt(i + 1) == '+') { // the passthrough right after the opener is content
-                final var passthrough = passthroughAt(line, i + 1, line.length());
+                final var passthrough = matcher.at(i + 1, line.length());
                 if (passthrough != null) { // the backtick opened the span, so the closure comes after the passthrough
                     open = true;
                     i = passthrough.end() - 1;
@@ -683,15 +883,6 @@ public class TextScanner {
             }
         }
         return true;
-    }
-
-    /**
-     * @param line a line, not stripped.
-     * @return whether the line is a block title such as {@code .Title}: the dot sits in the first column, as in
-     * asciidoctor, so an indented {@code .Title} is text; {@code ...} and the ordered list item {@code . item} are no titles.
-     */
-    public boolean isBlockTitle(final String line) {
-        return line.startsWith(".") && !line.startsWith("..") && !line.startsWith(". ");
     }
 
     /**

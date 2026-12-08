@@ -1,0 +1,46 @@
+= CLI and Maven compatibility acceptance tests
+
+The acceptance tests live in downstream modules and invoke the public AsciiDoc command and goal instead of generating full minisites or slide decks.
+They complement the minisite and slides compatibility tests without duplicating them.
+
+== Run the focused tests
+
+Run from the reactor root, without `clean`:
+
+[source,shell]
+----
+mvn -pl yupiik-tools-cli,yupiik-tools-maven-plugin -am -Dtest=AsciidocCliCompatibilityTest,AsciidocGoalCompatibilityTest -Dsurefire.failIfNoSpecifiedTests=false test
+----
+
+No new dependencies, build configuration, network fixtures, or external executables are required by the tests.
+Maven still needs the project's normal build dependencies available.
+The `-am` option builds the current reactor implementation rather than relying on a previously installed AsciiDoc artifact.
+
+== Covered contracts
+
+[options="header"]
+|===
+|Endpoint |Acceptance behavior
+|CLI command |Loads a real custom `Visitor<String>` by FQCN through the command class loader even with an unrelated thread context class loader; delivers title, author, revision, and document attributes.
+|CLI launcher |Accepts an extension-owned `Path` result only when it equals the configured output, without rewriting the file; rejects a different path and preserves the existing output.
+|CLI watch |Reuses the parser and the supplied resolver across explicit refreshes; logs a failed conversion, preserves the last successful output, and renders a repaired document with global attribute fallback and without stale document attributes.
+|Maven goal |Loads a real HTML renderer subclass through the goal class loader with an unrelated thread context class loader; renders body markup and delivers document metadata.
+|Maven goal |Accepts the configured extension-owned `Path` result and rejects a different path through `MojoExecutionException` without overwriting the successful output.
+|Maven HTML, Shower, and PDF |Use the same custom resolver implementation and the explicitly supplied, separate include and asset roots; resolve real SVG data and produce readable included content.
+|Repeated Maven execution |The same configured goal can render, fail, and recover after source edits without retaining document-only attributes or losing configured global attributes.
+|===
+
+The watch test supplies one `refresh` or `exit` command per input read and edits the source between commands.
+It does not depend on polling delays, sleeps, a browser, a server, or asynchronous file timestamp changes.
+It restores `System.in` and the context class loader after use.
+The scripted input is protected by a JUnit resource lock.
+
+Resolver journals assert construction counts, image requests, and eventual cleanup.
+They intentionally do not prescribe exactly one `close()` call: current HTML rendering can close its resolver during `result()` as well as command or goal cleanup.
+Custom visitors only receive the parsed document through the current no-argument extension contract; the tests do not assume configuration or resolver injection into arbitrary visitors.
+
+== Verification caveat
+
+Concurrent parser and renderer refactoring can temporarily prevent reactor compilation before downstream tests execute.
+A build that fails while compiling core sources or existing tests does not establish an acceptance test failure or success.
+Rerun the focused command once those sources and compiled outputs are consistent.

@@ -1,0 +1,3 @@
+An italic _word_, and an italic _phrase of text_.
+
+Italic c__hara__cter__s__ within a word.

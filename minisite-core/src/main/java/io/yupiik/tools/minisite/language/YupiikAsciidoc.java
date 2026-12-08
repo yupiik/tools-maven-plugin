@@ -36,7 +36,10 @@ public class YupiikAsciidoc implements Asciidoc {
                 Map.of();
         final Map<String, String> userOptions = configuration.getAttributes() != null ?
                 configuration.getAttributes().entrySet().stream()
-                        .map(it -> entry(it.getKey(), String.valueOf(it.getValue())))
+                        // an empty element (e.g. <idprefix />) is injected by Plexus as a null value;
+                        // String.valueOf(null) would leak the literal "null" into the attribute and,
+                        // for idprefix, prefix every heading id with "null" (e.g. id="nullwhat-is-...").
+                        .map(it -> entry(it.getKey(), it.getValue() == null ? "" : String.valueOf(it.getValue())))
                         .collect(toMap(Map.Entry::getKey, Map.Entry::getValue)) :
                 Map.of();
 
@@ -80,7 +83,10 @@ public class YupiikAsciidoc implements Asciidoc {
         }
 
         private Parser getOrCreateParser(final Map<String, String> attributes) { // this is a lightweight instance so no need to cache it normally even if we could
-            return new Parser(attributes == null ? Map.of() : attributes);
+            // MiniSite consumes Asciidoctor-authored content, not the general parser's hybrid syntax.
+            return new Parser(new Parser.Configuration()
+                    .setGlobalAttributes(attributes == null ? Map.of() : attributes)
+                    .setSyntaxProfile(Parser.SyntaxProfile.ASCIIDOCTOR));
         }
     }
 }

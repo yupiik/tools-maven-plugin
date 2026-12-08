@@ -1,0 +1,3 @@
+ifeval::[1 + 1 == 2]
+kept
+endif::[]

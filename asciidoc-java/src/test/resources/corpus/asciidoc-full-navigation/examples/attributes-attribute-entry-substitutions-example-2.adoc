@@ -1,0 +1,1 @@
+:app-name: pass:quotes[MyApp^2^]

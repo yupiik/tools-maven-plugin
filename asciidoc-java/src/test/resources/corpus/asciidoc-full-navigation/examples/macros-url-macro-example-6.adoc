@@ -1,0 +1,1 @@
+Chat with other AsciiDoc users in the https://chat.asciidoc.org[*project chat*^,role=green].

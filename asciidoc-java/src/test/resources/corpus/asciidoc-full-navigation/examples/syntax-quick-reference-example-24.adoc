@@ -1,0 +1,4 @@
+[discrete]
+=== I'm an independent heading!
+
+This paragraph is its sibling, not its child.

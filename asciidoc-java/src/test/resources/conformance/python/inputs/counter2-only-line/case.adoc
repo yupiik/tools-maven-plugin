@@ -1,0 +1,3 @@
+before
+{counter2:n}
+after {counter:n}

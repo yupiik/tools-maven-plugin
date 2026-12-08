@@ -14,11 +14,13 @@
  * under the License.
  */
 package io.yupiik.asciidoc.model;
+import io.yupiik.regex.api.GeneratedPattern;
+import io.yupiik.regex.api.Regex;
+
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static io.yupiik.asciidoc.model.Element.ElementType.CONDITIONAL_BLOCK;
@@ -27,8 +29,8 @@ public record ConditionalBlock(Predicate<Context> evaluator,
                                List<Element> children,
                                List<ConditionalBlock> elseBranches,
                                Map<String, String> options) implements Element {
-    private static final Pattern OR_SEPARATOR = Pattern.compile(",");
-    private static final Pattern AND_SEPARATOR = Pattern.compile("\\+");
+    private static final Regex OR_SEPARATOR = ConditionalBlockPatternsImpl.INSTANCE.orSeparator();
+    private static final Regex AND_SEPARATOR = ConditionalBlockPatternsImpl.INSTANCE.andSeparator();
 
     public ConditionalBlock(final Predicate<Context> evaluator,
                             final List<Element> children,
@@ -54,7 +56,7 @@ public record ConditionalBlock(Predicate<Context> evaluator,
         return context.attribute(attribute) != null;
     }
 
-    private static Stream<String> names(final String attribute, final Pattern separator) {
+    private static Stream<String> names(final String attribute, final Regex separator) {
         return Stream.of(separator.split(attribute, -1)) // negative limit to keep the trailing empty names
                 .map(String::strip);
     }
@@ -84,4 +86,13 @@ public record ConditionalBlock(Predicate<Context> evaluator,
             return evaluator.test(context);
         }
     }
+}
+
+// Package access is required by the generated implementation, not by consumers of the model.
+interface ConditionalBlockPatterns {
+    @GeneratedPattern(",")
+    Regex orSeparator();
+
+    @GeneratedPattern("\\+")
+    Regex andSeparator();
 }

@@ -1,0 +1,3 @@
+ifeval::[<condition>]
+conditional content
+endif::[<condition>]

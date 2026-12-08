@@ -1,0 +1,18 @@
+= Article Title
+:appendix-caption: Exhibit
+:sectnums:
+:toc:
+
+== Section
+
+=== Subsection
+
+[appendix]
+== First Appendix
+
+=== First Subsection
+
+=== Second Subsection
+
+[appendix]
+== Second Appendix

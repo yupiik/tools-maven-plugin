@@ -1,0 +1,9 @@
+[quote,attribution=Author]
+____
+quoted
+____
+
+[quote,attribution="Author"]
+____
+quoted
+____

@@ -1,0 +1,115 @@
+= Parser benchmarks
+
+These opt-in JMH benchmarks add no runtime dependencies to asciidoc-java.
+Run the same compiled benchmark classes against baseline and candidate libraries on the same JDK and machine.
+Do not run measurements while another build or benchmark is running.
+
+[source,bash]
+----
+mvn -pl asciidoc-java -am -Pparser-benchmarks test-compile -DskipTests
+mvn -pl asciidoc-java -Pparser-benchmarks dependency:build-classpath -Dmdep.outputFile=target/benchmark-classpath
+CP="asciidoc-java/target/test-classes:asciidoc-java/target/classes:$(cat asciidoc-java/target/benchmark-classpath)"
+java -cp "$CP" org.openjdk.jmh.Main '.*ParserBenchmark.*' -prof gc -rf json -rff candidate.json
+----
+
+For a baseline, prepend an archive of the unmodified library classes to `CP`.
+Keep the benchmark classes and workloads identical; archive the effective command, JDK version, results, and baseline commit alongside the measurements.
+The returned values are consumed by JMH, preventing dead-code elimination.
+The includes workload is in-memory and deliberately measures parsing, not filesystem/network latency.
+The source-tracking parameter measures the cost of constructing source information even with a no-op listener.
+`ColdParserBenchmark` measures the first conversion in a fresh JMH fork, including parser class initialization but excluding operating-system process/JVM launch time.
+Warm initialization, header-only parsing, parse-only, rendering of a pre-parsed model, and combined conversion are measured independently.
+The unmatched workload exercises failed syntax scans; use `-p scale=1,2,4,8` and inspect scaling before claiming linear behavior.
+Never turn benchmark timings into ordinary unit-test assertions.
+
+== Long-line failed-match scaling
+
+`ScannerScalingBenchmark` supplements the repeated-short-line `unmatched` workload.
+It constructs one increasingly long line of unmatched attribute references, brackets, interleaved formatting delimiters or passthrough openers.
+The `size` parameter counts repetitions of the selected token, not bytes, so compare scaling within each workload rather than comparing absolute sizes between workloads.
+Input construction is outside the measured operation.
+Parsing exceptions are benchmark failures, not successful fast results.
+
+[source,bash]
+----
+java -cp "$CP" org.openjdk.jmh.Main '.*ScannerScalingBenchmark.*' \
+  -p size=256,1024,4096,16384 -prof gc -jvmArgs '-Xms512m -Xmx512m' \
+  -rf json -rff scanner-candidate.json
+----
+
+Use identical fork, warmup, measurement, heap and parameter settings for baseline and candidate.
+Compare `gc.alloc.rate.norm` as well as time per operation, and inspect growth ratios across sizes.
+A smoke run with shortened iterations checks executability only; it is not evidence of stable throughput or linear complexity.
+Keep cold single-shot measurements separate from warm steady-state results.
+
+== Pinned documentation workloads
+
+`DocumentationBenchmark` loads complete, externally staged documentation rather than embedding excerpts in the measured method.
+Compile its harness once against the released 1.3.0 API and run those same benchmark classes against each library version.
+Set `-Dasciidoc.benchmark.inputs=/absolute/staged/root` in both the launcher and fork JVMs.
+The root contains a UTF-8 `benchmarks.properties` file with `<workload>.source`, `<workload>.sha256` and optional `<workload>.attribute.<name>` entries.
+It must define all five annotated workload names: `fusion-configuration`, `fusion-handlebars`, `fusion-tracing`, `quarkus-getting-started` and `tools-quickstart`.
+Use only these defined cases in `-p workload=...`; an arbitrary source name is not an additional supported workload.
+Source paths are relative to that root; attribute values can use `${root}` for staged include directories.
+Retain an independently checked SHA-256 manifest for the complete include closure alongside the source digest checked by setup.
+Input loading, digest validation, initial parsing and initial rendering occur outside the measurements.
+The parse benchmark consumes preloaded physical lines; filesystem include resolution remains part of parsing when an input actually contains includes.
+Rendering uses a previously parsed document, while combined conversion parses again for every operation.
+All three paths must complete during a functional preflight on each version before timing it.
+Successful execution does not imply that different library versions produce equivalent output; retain output digests and semantic differences separately.
+
+Measure the Fusion workloads first on the same candidate before and after the generated-regex experiment, changing no other inputs, harness bytecode or JVM settings between those two runs.
+Only then broaden the final candidate-versus-1.3.0 matrix to Quarkus and Tools workloads.
+Do not silently remove failed workloads or interpret setup failures as performance improvements.
+For remote measurements, stage the SDKMAN runtime, harness, dependencies and inputs together and set the JVM temporary directory inside the authorized benchmark root.
+
+=== Release-only compilation and functional preparation
+
+Compile this new harness separately from the historical harnesses, with JMH 1.37 annotation processing and `--release 17`.
+The compilation classpath must contain the actual published `asciidoc-java:1.3.0` jar and JMH, never candidate classes or an unpublished `baseline.jar`.
+Verify the release jar SHA-256 as `1ae3c5d89c9bd04201f3170b8d6e5fc8a867b0879d3b27e163125a6462038b63` and retain its Maven identity metadata.
+Write class and generated-source output to private directories, not the shared Maven targets.
+Keep the resulting bytecode unchanged for every library version.
+
+[source,bash]
+----
+# Variables below are absolute, verified local paths; this is not a Maven build.
+"$JDK17/bin/javac" --release 17 -cp "$RELEASE_130:$JMH_CORE_137" \
+  -processorpath "$JMH_PROCESSOR_137:$JMH_CORE_137" \
+  -processor org.openjdk.jmh.generators.BenchmarkProcessor \
+  -d "$PRIVATE/classes" -s "$PRIVATE/generated" \
+  asciidoc-java/src/jmh/java/io/yupiik/asciidoc/benchmark/DocumentationBenchmark.java
+----
+
+Keep `META-INF/BenchmarkList` and `META-INF/CompilerHints` with this harness in their own classpath directory.
+JMH reads all metadata resources with `ClassLoader.getResources`; do not concatenate lists into historical harness directories or include duplicate copies of benchmark classes.
+Listing with `org.openjdk.jmh.Main -l` verifies discovery only, not functional execution.
+For functional preparation, directly invoke setup and each of `parse`, `render` and `parseAndRender` ten times for every workload with tracking false and true, in separate release and frozen-checkpoint JVMs on the same compatible JDK.
+Retain exceptions, include-resolution and source-callback counts, output SHA-256 values, and checks that the same preloaded line list remains unchanged.
+Compare output semantically as well as by digest; success is executability, not output parity or performance evidence.
+The source-tracking listener in the timed harness is intentionally a no-op; counting and closure tracing belong only in the untimed driver.
+
+=== Later measurement order and fork properties
+
+Preparation does not authorize running the commands in this section.
+After parent approval, the first pair uses the identical Fusion inputs and parse operation before and after generated regex, with `-p workload=fusion-configuration,fusion-handlebars,fusion-tracing -p sourceTracking=false`.
+Use matching JDKs, dependency/resource payloads, heap, forks, warmup and measurement settings, and interleave paired runs on the same quiet machine.
+Then broaden to tracking false/true and all three operations, and only then compare the final candidate to the real 1.3.0 release across all five workloads.
+
+[source,bash]
+----
+# Future measurements only; CP contains exactly one parser version and the same harness.
+FORK_ARGS="-Xms512m -Xmx512m -Dasciidoc.benchmark.inputs=$INPUT_ROOT -Djava.io.tmpdir=$BENCH_TMP"
+"$JAVA" -Dasciidoc.benchmark.inputs="$INPUT_ROOT" -Djava.io.tmpdir="$BENCH_TMP" \
+  -cp "$CP" org.openjdk.jmh.Main '.*DocumentationBenchmark\.parse$' \
+  -p workload=fusion-configuration,fusion-handlebars,fusion-tracing -p sourceTracking=false \
+  -jvm "$JAVA" -jvmArgs "$FORK_ARGS" -wi 5 -w 1s -i 5 -r 1s -f 3 -prof gc -foe true
+# Later broader selection: '.*DocumentationBenchmark\.(parse|render|parseAndRender)$'
+# with -p workload=fusion-configuration,fusion-handlebars,fusion-tracing,quarkus-getting-started,tools-quickstart
+# and -p sourceTracking=false,true, identically on each compared version.
+----
+
+Passing `-Dasciidoc.benchmark.inputs` only to the launcher is insufficient: JMH fork properties must also be present in `-jvmArgs`.
+Keep source-revision Fusion, filtered website-snapshot Quarkus and pinned-source Tools contracts distinct in provenance.
+Stage full genuine include closures and attribute files under one relocatable root, with licenses and an independent closure manifest; no reverse-engineered HTML or silently omitted optional includes count as success.
+Large upstream corpora and private binary payloads are staged outputs, not committed benchmark sources.

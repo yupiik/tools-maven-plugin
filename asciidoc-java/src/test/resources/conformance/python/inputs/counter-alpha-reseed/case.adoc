@@ -1,0 +1,5 @@
+{counter:letter:A} {counter:letter}
+
+:letter!:
+
+{counter:letter:C}

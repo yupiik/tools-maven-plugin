@@ -1,0 +1,116 @@
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Book Title
+:doctype: book
+
+= Part I
+
+...</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Book Title
+:doctype: book
+
+= Part I
+
+This is the implicit partintro.
+
+== Chapter A</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Book Title
+:doctype: book
+
+= Part I
+
+[partintro]
+This is the implicit partintro.
+
+== Chapter A</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Multi-Part Book with Parts that Have Special Sections
+Author Name &lt;author@example.com&gt;
+:doctype: book
+
+[preface]
+= Book Preface
+
+This is the preface for the whole book.
+
+=== Preface Subsection
+
+Chinchillas rule the world.
+
+= Part 1
+
+This is the introduction to the first part of our mud-encrusted journey.
+
+== Chapter 1
+
+There was mud...
+
+== Chapter 2
+
+Great gobs of mud...
+
+[glossary]
+== Part 1 Glossary
+
+[glossary]
+mud:: wet, cold dirt
+
+= Part 2
+
+[preface]
+== Part 2 Preface
+
+This is a preface just for part 2.
+
+== Chapter 3
+
+The mud had turned to cement...</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[preface]
+== Book Preface
+
+This is the preface for the whole book.
+
+=== Preface Subsection
+
+Chinchillas rule the world.</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Multi-Part Book
+:doctype: book
+
+= Part Title
+
+== Chapter Title
+
+[appendix]
+= Appendix Title</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Multi-Part Book
+:doctype: book
+
+[preface]
+= Book Preface
+
+= Part Title
+
+== Chapter Title</code></pre>
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= Multi-Part Book with Special Sections
+Author Name &lt;author@example.com&gt;
+:doctype: book
+:toc:
+
+[colophon]
+= The Colophon
+
+Text at the beginning of a book describing facts about its production.
+
+= The First Part
+
+== The First Chapter
+
+Chapters can be grouped by preceding them with a level 0 Book Part title.
+
+[appendix]
+= The Appendix
+
+=== Basics
+
+A multipart book can have appendixes, which should be defined at section level 0.
+
+=== Subsections
+
+Subsections of an appendix in a multipart book should start at level 2.</code></pre>

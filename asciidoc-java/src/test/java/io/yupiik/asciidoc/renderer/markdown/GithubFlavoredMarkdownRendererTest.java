@@ -22,6 +22,7 @@ import io.yupiik.asciidoc.model.DescriptionList;
 import io.yupiik.asciidoc.model.Document;
 import io.yupiik.asciidoc.model.Element;
 import io.yupiik.asciidoc.model.LineBreak;
+import io.yupiik.asciidoc.model.Link;
 import io.yupiik.asciidoc.model.Macro;
 import io.yupiik.asciidoc.model.Paragraph;
 import io.yupiik.asciidoc.model.Section;
@@ -29,6 +30,7 @@ import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.parser.Parser;
 import io.yupiik.asciidoc.parser.internal.TextScanner;
 import io.yupiik.asciidoc.parser.resolver.ContentResolver;
+import io.yupiik.asciidoc.parser.substitution.InlineSource;
 import io.yupiik.asciidoc.renderer.UnknownMacro;
 import io.yupiik.asciidoc.renderer.VisitorSibling;
 import org.junit.jupiter.api.Test;
@@ -141,12 +143,12 @@ class GithubFlavoredMarkdownRendererTest {
     }
 
     @Test
-    void styledSpanNextToAMarker() { // a * marker after the span joins its own, and an attribute value sees the word before it
+    void styledSpanNextToAMarker() { // physical spans retain formatting; styles introduced after QUOTES stay literal
         final var document = new Parser().parse("**see `x`**_more_ and word{s}", new Parser.ParserContext(null)); // s is not known when parsing
         final var renderer = new GithubFlavoredMarkdownRenderer(new GithubFlavoredMarkdownRenderer.Configuration()
                 .setAttributes(Map.of("s", "**`b` c**")));
         renderer.visit(document);
-        assertEquals("<strong>see `x`</strong>*more* and word<strong>`b` c</strong>\n", renderer.result());
+        assertEquals("<strong>see `x`</strong>*more* and word\\*\\*\\`b\\` c\\*\\*\n", renderer.result());
         assertEquals("<strong>see `x`</strong>**more `y`**\n", md("**see `x`***more `y`*")); // a span after the span
     }
 
@@ -696,7 +698,9 @@ class GithubFlavoredMarkdownRendererTest {
         assertEquals("""
                         ## Key features
 
-                        The Quarkus Security framework provides built-in mechanisms. You can also use other [authentication mechanisms](security-authentication-mechanisms.md#other-supported-authentication-mechanisms), such as OpenID Connect (OIDC) and WebAuthn. Authentication mechanisms depend on [identity providers](security-identity-providers.md).
+                        The Quarkus Security framework provides built-in mechanisms.
+                        You can also use other [authentication mechanisms](security-authentication-mechanisms.md#other-supported-authentication-mechanisms), such as OpenID Connect (OIDC) and WebAuthn.
+                        Authentication mechanisms depend on [identity providers](security-identity-providers.md).
 
                         First line\\
                         last line.
@@ -705,10 +709,13 @@ class GithubFlavoredMarkdownRendererTest {
         assertEquals("""
                         ## Key features
 
-                        The Quarkus Security framework provides built-in mechanisms. You can also use other [authentication mechanisms](security-authentication-mechanisms.md#other-supported-authentication-mechanisms), such as OpenID Connect (OIDC). Authentication mechanisms depend on [identity providers](security-identity-providers.md).
+                        The Quarkus Security framework provides built-in mechanisms.
+                        You can also use other [authentication mechanisms](security-authentication-mechanisms.md#other-supported-authentication-mechanisms), such as OpenID Connect (OIDC).
+                        Authentication mechanisms depend on [identity providers](security-identity-providers.md).
 
                         First line\\
-                        conditional line last line.
+                        conditional line
+                        last line.
                         """,
                 md(document, Map.of("no-webauthn-authentication", "", "foo", "")));
     }
@@ -736,7 +743,9 @@ class GithubFlavoredMarkdownRendererTest {
                 endif::[]
                 """;
         assertEquals("""
-                        - To introspect the tokens remotely, you can use `quarkus-oidc` or `quarkus-elytron-security-oauth2` for verifying the opaque tokens.
+                        - To introspect the tokens remotely, you can use `quarkus-oidc`
+                        or `quarkus-elytron-security-oauth2`
+                        for verifying the opaque tokens.
                         - item
 
                           second paragraph
@@ -745,8 +754,10 @@ class GithubFlavoredMarkdownRendererTest {
                         """,
                 md(document));
         assertEquals("""
-                        - To introspect the tokens remotely, you can use `quarkus-oidc` for verifying the opaque tokens.
-                        - item conditional line
+                        - To introspect the tokens remotely, you can use `quarkus-oidc`
+                        for verifying the opaque tokens.
+                        - item
+                        conditional line
 
                           second paragraph
 
@@ -797,12 +808,14 @@ class GithubFlavoredMarkdownRendererTest {
                 ====
                 """;
         assertEquals("""
-                        | Bearer access token | [OIDC Bearer token authentication](security-oidc-bearer-token-authentication.md), [JWT](security-jwt.md) , [OAuth2](security-oauth2.md) |
+                        | Bearer access token | [OIDC Bearer token authentication](security-oidc-bearer-token-authentication.md), [JWT](security-jwt.md)<br>, [OAuth2](security-oauth2.md) |
                         | --- | --- |
                         | `quarkus.jlink.enabled`<br><br>Whether `jlink` image generation is enabled.<br><br>Environment variable: `QUARKUS_JLINK_ENABLED` | boolean |
 
                         > [!NOTE]
-                        > First line conditional line last line.
+                        > First line
+                        > conditional line
+                        > last line.
                         >
                         > Second paragraph.
                         """,
@@ -813,7 +826,8 @@ class GithubFlavoredMarkdownRendererTest {
                         | `quarkus.jlink.enabled`<br><br>Whether `jlink` image generation is enabled.<br><br>Environment variable: `QUARKUS_JLINK_ENABLED` | boolean |
 
                         > [!NOTE]
-                        > First line last line.
+                        > First line
+                        > last line.
                         >
                         > Second paragraph.
                         """,
@@ -875,7 +889,8 @@ class GithubFlavoredMarkdownRendererTest {
                         > Third para.
 
                         First line\\
-                        **bold** line cond
+                        **bold** line
+                        cond
 
                         Next paragraph.
                         """,
@@ -921,19 +936,27 @@ class GithubFlavoredMarkdownRendererTest {
                 endif::[]
                 last line
                 """;
-        final var lines = "The connector converts incoming messages into `Message<T>` instances. `T` depends on the content type." +
-                " This enables exact assertions with `isEqualTo()` instead of fuzzy matching, and **bold** text," +
-                " see [the site](https://example.com) and [other](other.md) pages.\n\n";
+        final var lines = "The connector converts incoming messages into `Message<T>` instances.\n`T` depends on the content type." +
+                "\nThis enables exact assertions with `isEqualTo()`\ninstead of fuzzy matching, and **bold**\ntext," +
+                " see [the site](https://example.com)\nand [other](other.md)\npages.\n\n";
         assertEquals(lines + """
-                        - item line a `code` after.
+                        - item
+                        line a
+                        `code`
+                        after.
 
-                        first line conditional line last line
+                        first line
+                        conditional line
+                        last line
                         """,
                 md(document, Map.of("foo", "")));
         assertEquals(lines + """
-                        - item after.
+                        - item
+                        after.
 
-                        first line `other` line last line
+                        first line
+                        `other` line
+                        last line
                         """,
                 md(document));
     }
@@ -1030,21 +1053,33 @@ class GithubFlavoredMarkdownRendererTest {
 
                         last line.
 
-                        first line cond line last line.
+                        first line
+                        cond line
+                        last line.
 
-                        first line cond line last line.
+                        first line
+                        cond line
+                        last line.
 
-                        first `code` cond last.
+                        first `code`
+                        cond
+                        last.
 
-                        first `code`.
+                        first
+                        `code`.
 
-                        before x after.
+                        before
+                        x
+                        after.
 
-                        foo `x` bar.
+                        foo `x`
+                         bar.
 
-                        start `end`.
+                        start
+                        `end`.
 
-                        a b
+                        a
+                        b
 
                         ```
                         code
@@ -1056,11 +1091,13 @@ class GithubFlavoredMarkdownRendererTest {
                         code
                         ```
 
-                        d e.
+                        d
+                        e.
                         """,
                 md(document, Map.of("foo", "")));
         assertEquals("""
-                        first line last line.
+                        first line
+                        last line.
 
                         first line
 
@@ -1070,19 +1107,25 @@ class GithubFlavoredMarkdownRendererTest {
 
                         last line.
 
-                        first line last line.
+                        first line
+                        last line.
 
-                        first `code` last.
+                        first `code`
+                        last.
 
-                        first `code`.
+                        first
+                        `code`.
 
-                        before after.
+                        before
+                        after.
 
                         foo `x`
 
-                        start `end`.
+                        start
+                        `end`.
 
-                        a c.
+                        a
+                        c.
 
                         e.
                         """,
@@ -1257,8 +1300,8 @@ class GithubFlavoredMarkdownRendererTest {
     @Test
     void bibliographyItemWithOnlyAnAnchorAndALink() { // the shape of a quarkus.io blog post, which threw
         assertEquals("""
-                - <a id="jd"></a> [Jakarta Data specification](https://jakarta.ee/specifications/data/)
-                - <a id="ee"></a> [Jakarta EE](https://jakarta.ee/)
+                - <a id="jd"></a>\\[jd\\] [Jakarta Data specification](https://jakarta.ee/specifications/data/)
+                - <a id="ee"></a>\\[ee\\] [Jakarta EE](https://jakarta.ee/)
                 """, md("""
                 [bibliography]
                 * [[[jd]]] https://jakarta.ee/specifications/data/[Jakarta Data specification]
@@ -1293,7 +1336,8 @@ class GithubFlavoredMarkdownRendererTest {
     void paragraphsOfADelimitedAdmonitionStayApart() {
         assertEquals("""
                         > [!NOTE]
-                        > line one line two
+                        > line one
+                        > line two
                         >
                         > Some paragraph with **bold**
                         """,
@@ -1595,7 +1639,7 @@ class GithubFlavoredMarkdownRendererTest {
     }
 
     @Test
-    void visitBodyAloneReadsTheConfigurationAttributes() { // without visit(Document) there is no document attribute to read
+    void visitBodyAloneReadsConfigurationAndPreservesParsedImageAttributes() {
         final var body = new Parser().parse("""
                 = Doc
                 :imagesdir: ignored
@@ -1607,7 +1651,8 @@ class GithubFlavoredMarkdownRendererTest {
         final var renderer = new GithubFlavoredMarkdownRenderer(new GithubFlavoredMarkdownRenderer.Configuration()
                 .setAttributes(Map.of("imagesdir", "img", "relfilesuffix", "/")));
         renderer.visitBody(body);
-        assertEquals("![logo](img/logo.png)\n\nSee [the other page](other/) [^1].\n\n[^1]: A note.\n", renderer.result());
+        // Effective image attributes survive body-only rendering; unrelated settings still come from configuration.
+        assertEquals("![logo](ignored/logo.png)\n\nSee [the other page](other/) [^1].\n\n[^1]: A note.\n", renderer.result());
     }
 
     @Test
@@ -2275,10 +2320,33 @@ class GithubFlavoredMarkdownRendererTest {
     }
 
     @Test
-    void urlFollowedByTextInBackticksIsCode() { // rest-data-panache.adoc, the span was dropped
+    void urlFollowedByTextInBackticksIsCode() { // rest-data-panache.adoc
         assertEquals("Calling `http://localhost:8080/people?name=Peter Peterson` would return:\n",
                 md("Calling `http://localhost:8080/people?name=Peter Peterson` would return:"));
     }
+    @Test
+    void bareUrlsAmidCodeTextStayLiteralButProseUrlsStillLink() {
+        assertEquals("Run `curl https://example.org/a https://example.org/b now`, then visit <https://example.org/help>.\n",
+                md("Run `curl https://example.org/a https://example.org/b now`, then visit https://example.org/help."));
+    }
+
+    @Test
+    void quotedCodeDistinguishesBareUrlsFromExplicitLabelsMatchingTheirTargets() {
+        final var url = "https://example.org";
+        final var renderer = new GithubFlavoredMarkdownRenderer();
+        renderer.visitBody(new Body(List.of(new Paragraph(List.of(
+                new Text(List.of(), "Value ", Map.of()),
+                new Paragraph(List.of(
+                        new Text(List.of(), "prefix ", Map.of()),
+                        new Link(url, new Text(List.of(), url, Map.of("nowrap", "true")), Map.of()),
+                        new Text(List.of(), " and ", Map.of()),
+                        new Link(url, url, Map.of()),
+                        new Text(List.of(), " suffix", Map.of())), Map.of(InlineSource.QUOTED_CODE, "true")),
+                new Text(List.of(), " end.", Map.of())), Map.of()))));
+        assertEquals("Value `prefix https://example.org and [https://example.org](https://example.org) suffix` end.\n",
+                renderer.result());
+    }
+
 
     @Test
     void labelledLinkInBackticksKeepsItsTarget() { // spring-web.adoc

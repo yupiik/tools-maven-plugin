@@ -1,0 +1,8 @@
+[source,java]
+----
+// source comment
+System.out.println("kept");
+----
+
+ // indented comment
+ literal text

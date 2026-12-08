@@ -1,0 +1,10 @@
+* First
++
+.pom.xml
+// metadata handoff
+[source,xml,role=primary]
+----
+<project/>
+----
+** Nested
+* Sibling

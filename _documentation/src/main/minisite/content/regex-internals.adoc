@@ -1,0 +1,141 @@
+////
+Copyright (c) 2020 - present - Yupiik SAS - https://www.yupiik.com
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
+////
+= Regex internals
+:minisite-nav-prev-label: Regex
+:minisite-nav-prev-link: regex.html
+
+This page describes the compile-time and runtime design of xref:regex.adoc[Regex] for readers inspecting generated source, contributing to the processor or evaluating performance.
+For dependencies, annotation declarations, API examples and supported runtime features, start with the user guide.
+
+== Generated matching methods
+
+The processor generates an implementation in the annotated interface's package, using the `<Interface>Impl` name by default.
+Accessible nested interfaces such as `Outer.Inner` produce a top-level `Outer_InnerImpl` class.
+With Maven, source is normally written under `target/generated-sources/annotations`.
+The implementation is compiled with the application's sources, so the interface can refer directly to its generated `INSTANCE` constant.
+
+The generated code is a set of small static methods for the constructs of the pattern, with adjacent case-sensitive BMP literals fused into bounded runs.
+Each method matches its construct or run and calls its continuation, so the Java call stack provides backtracking where an iterative specialization does not apply:
+
+[source,java]
+----
+include::{regex-golden}/LiteralMatcher.java[tag=literal,indent=0]
+----
+
+The excerpt is compared with actual processor output by a regression test.
+The compilation of a pattern is deterministic: the same pattern always produces the same source, which keeps builds reproducible and diffs readable.
+Only pattern-specific matching methods and metadata are generated.
+Unsupported constructs produce compilation errors instead of falling back to a runtime regex engine.
+Supported constructs are emitted as native Java matching methods, not an instruction interpreter.
+Generated classes do not parse patterns at runtime and do not call `java.util.regex`.
+Within one generated implementation, declarations with identical pattern text and flags share their private matching implementation.
+Their getters can return the same immutable `Regex` instance; each call to `matcher(...)` still creates independent mutable matcher state.
+Different pattern spellings or flags are not merged, and implementations are not shared across enclosing types.
+Successful parsing and code generation are also reused for these duplicate declarations while generating that enclosing type, but every method is still validated independently and failed patterns retain per-method diagnostics.
+Within each generated matcher, identical character-class bitmap and Unicode-property initializers share private constants; distinct initializer text or Unicode modes remain separate.
+
+`@GeneratedPattern` is source-retained and leaves no annotation in the bytecode.
+The `RegexFlags` enum's `mask()` values are used by the compiler internally and match the corresponding JDK flags; annotation arguments use enum values rather than integer masks.
+
+== Shared helpers and multi-release packaging
+
+Pattern-independent state, character and boundary helpers live once in `regex-api`, under `io.yupiik.regex.internal`, instead of being copied into every generated pattern.
+Applications need the API JAR at runtime, but not the annotation processor.
+
+The runtime is a multi-release JAR with a Java 17 base and a Java 21 implementation of emoji predicates using direct `Character` calls.
+Building the modules requires JDK 21 or newer.
+The JVM selects the Java 21 implementation without reflection or additional resource files.
+On Java 17 to 20, evaluating emoji or pictographic predicates throws `UnsupportedOperationException`; ordinary character properties and matching remain available.
+Run tests and applications against the JAR: loose `target/classes` directories do not apply multi-release selection.
+
+Grapheme operations check for Java 21 or newer before invoking the JDK's segmentation API.
+Cluster consumption has allocation-free fast paths for common ASCII, Latin, CJK, combining-mark, regional-indicator and emoji sequences, using JDK character properties.
+Uncertain classifications fall back to `BreakIterator.getCharacterInstance(Locale.ROOT)` over geometrically growing windows rather than repeatedly segmenting the entire remaining input.
+There are no bundled Unicode or emoji tables, reflective lookups or runtime regex-engine calls.
+Grapheme rules and property assignments follow the running JDK rather than a fixed Unicode version.
+Other character properties and named character escapes also use the JDK's Unicode database.
+
+== Matching state and allocation
+
+Whole-input boolean validation can omit unobservable capture bookkeeping when there are no back references.
+Simple boolean validation patterns can avoid matcher and capture allocation, but this is not guaranteed for arbitrary patterns.
+Unicode-capable greedy character repetitions first consume a safe ASCII prefix before decoding supplementary code points.
+The shared Unicode-word predicate dispatches ASCII directly without expanding each generated character-class expression.
+Searches with an eligible nonnullable prefix can skip impossible ASCII candidates using a necessary leading-character bitmap.
+Non-ASCII candidates and region-end attempts retain the ordinary matcher path, and uncertain or potentially side-effecting prefixes disable this filter.
+Guaranteed literal prefixes extend through fully literal sequences and ordinary groups, stopping at uncertain constructs instead of treating optional text as required.
+An eligible single consuming atom followed by a required BMP literal can search for that literal first, then rewind a bounded code point before validating the complete match.
+Longer prefixes with a proven fixed UTF-16 width can similarly probe a required literal at its known offset, including exact repetitions of explicit non-surrogate BMP classes.
+This bounded proof does not treat arbitrary code points as one UTF-16 unit or cross nullable, variable-width or assertion prefixes.
+Alternatives with proven disjoint, nonnullable ASCII starts can dispatch directly to their original branch; overlapping or uncertain starts and region-end attempts retain ordered matching.
+An eligible terminal ASCII greedy loop followed by two required literals can retain its original endpoint attempt and then give back one character, rather than retrying suffixes at every earlier position.
+That specialization requires the first literal to belong to the loop's class and the second to be excluded; nullable or uncertain continuations keep ordinary backtracking.
+Compile-time properties unavailable on the processor's JDK also retain runtime evaluation rather than preventing source generation.
+
+Generated matchers reuse their per-instance search workspace instead of allocating it for every candidate or successful match.
+Small capture and work-state snapshots use scalar locals; larger snapshots retain an array fallback to bound generated method size.
+For an optional body with a known terminal continuation, snapshots can omit earlier capture slots that the body cannot write, while preserving all current work slots.
+Unknown continuations retain the conservative snapshot rather than assuming that later matching cannot change captures.
+Positive lookahead does not copy state that it never restores.
+Optional bodies with an eligible required ASCII literal can reject its absence before entering ambiguous backtracking, while other cases retain the ordinary matching path.
+Eligible reluctant repetitions of a single consuming capture use an iterative loop with one entry snapshot instead of recursive snapshots per iteration.
+Other complex repeated groups can still use temporary capture/state arrays and recursive backtracking.
+The generated matching methods track `hitEnd()` and `requireEnd()`, including inside lookarounds and after backtracking.
+
+Specialization does not remove the risks of backtracking: ambiguous patterns can still take exponential time, and sufficiently deep patterns or inputs can exhaust the Java stack.
+These optimizations are implementation details, not allocation or throughput guarantees for every pattern.
+Literal replacements over immutable strings can defer copying an unchanged prefix, including returning the original string when every replacement leaves it unchanged.
+Literal `replaceAll` bounds initial suffix preallocation because later matches may remove that suffix entirely.
+Mutable inputs and functional replacements retain their ordinary processing paths.
+
+== Testing methodology
+
+The declaration and API snippets included in the user guide come from documentation fixtures compiled and executed by the processor's documentation tests.
+The generated-method excerpt above is checked against actual processor output by a golden regression test.
+These checks keep examples tied to executable declarations and generated source rather than hand-maintained approximations.
+
+Differential tests compare behavior with the JDK regex implementation.
+They cover region bounds, transparent and anchoring bounds, captures, repeated searches, replacements and end-state reporting.
+This coverage does not establish full `Pattern` semantic parity for all patterns and matcher options.
+Runtime-dependent Unicode and word-boundary behavior must be evaluated on the JDK versions an application supports.
+Multi-release helper behavior must be checked using the packaged JAR, not only loose compiled classes.
+
+== Performance checks
+
+The compiler module has an opt-in `regex-benchmarks` profile.
+It compares generated matching and `find()` with separately compiled JDK patterns.
+The warm-matching benchmarks compile and load patterns in setup, outside the measurements.
+They do not measure end-to-end annotation processing, compilation or class loading.
+
+`AsciiDocRegexBenchmark` preserves a fixed seven-pattern, two-size corpus, checks matching and capture parity before timing, and records fresh-call whole-input matches or complete find scans.
+Its per-case acceptance plan treats slower matching and excess allocation as regressions; inconclusive timings are not evidence of a speedup.
+`ProductionRegexBenchmark` adds the inventoried fixed Java production patterns, tokenizer number grammars, representative configured patterns, capture materialization, regions, replacements and split limits.
+It compares fresh and reused matcher lifecycles separately, and includes the actual JDK `String.split` API rather than hiding its literal-separator fast paths behind `Pattern.split`.
+The eight-seed mixes and repeated large-input variants do not establish production input frequencies, per-seed performance, or end-to-end rendering speed.
+Its screening mode is diagnostic only; verification rejects missing, timed-out, inconclusive or below-target cases from the entire selected parameter family.
+The practical target of at least twice the speed and half the normalized allocation uses conservative, multiple-comparison-adjusted intervals and is not a guarantee that every workload meets it.
+The explicit `--verify-better` alternative relaxes the ratios but still requires strictly faster execution and strictly less normalized allocation under the same conservative interval and parity checks.
+Allocation-free reused matchers and unavoidable output allocations can prevent a meaningful relative memory win.
+
+A separate single-shot benchmark starts a fresh JVM for each first match, measuring process startup, class loading and matching together, including compilation of the JDK pattern.
+It does not isolate regex initialization from JVM startup, and parent-process allocation profiling does not measure child-JVM allocations.
+
+See `regex-parent/regex-compiler-processor/src/jmh/README.adoc` in the source tree for the build, classpath and `-prof gc` commands.
+No benchmark results or universal speedup are claimed here.
+Benchmark the actual pattern and workload before assuming a speedup over the JDK.
+
+== Processor options
+
+`-Aregex.implSuffix=Impl` changes the generated implementation suffix.
+Update the interface's `INSTANCE` initializer when selecting another suffix.
+`-Aregex.report=false` omits the generated source-size comments.
+Neither option changes matching semantics.

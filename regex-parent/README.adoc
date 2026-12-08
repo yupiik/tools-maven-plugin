@@ -1,0 +1,67 @@
+//
+// Copyright (c) 2020 - present - Yupiik SAS - https://www.yupiik.com
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//  http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+//
+= Regex development tests
+
+Build with JDK 21 or later because the API includes a Java 21 multi-release JAR implementation.
+The base classes and generated sources target Java 17.
+Run these commands from the repository root.
+
+== Focused development suite
+
+[source,shell]
+----
+mvn -f regex-parent/pom.xml clean test
+----
+
+The default suite includes parser and diagnostic tests, runtime semantics, capture/backtracking parity, Unicode membership and flag behavior, bounds/end-state edge cases, literal chunk boundaries, and deterministic allocation/read-count/stack guards.
+Optional-capture tests retain both sides of the scalar-snapshot threshold with three and four preceding groups.
+Category aliases are checked independently against the JDK on a discriminating corpus; canonical categories still cover every BMP code point and supplementary samples.
+The loop/literal matrix retains all patterns and inputs, both String and non-String inputs, all bounds-flag combinations, and focused full/empty/clipped regions including surrogate-pair splits.
+
+== Full regression suite
+
+[source,shell]
+----
+mvn -f regex-parent/pom.xml -Pregex-full-tests clean verify
+----
+
+This adds tests tagged `regex-stress` and `regex-exhaustive` to the focused suite.
+The stress test still compiles and executes the original 1,000-capture greedy and reluctant optional patterns that exposed a generated-method size regression.
+The exhaustive tests retain the full original category-alias sweep and every region of the loop/literal differential matrix.
+Here, exhaustive means the original finite test matrix, not every possible pattern or supplementary code point.
+No test failures or historical semantic differences are waived by the profile.
+
+== Benchmark-harness regression tests
+
+[source,shell]
+----
+mvn -f regex-parent/pom.xml -Pregex-full-tests,regex-benchmarks clean verify
+----
+
+The independent `regex-benchmarks` profile adds the JMH sources and dependencies, production parity/preparation checks, and runner/policy tests.
+It does not run JMH measurements during Maven tests.
+See link:regex-compiler-processor/src/jmh/README.adoc[the benchmark guide] for measurement commands and limitations.
+Use `clean` when switching the benchmark profile on or off so stale benchmark test classes cannot affect test discovery.
+
+The dedicated `Regex full regression suite` CI workflow runs both profiles on Java 17 and Java 21 test JVMs, compiling with Java 21 in both jobs.
+It runs for regex, root POM and workflow changes, and can also be started manually.
+To select a Java 17 test JVM locally while Maven itself runs on JDK 21 or later:
+
+[source,shell]
+----
+mvn -f regex-parent/pom.xml -Pregex-full-tests,regex-benchmarks \
+  -Djvm=/path/to/jdk-17/bin/java clean verify
+----

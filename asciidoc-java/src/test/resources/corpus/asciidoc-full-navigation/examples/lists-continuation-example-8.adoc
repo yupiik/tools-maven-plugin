@@ -1,0 +1,5 @@
+* list item
++
+--
+include::shared-content.adoc[]
+--
