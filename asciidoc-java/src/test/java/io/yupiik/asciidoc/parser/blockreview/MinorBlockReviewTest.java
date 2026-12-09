@@ -84,6 +84,17 @@ class MinorBlockReviewTest {
         assertTrue(caption >= 0 && html.indexOf("admonitionblock note", caption) > caption, html);
     }
 
+    @ParameterizedTest
+    @EnumSource(Parser.SyntaxProfile.class)
+    void floatingTitleInsideACalloutIsRendered(final Parser.SyntaxProfile profile) {
+        final var document = parse(profile, "----\ncode <1>\n----\n<1> Callout\n[discrete]\n== D");
+        final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration());
+        renderer.visit(document);
+        final var html = renderer.result();
+        final int callout = html.indexOf("<p>Callout</p>");
+        assertTrue(callout >= 0 && html.indexOf("<h2 class=\"discrete\" id=\"_d\">D</h2>", callout) > callout, html);
+    }
+
     private Document parse(final Parser.SyntaxProfile profile, final String input) {
         return new Parser(new Parser.Configuration().setSyntaxProfile(profile)).parse(input, new Parser.ParserContext(null));
     }
