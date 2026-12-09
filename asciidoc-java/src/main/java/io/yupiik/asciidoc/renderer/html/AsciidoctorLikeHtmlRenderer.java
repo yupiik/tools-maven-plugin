@@ -3929,6 +3929,14 @@ public class AsciidoctorLikeHtmlRenderer implements Visitor<String> {
                 }
 
                 @Override
+                public void visitCode(final Code code) {
+                    // A callout description can hold a floating title, rendered with the code block.
+                    for (final var callOut : CalloutParser.descriptions(code)) {
+                        visitElement(callOut.text());
+                    }
+                }
+
+                @Override
                 public void visitAttribute(final Attribute attribute) {
                     // This walk discovers headings, never executes body attributes.
                 }
