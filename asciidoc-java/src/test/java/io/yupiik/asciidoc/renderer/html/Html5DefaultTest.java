@@ -55,6 +55,13 @@ class Html5DefaultTest {
     }
 
     @Test
+    void highlightjsAcceptsTheDottedName() {
+        assertEquals(
+                render("[source,java]\n----\ncode\n----", Map.of("source-highlighter", "highlightjs")),
+                render("[source,java]\n----\ncode\n----", Map.of("source-highlighter", "highlight.js")));
+    }
+
+    @Test
     void listingDoesNotHaveSourceCodeClassesOrAnExtraCodeTag() {
         assertEquals("""
                  <div class="listingblock">

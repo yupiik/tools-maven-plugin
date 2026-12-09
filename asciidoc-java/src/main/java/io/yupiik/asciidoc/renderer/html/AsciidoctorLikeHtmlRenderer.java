@@ -1618,7 +1618,8 @@ public class AsciidoctorLikeHtmlRenderer implements Visitor<String> {
         final var style = element.options().get("");
 
         final var source = lang != null || "source".equals(style);
-        final var highlightjs = "highlightjs".equals(attr("source-highlighter", (String) null));
+        final var highlighter = attr("source-highlighter", (String) null);
+        final var highlightjs = "highlightjs".equals(highlighter) || "highlight.js".equals(highlighter); // Asciidoctor accepts both names
         final var codeTag = source;
         // Code is a listing even without a source language; literal blocks arrive as Listing
         // (or carry an explicit literal style).
