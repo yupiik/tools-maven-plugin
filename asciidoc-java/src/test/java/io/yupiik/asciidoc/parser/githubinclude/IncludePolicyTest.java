@@ -34,17 +34,22 @@ class IncludePolicyTest {
     private static final String SPECIFIC = "include-extension-java-maxdepth";
 
     @Test
-    void depthPolicyUsesOnlyConstructorSpecificThenCommonThenDefault() {
+    void depthPolicyUsesDocumentSpecificThenConstructorSpecificThenDocumentCommonThenConstructorCommon() {
         final var policy = new IncludeConfiguration(Map.of(SPECIFIC, "2", COMMON, "4"));
-        final var document = new HashMap<>(Map.of(SPECIFIC, "-1", COMMON, "invalid"));
-        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", document));
-        assertEquals(new IncludeState(3, true), policy.next(new IncludeState(2, true), "sample.adoc", document));
-        assertEquals(new IncludeState(4, false), policy.next(new IncludeState(3, true), "sample.adoc", document));
+        final var document = new HashMap<>(Map.of(SPECIFIC, "-1", COMMON, "3"));
+        assertEquals(new IncludeState(2, true), policy.next(new IncludeState(1, true), "sample.java", document));
+        assertEquals(new IncludeState(3, false), policy.next(new IncludeState(2, true), "sample.adoc", document));
+        assertEquals(new IncludeState(2, true), policy.next(new IncludeState(1, true), "sample.adoc", document));
+        // the constructor value of the extension comes before the common value of the document
+        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", Map.of(COMMON, "-1")));
+        // a blank value of the document is no attribute
+        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", Map.of(SPECIFIC, " ")));
         document.clear();
         assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", document));
         final var defaults = new IncludeConfiguration(Map.of());
         assertEquals(new IncludeState(63, true), defaults.next(new IncludeState(62, true), "a.adoc"));
         assertEquals(new IncludeState(64, false), defaults.next(new IncludeState(63, true), "a.adoc"));
+        assertEquals(new IncludeState(101, true), defaults.next(new IncludeState(100, true), "a.adoc", Map.of(COMMON, "0")));
     }
 
     @Test
@@ -64,30 +69,38 @@ class IncludePolicyTest {
     }
 
     @Test
-    void invalidConstructorDepthNamesTheAttributeButDocumentValuesAreIgnored() {
+    void invalidDepthNamesTheAttributeWhereverItIsSet() {
         for (final var value : List.of("one", "1.5", "2147483648", "-2147483649")) {
             for (final var key : List.of(COMMON, SPECIFIC)) {
                 final var error = assertThrows(NumberFormatException.class, () -> new IncludeConfiguration(Map.of(key, value)));
                 assertTrue(error.getMessage().contains(key));
-                assertEquals(new IncludeState(1, true), new IncludeConfiguration(Map.of()).next(ROOT, "a.java", Map.of(key, value)));
+                final var documentError = assertThrows(NumberFormatException.class,
+                        () -> new IncludeConfiguration(Map.of()).next(ROOT, "a.java", Map.of(key, value)));
+                assertTrue(documentError.getMessage().contains(key));
             }
         }
     }
 
     @Test
-    void extensionPolicyIgnoresEveryDocumentOverride() {
+    void documentExtensionsComeBeforeTheConstructorOnes() {
         final var attributes = new HashMap<>(Map.of("include-extensions", ".adoc"));
         final var policy = new IncludeConfiguration(attributes);
-        attributes.put("include-extensions", "java");
+        attributes.put("include-extensions", "java"); // the constructor attributes are read once
         final var document = new HashMap<String, String>();
-        for (final var override : List.of("java", "", " ", ", ,", "*", "adoc,*,java")) {
+        document.put("include-extensions", "java");
+        assertTrue(policy.isIncludeExtension("src/Example.java", document));
+        assertFalse(policy.isIncludeExtension("README", document));
+        assertFalse(policy.isIncludeExtension("src/Example.adoc", document));
+        // blank, empty and wildcard values are every extension, as in the constructor
+        for (final var override : List.of("", " ", ", ,", "*", "adoc,*,java")) {
             document.put("include-extensions", override);
-            assertFalse(policy.isIncludeExtension("src/Example.java", document));
-            assertFalse(policy.isIncludeExtension("README", document));
-            assertTrue(policy.isIncludeExtension("src/Example.adoc", document));
+            assertTrue(policy.isIncludeExtension("src/Example.java", document), override);
+            assertTrue(policy.isIncludeExtension("README", document), override);
+            assertTrue(policy.isIncludeExtension("src/Example.adoc", document), override);
         }
         document.clear();
         assertFalse(policy.isIncludeExtension("src/Example.java", document));
+        assertTrue(policy.isIncludeExtension("src/Example.adoc", document));
         for (final var all : List.of("", " ", ", ,", "*", "adoc,*,java")) {
             final var unrestricted = new IncludeConfiguration(Map.of("include-extensions", all));
             assertTrue(unrestricted.isIncludeExtension("src/Example.java"));

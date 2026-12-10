@@ -21,11 +21,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Constructor-only include policy of the parser:
+ * The include policy of the parser, read from the attributes given to its constructor:
  * {@code include-extensions}, {@code include-extension-maxdepth} and {@code include-extension-<extension>-maxdepth}.
- * Document attributes cannot change this policy. An empty extension list means all extensions;
- * a blank depth is absent, the default maximum depth is 64, a depth below one is unlimited,
- * and an invalid constructor depth fails with its key.
+ * They are also read from the document at each include, where they come before the constructor ones, see
+ * {@link #isIncludeExtension(String, Map)} and {@link #next(IncludeState, String, Map)}.
+ * An empty extension list means all extensions; a blank depth is absent, the default maximum depth is 64,
+ * a depth below one is unlimited, and an invalid depth fails with its key.
  */
 public class IncludeConfiguration {
     private static final String MAX_DEPTH_PREFIX = "include-extension-";
@@ -83,9 +84,21 @@ public class IncludeConfiguration {
         return wildcard ? List.of() : parsed;
     }
 
-    /** Compatibility overload; document attributes never alter the constructor policy. */
+    /**
+     * Same as {@link #isIncludeExtension(String)} with the attributes of the document: {@code include-extensions} set there
+     * comes before the one of the constructor, so a document can list other extensions, or all of them with {@code *}.
+     *
+     * @param target             the target of an include line.
+     * @param documentAttributes the attributes of the document when the include line is read.
+     * @return whether the include line is read, else it stays text.
+     */
     public boolean isIncludeExtension(final String target, final Map<String, String> documentAttributes) {
-        return isIncludeExtension(target);
+        final var list = documentAttributes.isEmpty() ? null : documentAttributes.get("include-extensions");
+        if (list == null) {
+            return isIncludeExtension(target);
+        }
+        final var fromDocument = extensions(list);
+        return fromDocument.isEmpty() || fromDocument.contains(extension(target));
     }
 
     /**
@@ -118,17 +131,38 @@ public class IncludeConfiguration {
      * @return the state of the included file.
      */
     public IncludeState next(final IncludeState parent, final String target) {
-        final var limit = maxDepths.getOrDefault(extension(target), maxDepth);
-        final int depth = Math.incrementExact(parent.depth());
-        return new IncludeState(depth, limit < 1 || depth < limit);
+        return next(parent, target, Map.of());
     }
 
     /**
-     * Compatibility overload; document attributes never alter the constructor policy.
-     * The target itself is still included at the limit, but its own directives stay literal.
+     * Same as {@link #next(IncludeState, String)} with the max depth attributes of the document, which come before the ones
+     * of the constructor, as {@code callout-mismatch} does: the attribute of the extension of the document, else the one of
+     * the extension of the constructor, else {@code include-extension-maxdepth} of the document, else the one of the
+     * constructor. The document attributes are the ones set where the include line is, so an attribute set in an included
+     * file applies after its include line, as any attribute.
+     *
+     * @param parent             the state of the file that holds the include line.
+     * @param target             the target of the include line.
+     * @param documentAttributes the attributes of the document when the include line is read.
+     * @return the state of the included file.
      */
     public IncludeState next(final IncludeState parent, final String target, final Map<String, String> documentAttributes) {
-        return next(parent, target);
+        final int depth = Math.incrementExact(parent.depth());
+        final var extension = extension(target);
+        Integer limit = documentAttributes.isEmpty() ? null : documentMaxDepth(documentAttributes, MAX_DEPTH_PREFIX + extension + MAX_DEPTH_SUFFIX);
+        if (limit == null && !maxDepths.isEmpty()) {
+            limit = maxDepths.get(extension);
+        }
+        if (limit == null && !documentAttributes.isEmpty()) {
+            limit = documentMaxDepth(documentAttributes, MAX_DEPTH_PREFIX + "maxdepth");
+        }
+        final int effective = limit == null ? maxDepth : limit;
+        return new IncludeState(depth, effective < 1 || depth < effective);
+    }
+
+    // a blank value is no attribute, as in the constructor
+    private static Integer documentMaxDepth(final Map<String, String> documentAttributes, final String name) {
+        return depth(name, documentAttributes.get(name));
     }
 
     private static Integer depth(final String key, final String value) {

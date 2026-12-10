@@ -1318,7 +1318,7 @@ private List<Element> parse() {
                         // anywhere else it stays text with its backslash, which only goes for an escaped whole line
                         final int lineStart = escaped ? 1 : 0;
                         final var include = backward == lineStart ? includeParser.includeDirective(line.substring(lineStart), context.includes(), context.attributes()) : null;
-                        if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+                        if (include == null || (!escaped && !includes.isIncludeExtension(include.label(), context.attributes()))) {
                             // text, with the backslash the escaping case skipped put back
                             flushText(elements, line.substring(escaped && start == backward ? backward - 1 : start, end + 1), escaped && start == backward ? backward - 1 : start);
                         } else {

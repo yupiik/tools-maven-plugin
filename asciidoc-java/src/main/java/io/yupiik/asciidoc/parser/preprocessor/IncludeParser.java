@@ -21,7 +21,6 @@ import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.parser.block.OptionsParser;
 import io.yupiik.asciidoc.parser.engine.ParsingContext;
 import io.yupiik.asciidoc.parser.engine.SourceStream;
-import io.yupiik.asciidoc.parser.engine.SourceSupport;
 import io.yupiik.asciidoc.parser.internal.IncludeConfiguration;
 import io.yupiik.asciidoc.parser.internal.IncludeState;
 import io.yupiik.asciidoc.parser.internal.ParserSibling;
@@ -98,12 +97,12 @@ public final class IncludeParser {
             final Map<String, String> known,
             final ContentResolver resolver) {
                     final var macro = includeDirective(line, includeState, known);
-                    if (macro == null || !includes.isIncludeExtension(macro.label())) {
+                    if (macro == null || !includes.isIncludeExtension(macro.label(), known)) {
                         return null;
                     }
                     final var resolved = resolveInclude(parent.getFile(), macro, resolver, known);
                     return new SourceStream.Included(resolved == null ? subReader(parent, parent.getFile(), List.of()) :
-                            subReader(parent, resolved.path(), resolved.content()), includes.next(includeState, macro.label()));
+                            subReader(parent, resolved.path(), resolved.content()), includes.next(includeState, macro.label(), known));
     }
 
     public List<Element> handleIncludes(final Path enclosingDocument,
@@ -127,7 +126,7 @@ public final class IncludeParser {
             final var include = escaped || content.startsWith("include::", from) ?
                     includeDirective(content.substring(escaped ? from + 1 : from, lineEnd), includeState, currentAttributes) :
                     null;
-            if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+            if (include == null || (!escaped && !includes.isIncludeExtension(include.label(), currentAttributes))) {
                 literal.append(content, from, next);
             } else if (escaped) { // documenting the directive: asciidoctor drops the backslash
                 literal.append(content, from + 1, next);
@@ -211,7 +210,7 @@ public final class IncludeParser {
             return List.of();
         }
         final var content = resolved.content();
-        final var next = includes.next(includeState, macro.label());
+        final var next = includes.next(includeState, macro.label(), currentAttributes);
         if (parse) {
             final boolean inListItem = isListItemReader(parent);
             final var included = inListItem ? listItemReader(parent, resolved.path(), content) :
