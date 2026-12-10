@@ -28,82 +28,100 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DocumentIncludePolicyTest {
     @Test
-    void bodyCannotWidenOrNarrowConstructorAllowlist() {
+    void bodyDocumentAllowlistComesBeforeConstructorAllowlist() {
+        // value of the document -> the targets read, the constructor allowlist applies again once the attribute is unset
+        final var expected = Map.of(
+                "java", List.of("s.java"),
+                "*", List.of("s.java", "s.adoc"),
+                "", List.of("s.java", "s.adoc"),
+                "adoc", List.of("s.adoc"));
         for (final boolean subclass : List.of(false, true)) {
-            for (final var value : List.of("java", "*", "", "adoc")) {
+            for (final var entry : expected.entrySet()) {
                 final var calls = new ArrayList<String>();
                 final var body = parser(subclass, Map.of("include-extensions", "adoc")).parseBody(
-                        ":include-extensions: " + value + "\n\ninclude::s.java[]\n\ninclude::s.adoc[]\n\n:include-extensions!:\n\ninclude::s.java[]",
+                        ":include-extensions: " + entry.getKey() + "\n\ninclude::s.java[]\n\ninclude::s.adoc[]\n\n:include-extensions!:\n\ninclude::s.java[]",
                         new Parser.ParserContext((ref, charset) -> {
                             calls.add(ref);
                             return Optional.of(List.of("allowed"));
                         }));
-                assertEquals(List.of(text("include::s.java[]"), text("allowed"), text("include::s.java[]")), body.children());
-                assertEquals(List.of("s.adoc"), calls);
+                assertEquals(
+                        List.of(
+                                entry.getValue().contains("s.java") ? text("allowed") : text("include::s.java[]"),
+                                entry.getValue().contains("s.adoc") ? text("allowed") : text("include::s.adoc[]"),
+                                text("include::s.java[]")),
+                        body.children(), entry.getKey());
+                assertEquals(entry.getValue(), calls, entry.getKey());
             }
         }
     }
 
     @Test
-    void headerCannotWidenConstructorAllowlistAndParserReuseDoesNotLeakPolicy() {
+    void headerDocumentAllowlistComesBeforeConstructorAllowlistAndParserReuseDoesNotLeakIt() {
         final var calls = new ArrayList<String>();
         final var parser = new Parser(Map.of("include-extensions", "adoc"));
         final var context = new Parser.ParserContext((ref, charset) -> {
             calls.add(ref);
-            return Optional.of(List.of("unexpected"));
+            return Optional.of(List.of("included"));
         });
         for (final var header : List.of(":include-extensions: java", ":include-extensions: *", ":include-extensions!:", "")) {
             final var document = parser.parse("= Title\n" + header + "\n\ninclude::s.java[]", context);
-            assertEquals(List.of(text("include::s.java[]")), document.body().children());
+            assertEquals(List.of(header.endsWith("java") || header.endsWith("*") ? text("included") : text("include::s.java[]")),
+                    document.body().children(), header);
         }
-        assertEquals(List.of(), calls);
+        assertEquals(List.of("s.java", "s.java"), calls);
     }
 
     @Test
-    void includedAssignmentsCannotChangeNestedOrFollowingPolicy() {
-        for (final var prefix : List.of("= Title\n", "= Title\n\n")) {
-            final var calls = new ArrayList<String>();
-            final var document = new Parser(Map.of("include-extensions", "adoc", "include-extension-adoc-maxdepth", "2"))
-                    .parse(prefix + "include::policy.adoc[]\n\ninclude::s.java[]", new Parser.ParserContext((ref, charset) -> {
-                        calls.add(ref);
-                        return Optional.of(switch (ref) {
-                            case "policy.adoc" -> List.of(":include-extensions: *", ":include-extension-adoc-maxdepth: -1", "",
-                                    "include::s.java[]", "", "include::child.adoc[]");
-                            case "child.adoc" -> List.of("include::never.adoc[]");
-                            default -> throw new AssertionError("Blocked target resolved: " + ref);
-                        });
-                    }));
-            assertEquals(List.of("policy.adoc", "child.adoc"), calls);
-            assertEquals(List.of(text("include::s.java[] include::never.adoc[]"), text("include::s.java[]")),
-                    document.body().children());
-        }
+    void includedAssignmentsApplyToTheLinesThatFollowThem() {
+        final var calls = new ArrayList<String>();
+        final var document = new Parser(Map.of("include-extensions", "adoc", "include-extension-adoc-maxdepth", "2"))
+                .parse("include::policy.adoc[]\n\ninclude::s.java[]", new Parser.ParserContext((ref, charset) -> {
+                    calls.add(ref);
+                    return Optional.of(switch (ref) {
+                        case "policy.adoc" -> List.of(":include-extensions: *", ":include-extension-adoc-maxdepth: -1", "",
+                                "include::s.java[]", "", "include::child.adoc[]");
+                        case "child.adoc" -> List.of("include::grandchild.adoc[]");
+                        case "grandchild.adoc" -> List.of("end");
+                        case "s.java" -> List.of("j");
+                        default -> throw new AssertionError("Unexpected target resolved: " + ref);
+                    });
+                }));
+        // the assignments of policy.adoc allow s.java and lift the depth limit for the lines after them
+        assertEquals(List.of("policy.adoc", "s.java", "child.adoc", "grandchild.adoc", "s.java"), calls);
     }
 
     @Test
-    void documentDepthAssignmentsAndUnsetsCannotOverrideConstructor() {
+    void documentDepthAssignmentsComeBeforeConstructorAndUnsetsGoBackToIt() {
         for (final boolean subclass : List.of(false, true)) {
             for (final var key : List.of("include-extension-maxdepth", "include-extension-java-maxdepth")) {
-                for (final var value : List.of("-1", "0", "2048", "invalid", "")) {
+                // value of the document -> whether the include line of s.java is read
+                for (final var entry : Map.of("-1", true, "0", true, "2048", true, "", false).entrySet()) {
                     final var calls = new ArrayList<String>();
                     final var body = parser(subclass, Map.of(key, "1")).parseBody(
-                            ":" + key + ": " + value + "\n\ninclude::s.java[]\n\n:" + key + "!:\n\ninclude::s.java[]",
+                            ":" + key + ": " + entry.getKey() + "\n\ninclude::s.java[]\n\n:" + key + "!:\n\ninclude::s.java[]",
                             new Parser.ParserContext((ref, charset) -> {
                                 calls.add(ref);
-                                assertEquals("s.java", ref);
-                                return Optional.of(List.of("j", "include::never.adoc[]"));
+                                return Optional.of("s.java".equals(ref) ? List.of("j", "include::never.adoc[]") : List.of("n"));
                             }));
-                    assertEquals(List.of(text("j\ninclude::never.adoc[]"), text("j\ninclude::never.adoc[]")), body.children());
-                    assertEquals(List.of("s.java", "s.java"), calls);
+                    assertEquals(
+                            List.of(entry.getValue() ? text("j\nn") : text("j\ninclude::never.adoc[]"), text("j\ninclude::never.adoc[]")),
+                            body.children(), key + "=" + entry.getKey());
+                    assertEquals(entry.getValue() ? List.of("s.java", "never.adoc", "s.java") : List.of("s.java", "s.java"), calls);
                 }
+                final var error = assertThrows(NumberFormatException.class, () -> parser(subclass, Map.of(key, "1")).parseBody(
+                        ":" + key + ": invalid\n\ninclude::s.java[]", new Parser.ParserContext((ref, charset) -> Optional.of(List.of("j")))));
+                assertTrue(error.getMessage().contains(key), error::getMessage);
             }
         }
     }
 
     @Test
-    void listingCannotWidenConstructorAllowlist() {
+    void listingDocumentAllowlistComesBeforeConstructorAllowlist() {
         for (final boolean subclass : List.of(false, true)) {
             final var calls = new ArrayList<String>();
             final var body = parser(subclass, Map.of("include-extensions", "adoc")).parseBody("""
@@ -115,15 +133,15 @@ class DocumentIncludePolicyTest {
                     ----
                     """, new Parser.ParserContext((ref, charset) -> {
                 calls.add(ref);
-                throw new AssertionError("Blocked listing target resolved: " + ref);
+                return Optional.of(List.of("j"));
             }));
-            assertEquals("include::s.java[]\n", assertInstanceOf(Code.class, body.children().get(0)).value());
-            assertEquals(List.of(), calls);
+            assertEquals("j\n", assertInstanceOf(Code.class, body.children().get(0)).value());
+            assertEquals(List.of("s.java"), calls);
         }
     }
 
     @Test
-    void listingUsesConstructorSpecificDepthAndPreservesNestedDirective() {
+    void listingDocumentDepthComesBeforeConstructorDepth() {
         for (final boolean subclass : List.of(false, true)) {
             final var calls = new ArrayList<String>();
             final var body = parser(subclass, Map.of("include-extension-adoctxt-maxdepth", "1")).parseBody("""
@@ -135,29 +153,25 @@ class DocumentIncludePolicyTest {
                     ----
                     """, new Parser.ParserContext((ref, charset) -> {
                 calls.add(ref);
-                assertEquals("sample.adoctxt", ref);
-                return Optional.of(List.of("= Sample", "include::Missing.java[tag=x]"));
+                return Optional.of("sample.adoctxt".equals(ref) ? List.of("= Sample", "include::Missing.java[]") : List.of("missing"));
             }));
-            assertEquals("= Sample\ninclude::Missing.java[tag=x]\n", assertInstanceOf(Code.class, body.children().get(0)).value());
-            assertEquals(List.of("sample.adoctxt"), calls);
+            assertEquals("= Sample\nmissing\n", assertInstanceOf(Code.class, body.children().get(0)).value());
+            assertEquals(List.of("sample.adoctxt", "Missing.java"), calls);
         }
     }
 
     @Test
     @Timeout(10)
-    void recursiveIncludesDefaultTo64DespiteDocumentRequestForUnlimitedDepth() {
+    void documentDepthCanExceedDefault() {
         for (final boolean subclass : List.of(false, true)) {
             final var calls = new ArrayList<String>();
-            final var body = parser(subclass, Map.of()).parseBody(":include-extension-maxdepth: -1\n\ninclude::cycle.adoc[]",
+            final var body = parser(subclass, Map.of()).parseBody(":include-extension-maxdepth: 100\n\ninclude::cycle.adoc[]",
                     new Parser.ParserContext((ref, charset) -> {
                         calls.add(ref);
-                        if (calls.size() > 64) {
-                            throw new AssertionError("Default depth exceeded");
-                        }
-                        return Optional.of(List.of("include::cycle.adoc[]"));
+                        return Optional.of(List.of(calls.size() < 100 ? "include::cycle.adoc[]" : "done"));
                     }));
-            assertEquals(64, calls.size());
-            assertEquals(List.of(text("include::cycle.adoc[]")), body.children());
+            assertEquals(100, calls.size());
+            assertEquals(List.of(text("done")), body.children());
         }
     }
 

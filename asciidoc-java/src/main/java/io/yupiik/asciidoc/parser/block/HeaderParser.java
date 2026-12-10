@@ -483,7 +483,7 @@ public final class HeaderParser {
                         stripped.substring(sep + "::".length(), options),
                         Map.of(), false);
                 if ("include".equals(macro.name()) && !macro.label().isEmpty() &&
-                        includes.isIncludeExtension(macro.label()) && !(reader instanceof SourceStream.SourceReader)) {
+                        includes.isIncludeExtension(macro.label(), attributes) && !(reader instanceof SourceStream.SourceReader)) {
                     // Expand source once, but use header assignment semantics, never the body grammar.
                     final var included = includeParser.sourceReader(new Reader(List.of(line), enclosingElement,
                             reader.getSourceListener()), resolver, includeState, attributes, null);
