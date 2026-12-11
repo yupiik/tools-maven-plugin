@@ -16,6 +16,7 @@
 package io.yupiik.asciidoc.parser.attributeenv;
 
 import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
+import io.yupiik.asciidoc.parser.engine.ParsingOptions;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -67,6 +68,26 @@ class AttributeEnvironmentTest {
         assertTrue(AttributeEnvironment.extensionSnapshot(attributes, defaults).get().isExplicitlyUnset("local"));
         assertEquals("before", assigned.get().value("local"));
         assertThrows(UnsupportedOperationException.class, () -> assigned.get().values().clear());
+    }
+
+    @Test
+    void physicalLineSnapshotSharesExactStateWithoutExposingProjectedEntries() {
+        final var attributes = AttributeEnvironment.copyOf(Map.of("local", "before"));
+        attributes.remove("fallback");
+        final var defaults = Map.of("fallback", "default");
+        final var wrapped = ParsingOptions.withPhysicalLineBoundaries(attributes);
+        final var initial = AttributeEnvironment.extensionSnapshot(wrapped, defaults);
+        assertSame(initial, AttributeEnvironment.extensionSnapshot(attributes, defaults));
+        assertSame(initial, AttributeEnvironment.extensionSnapshot(ParsingOptions.withPhysicalLineBoundaries(wrapped), defaults));
+
+        attributes.put("local", "after");
+        assertEquals(Map.of("local", "before"), initial.get().values());
+        assertTrue(initial.get().isExplicitlyUnset("fallback"));
+
+        final var projected = ParsingOptions.project(Map.of("other", "projected"), wrapped);
+        assertEquals(Map.of("other", "projected"), AttributeEnvironment.extensionSnapshot(projected, Map.of()).get().values());
+        final var rewrapped = ParsingOptions.withPhysicalLineBoundaries(projected);
+        assertEquals(Map.of("other", "projected"), AttributeEnvironment.extensionSnapshot(rewrapped, Map.of()).get().values());
     }
 
     @Test

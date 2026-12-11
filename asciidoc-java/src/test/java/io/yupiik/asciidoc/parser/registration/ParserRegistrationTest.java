@@ -29,6 +29,7 @@ import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.Document;
 import io.yupiik.asciidoc.model.Body;
 import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.parser.extension.AttributeSnapshot;
 import io.yupiik.asciidoc.parser.extension.BlockCommit;
 import io.yupiik.asciidoc.parser.extension.InlineCommit;
 import io.yupiik.asciidoc.parser.extension.InlineInput;
@@ -505,6 +506,29 @@ class ParserRegistrationTest {
         parser.parse(":value!:\n\n@@", NO_SOURCE);
         assertTrue(seen.contains("unset"), seen.toString());
         assertFalse(seen.contains("default"), seen.toString());
+    }
+
+    @Test
+    void renderingReusesRecognitionSnapshotsAndPreservesExplicitUnsets() {
+        final var seen = new ArrayList<AttributeSnapshot>();
+        final var parser = new Parser(new Parser.Configuration().setGlobalAttributes(Map.of("value", "default"))
+                .registerInlineParser("attributes", InlineStage.QUOTES, Precedence.BEFORE_BUILTINS, () -> input -> {
+                    if (input.text().startsWith("@@")) {
+                        seen.add(input.attributes());
+                    }
+                    return ParseAttempt.decline();
+                }));
+        final var document = parser.parse(":value!:\n\nx @@ y @@ z", NO_SOURCE);
+        assertTrue(seen.get(0).isExplicitlyUnset("value"));
+
+        for (final var render : List.<java.util.function.Function<Document, String>>of(this::html, this::markdown)) {
+            seen.clear();
+            render.apply(document);
+            assertEquals(2, seen.size());
+            assertTrue(seen.get(0).isExplicitlyUnset("value"));
+            assertNull(seen.get(0).value("value"));
+            assertSame(seen.get(0), seen.get(1));
+        }
     }
 
     @Test

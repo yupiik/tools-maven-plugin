@@ -99,6 +99,9 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
     /** Capture recognition-time state without merging immutable defaults or materializing values until read. */
     public static Supplier<AttributeSnapshot> extensionSnapshot(final Map<String, String> source,
                                                                final Map<String, String> defaults) {
+        if (ParsingOptions.physicalLineBoundaries(source)) {
+            return ParsingOptions.physicalLineAttributeSnapshot(source, defaults);
+        }
         if (!(source instanceof AttributeEnvironment environment) || !environment.owned) {
             // External mutations cannot be tracked. Capture a private copy for retained inputs.
             return new ExtensionSnapshot(copyOf(source), defaults);

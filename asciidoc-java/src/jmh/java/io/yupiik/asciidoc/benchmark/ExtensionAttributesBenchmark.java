@@ -21,6 +21,8 @@ import io.yupiik.asciidoc.parser.extension.AttributeSnapshot;
 import io.yupiik.asciidoc.parser.extension.InlineStage;
 import io.yupiik.asciidoc.parser.extension.ParseAttempt;
 import io.yupiik.asciidoc.parser.extension.Precedence;
+import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
+import io.yupiik.asciidoc.renderer.markdown.GithubFlavoredMarkdownRenderer;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -51,6 +53,7 @@ public class ExtensionAttributesBenchmark {
 
     private Parser parser;
     private String source;
+    private Document document;
 
     @Setup
     public void setup() {
@@ -78,6 +81,7 @@ public class ExtensionAttributesBenchmark {
             default -> throw new IllegalArgumentException(registration);
         }
         parser = new Parser(config);
+        document = parse();
     }
 
     private <T> ParseAttempt<T> readAndDecline(final AttributeSnapshot snapshot) {
@@ -91,5 +95,19 @@ public class ExtensionAttributesBenchmark {
     @Benchmark
     public Document parse() {
         return parser.parse(source, new Parser.ParserContext(null));
+    }
+
+    @Benchmark
+    public String renderHtml() {
+        final var renderer = new AsciidoctorLikeHtmlRenderer();
+        renderer.visit(document);
+        return renderer.result();
+    }
+
+    @Benchmark
+    public String renderMarkdown() {
+        final var renderer = new GithubFlavoredMarkdownRenderer();
+        renderer.visit(document);
+        return renderer.result();
     }
 }

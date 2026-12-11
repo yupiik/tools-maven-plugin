@@ -46,11 +46,14 @@ Keep cold single-shot measurements separate from warm steady-state results.
 
 `ExtensionAttributesBenchmark` reproduces issue #292 with 1,000 paragraphs and 0, 100, or 1,000 document attributes.
 The `registration` parameter compares no extensions with declining inline and block recognizers that either ignore or read the attribute snapshot.
-Run it against both builds with the same options and compare `gc.alloc.rate.norm` as well as time per parse.
+`parse` measures parsing alone; `renderHtml` and `renderMarkdown` replay inline recognition on a document parsed during setup.
+Run the same benchmark methods against both builds and compare `gc.alloc.rate.norm` as well as time per operation.
+Block recognizers run only during parsing, so restrict the render comparison to `none`, `inline-decline`, and `inline-read`.
 
 [source,bash]
 ----
-java -cp "$CP" org.openjdk.jmh.Main '.*ExtensionAttributesBenchmark.*' \
+java -cp "$CP" org.openjdk.jmh.Main '.*ExtensionAttributesBenchmark\.render.*' \
+  -p registration=none,inline-decline,inline-read \
   -p attributes=0,100,1000 -prof gc -jvmArgs '-Xms1g -Xmx1g' \
   -rf json -rff extension-attributes-candidate.json
 ----
