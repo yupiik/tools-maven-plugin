@@ -19,6 +19,7 @@ import io.yupiik.asciidoc.model.Element;
 import io.yupiik.asciidoc.parser.extension.MacroFields;
 import io.yupiik.asciidoc.parser.inline.InlineLeafParser;
 import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
+import io.yupiik.asciidoc.parser.extension.AttributeSnapshot;
 import io.yupiik.asciidoc.parser.substitution.NormalSubstitutionProgram;
 import io.yupiik.asciidoc.parser.substitution.InlineSource;
 import io.yupiik.asciidoc.parser.substitution.SelectedFieldProgram;
@@ -31,6 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Immutable parser-owned options snapshot: BODY, selected FIELD invocations and source layout
@@ -295,7 +297,9 @@ public final class ParsingOptions extends AbstractMap<String, String> {
                            final List<DescriptionPrincipal> descriptionPrincipals, final boolean physicalLineBoundaries,
                            final CellStyle cellStyle) {
         this.physicalLineBoundaries = physicalLineBoundaries;
-        this.entries = entries instanceof ParsingOptions retained ? retained.entries :
+        // A physical-line wrapper keeps an exact attribute snapshot, not projected unset metadata.
+        this.entries = physicalLineBoundaries ? unsets.immutableValues() :
+                entries instanceof ParsingOptions retained ? retained.entries :
                 entries instanceof AttributeEnvironment environment ? environment.immutableValues() : Map.copyOf(entries);
         this.body = body;
         this.lexical = lexical;
@@ -323,6 +327,9 @@ public final class ParsingOptions extends AbstractMap<String, String> {
     /** Invocation-local BODY layout: ordinary physical lines bound bare URLs.
      * Not an authored attribute, and deliberately not projected onto consumed FIELD options. */
     public static Map<String, String> withPhysicalLineBoundaries(final Map<String, String> attributes) {
+        if (physicalLineBoundaries(attributes)) {
+            return attributes;
+        }
         return new ParsingOptions(attributes, from(attributes), fields(attributes), layout(attributes),
                 AttributeEnvironment.copyOf(attributes), inlineField(attributes), anchorSyntax(attributes),
                 anchorField(attributes), lexical(attributes), MacroFields.from(attributes), optionList(attributes),
@@ -331,6 +338,15 @@ public final class ParsingOptions extends AbstractMap<String, String> {
 
     public static boolean physicalLineBoundaries(final Map<String, String> attributes) {
         return attributes instanceof ParsingOptions retained && retained.physicalLineBoundaries;
+    }
+
+    /** Reuse the exact environment captured by {@link #withPhysicalLineBoundaries(Map)}. */
+    public static Supplier<AttributeSnapshot> physicalLineAttributeSnapshot(final Map<String, String> attributes,
+                                                                             final Map<String, String> defaults) {
+        if (!(attributes instanceof ParsingOptions retained) || !retained.physicalLineBoundaries) {
+            throw new IllegalArgumentException("Expected physical-line attributes");
+        }
+        return AttributeEnvironment.extensionSnapshot(retained.extras.unsets, defaults);
     }
 
     /** Retain registered fields without replacing native field, anchor, BODY or lexical provenance. */

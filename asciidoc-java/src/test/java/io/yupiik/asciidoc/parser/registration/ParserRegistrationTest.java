@@ -29,6 +29,7 @@ import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.model.Document;
 import io.yupiik.asciidoc.model.Body;
 import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.parser.extension.AttributeSnapshot;
 import io.yupiik.asciidoc.parser.extension.BlockCommit;
 import io.yupiik.asciidoc.parser.extension.InlineCommit;
 import io.yupiik.asciidoc.parser.extension.InlineInput;
@@ -505,6 +506,75 @@ class ParserRegistrationTest {
         parser.parse(":value!:\n\n@@", NO_SOURCE);
         assertTrue(seen.contains("unset"), seen.toString());
         assertFalse(seen.contains("default"), seen.toString());
+    }
+
+    @Test
+    void renderingReusesRecognitionSnapshotsAndPreservesExplicitUnsets() {
+        final var seen = new ArrayList<AttributeSnapshot>();
+        final var parser = new Parser(new Parser.Configuration().setGlobalAttributes(Map.of("value", "default"))
+                .registerInlineParser("attributes", InlineStage.QUOTES, Precedence.BEFORE_BUILTINS, () -> input -> {
+                    if (input.text().startsWith("@@")) {
+                        seen.add(input.attributes());
+                    }
+                    return ParseAttempt.decline();
+                }));
+        final var document = parser.parse(":value!:\n\nx @@ y @@ z", NO_SOURCE);
+        assertTrue(seen.get(0).isExplicitlyUnset("value"));
+
+        for (final var render : List.<java.util.function.Function<Document, String>>of(this::html, this::markdown)) {
+            seen.clear();
+            render.apply(document);
+            assertEquals(2, seen.size());
+            assertTrue(seen.get(0).isExplicitlyUnset("value"));
+            assertNull(seen.get(0).value("value"));
+            assertSame(seen.get(0), seen.get(1));
+        }
+    }
+
+    @Test
+    void blockRecognitionAndCommitShareSnapshotsAndRetainedInputsKeepTheirOriginalAttributes() {
+        final var retained = new ArrayList<io.yupiik.asciidoc.parser.extension.BlockInput>();
+        final var parser = new Parser(new Parser.Configuration().setGlobalAttributes(Map.of("value", "default"))
+                .registerBlockParser("attributes", Precedence.AFTER_BUILTINS, () -> input -> {
+                    if (!input.line(0).equals("@@")) {
+                        return ParseAttempt.decline();
+                    }
+                    return ParseAttempt.match(1, commit -> {
+                        retained.add(input);
+                        if (retained.size() > 2) {
+                            assertSame(input.attributes(), commit.attributes());
+                        }
+                        return List.of(text("seen"));
+                    });
+                }));
+        parser.parse("@@\n\n@@\n\n:value!:\n\n@@", NO_SOURCE);
+        assertEquals(3, retained.size());
+        assertEquals("default", retained.get(0).attributes().value("value"));
+        assertSame(retained.get(0).attributes(), retained.get(1).attributes());
+        assertTrue(retained.get(2).attributes().isExplicitlyUnset("value"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(InlineStage.class)
+    void inlineRecognitionAndCommitReuseTheirOwnSnapshots(final InlineStage stage) {
+        final var inputs = new ArrayList<InlineInput>();
+        final var parser = new Parser(new Parser.Configuration().setGlobalAttributes(Map.of("value", "default"))
+                .registerInlineParser("attributes", stage, Precedence.AFTER_BUILTINS, () -> input -> {
+                    if (!input.text().startsWith("@@")) {
+                        return ParseAttempt.decline();
+                    }
+                    inputs.add(input);
+                    return ParseAttempt.match(2, commit -> {
+                        assertEquals("default", input.attributes().value("value"));
+                        // Inline commits see lexical values, not the registry's global defaults.
+                        assertNull(commit.attributes().value("value"));
+                        assertSame(commit.attributes(), commit.attributes());
+                        return List.of(text("seen"));
+                    });
+                }));
+        parser.parse("@@ and @@", NO_SOURCE);
+        assertEquals(2, inputs.size());
+        assertSame(inputs.get(0).attributes(), inputs.get(1).attributes());
     }
 
     @Test
