@@ -16,6 +16,7 @@
 package io.yupiik.asciidoc.parser.attribute;
 
 import io.yupiik.asciidoc.parser.engine.ParsingOptions;
+import io.yupiik.asciidoc.parser.extension.AttributeSnapshot;
 
 import java.util.AbstractMap;
 import java.util.AbstractSet;
@@ -27,6 +28,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * Parser attribute map. Explicit removals are provenance, not entries: ordinary lookup,
@@ -42,9 +44,11 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
     private Set<String> unset;
     private ValuesSnapshot snapshot;
 
-    // Copies of one backing share its entries-only snapshot, not mutable facade state.
+    // Copies of one backing share its snapshots, not mutable facade state.
     private static final class ValuesSnapshot {
         private Map<String, String> values;
+        private ExtensionSnapshot raw;
+        private ExtensionSnapshot effective;
     }
 
     private AttributeEnvironment(final Map<String, String> values, final Set<String> unset,
@@ -92,6 +96,69 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
         return snapshot.values;
     }
 
+    /** Capture recognition-time state without merging immutable defaults or materializing values until read. */
+    public static Supplier<AttributeSnapshot> extensionSnapshot(final Map<String, String> source,
+                                                               final Map<String, String> defaults) {
+        if (!(source instanceof AttributeEnvironment environment) || !environment.owned) {
+            // External mutations cannot be tracked. Capture a private copy for retained inputs.
+            return new ExtensionSnapshot(copyOf(source), defaults);
+        }
+        if (environment.snapshot == null) {
+            environment.snapshot = new ValuesSnapshot();
+        }
+        final var snapshots = environment.snapshot;
+        final boolean raw = defaults.isEmpty();
+        final var cached = raw ? snapshots.raw : snapshots.effective;
+        if (cached != null && (raw || cached.defaults == defaults)) {
+            return cached;
+        }
+        final var created = new ExtensionSnapshot(copyOf(environment), defaults);
+        if (raw) {
+            snapshots.raw = created;
+        } else {
+            snapshots.effective = created;
+        }
+        return created;
+    }
+
+    private static final class ExtensionSnapshot implements Supplier<AttributeSnapshot> {
+        private AttributeEnvironment source;
+        private final Map<String, String> defaults;
+        private volatile AttributeSnapshot value;
+
+        private ExtensionSnapshot(final AttributeEnvironment source, final Map<String, String> defaults) {
+            this.source = source;
+            this.defaults = defaults;
+        }
+
+        @Override
+        public AttributeSnapshot get() {
+            var result = value;
+            if (result == null) {
+                synchronized (this) {
+                    result = value;
+                    if (result == null) {
+                        if (defaults.isEmpty()) {
+                            result = AttributeSnapshot.of(source);
+                        } else {
+                            final var effective = copyOf(defaults);
+                            commit(effective, source);
+                            result = AttributeSnapshot.of(effective);
+                        }
+                        source = null;
+                        value = result;
+                    }
+                }
+            }
+            return result;
+        }
+    }
+
+    /** Compare entries and removal provenance; copies of unchanged owned state are constant time. */
+    public static boolean sameState(final Map<String, String> first, final Map<String, String> second) {
+        return unsets(first).equals(unsets(second)) && first.equals(second);
+    }
+
     /** Snapshot one attribute's unset decision alongside AST options without adding an option entry. */
     public static Map<String, String> projectUnset(final Map<String, String> options,
                                                   final Map<String, String> attributes, final String name) {
@@ -102,6 +169,7 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
         final var updated = new HashSet<>(projected.unset);
         updated.add(name);
         projected.unset = Set.copyOf(updated);
+        projected.invalidateExtensionSnapshots();
         return projected;
     }
 
@@ -183,6 +251,16 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
             final var updated = new HashSet<>(unset);
             updated.add(name);
             unset = Set.copyOf(updated);
+            invalidateExtensionSnapshots();
+        }
+    }
+
+    private void invalidateExtensionSnapshots() {
+        if (snapshot != null) {
+            // A provenance-only change leaves the entries-only snapshot valid.
+            final var entries = snapshot.values;
+            snapshot = new ValuesSnapshot();
+            snapshot.values = entries;
         }
     }
 
@@ -190,6 +268,13 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
     public String put(final String key, final String value) {
         Objects.requireNonNull(key, "attribute name");
         Objects.requireNonNull(value, "attribute value");
+        if (owned && snapshot != null) {
+            final var current = values.get(key);
+            // An equal but distinct String still replaces the caller-visible stored value.
+            if (value == current) {
+                return current;
+            }
+        }
         snapshot = null;
         final String previous;
         if (deltaWrite(key, value)) {
@@ -245,7 +330,9 @@ public final class AttributeEnvironment extends AbstractMap<String, String> {
 
     @Override
     public boolean equals(final Object other) {
-        return other == this || (owned ? values.equals(other) : super.equals(other));
+        return other == this || (owned ?
+                other instanceof AttributeEnvironment environment && values == environment.values || values.equals(other) :
+                super.equals(other));
     }
 
     @Override

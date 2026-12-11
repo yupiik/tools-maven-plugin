@@ -25,6 +25,61 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AttributeEnvironmentTest {
     @Test
+    void extensionSnapshotsAreLazyAndSharedUntilValuesOrUnsetsChange() {
+        final var merges = new java.util.concurrent.atomic.AtomicInteger();
+        final var defaults = new java.util.AbstractMap<String, String>() {
+            @Override
+            public boolean isEmpty() {
+                return false;
+            }
+
+            @Override
+            public java.util.Set<Entry<String, String>> entrySet() {
+                merges.incrementAndGet();
+                return Map.of("fallback", "default").entrySet();
+            }
+        };
+        final var attributes = AttributeEnvironment.copyOf(Map.of("local", "before"));
+        final var sibling = AttributeEnvironment.copyOf(attributes);
+        final var initial = AttributeEnvironment.extensionSnapshot(attributes, defaults);
+        assertSame(initial, AttributeEnvironment.extensionSnapshot(sibling, defaults));
+        attributes.put("local", "before");
+        assertSame(initial, AttributeEnvironment.extensionSnapshot(attributes, defaults));
+        attributes.remove("fallback"); // Changes provenance without changing entries.
+        final var unset = AttributeEnvironment.extensionSnapshot(attributes, defaults);
+        assertNotSame(initial, unset);
+        assertSame(initial, AttributeEnvironment.extensionSnapshot(sibling, defaults));
+        assertEquals(0, merges.get());
+
+        assertEquals(Map.of("local", "before", "fallback", "default"), initial.get().values());
+        final int firstMerge = merges.get();
+        assertSame(initial.get(), AttributeEnvironment.extensionSnapshot(sibling, defaults).get());
+        assertEquals(firstMerge, merges.get());
+        assertTrue(unset.get().isExplicitlyUnset("fallback"));
+        assertNull(unset.get().value("fallback"));
+
+        attributes.put("fallback", "override");
+        final var assigned = AttributeEnvironment.extensionSnapshot(attributes, defaults);
+        assertEquals("override", assigned.get().value("fallback"));
+        attributes.entrySet().iterator().next().setValue("after");
+        assertEquals("after", AttributeEnvironment.extensionSnapshot(attributes, defaults).get().value("local"));
+        attributes.keySet().remove("local");
+        assertTrue(AttributeEnvironment.extensionSnapshot(attributes, defaults).get().isExplicitlyUnset("local"));
+        assertEquals("before", assigned.get().value("local"));
+        assertThrows(UnsupportedOperationException.class, () -> assigned.get().values().clear());
+    }
+
+    @Test
+    void retainedExtensionSnapshotDoesNotSeeDirectMutationsOfCallerAttributes() {
+        final var caller = new LinkedHashMap<>(Map.of("value", "before"));
+        final var tracked = AttributeEnvironment.track(caller);
+        final var initial = AttributeEnvironment.extensionSnapshot(tracked, Map.of());
+        caller.put("value", "after");
+        assertEquals("before", initial.get().value("value"));
+        assertEquals("after", AttributeEnvironment.extensionSnapshot(tracked, Map.of()).get().value("value"));
+    }
+
+    @Test
     void absenceHasThreeStatesWithoutChangingMapContract() {
         final var attributes = AttributeEnvironment.copyOf(Map.of());
         assertFalse(AttributeEnvironment.isExplicitlyUnset(attributes, "imagesdir"));

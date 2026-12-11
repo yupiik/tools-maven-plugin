@@ -20,6 +20,7 @@ import io.yupiik.asciidoc.parser.SourceSpan;
 import io.yupiik.asciidoc.parser.Parser.SyntaxProfile;
 import io.yupiik.asciidoc.parser.internal.Reader;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Immutable source-content lookahead, bounded by the current container. Preprocessing has already
@@ -28,7 +29,7 @@ import java.util.Map;
 public final class BlockInput {
     private final Reader.Lookahead source;
     private final String first;
-    private final AttributeSnapshot attributes;
+    private final Supplier<AttributeSnapshot> attributes;
     private final Map<String, String> options;
     private final SyntaxProfile profile;
     private final boolean listItem;
@@ -36,7 +37,7 @@ public final class BlockInput {
     BlockInput(
             final Reader.Lookahead source,
             final String first,
-            final AttributeSnapshot attributes,
+            final Supplier<AttributeSnapshot> attributes,
             final Map<String, String> options,
             final boolean broad,
             final boolean listItem) {
@@ -62,7 +63,7 @@ public final class BlockInput {
     }
 
     public AttributeSnapshot attributes() {
-        return attributes;
+        return attributes.get();
     }
 
     public Map<String, String> options() {

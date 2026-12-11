@@ -17,6 +17,7 @@ package io.yupiik.asciidoc.parser.internal;
 
 import io.yupiik.asciidoc.parser.SourceListener;
 import io.yupiik.asciidoc.parser.SourceSpan;
+import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
 
 import java.nio.file.Path;
 import java.util.AbstractList;
@@ -206,7 +207,7 @@ public class Reader {
         }
         final var snapshot = lookaheadSnapshot;
         var index = snapshot.bounds.get(continues);
-        if (index == null || !index.attributes.equals(attributes)) {
+        if (index == null || !AttributeEnvironment.sameState(index.attributes, attributes)) {
             index = new BoundaryIndex(attributes);
             snapshot.bounds.put(continues, index);
         }
@@ -243,7 +244,7 @@ public class Reader {
         private final NavigableMap<Integer, Integer> ends = new TreeMap<>();
 
         private BoundaryIndex(final Map<String, String> attributes) {
-            this.attributes = Map.copyOf(attributes);
+            this.attributes = AttributeEnvironment.copyOf(attributes);
         }
     }
 

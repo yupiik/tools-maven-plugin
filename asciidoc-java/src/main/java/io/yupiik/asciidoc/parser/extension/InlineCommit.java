@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import io.yupiik.asciidoc.model.Element;
+import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
 import io.yupiik.asciidoc.parser.engine.ParsingContext;
 import io.yupiik.asciidoc.parser.substitution.InlineSource;
 import io.yupiik.asciidoc.parser.substitution.InlineSubstitutionPlan.Family;
@@ -113,7 +114,7 @@ public final class InlineCommit {
 
     public AttributeSnapshot attributes() {
         check();
-        return AttributeSnapshot.of(lexical.attributes());
+        return AttributeEnvironment.extensionSnapshot(lexical.attributes(), Map.of()).get();
     }
 
     public InlineStage stage() {
