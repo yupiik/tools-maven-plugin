@@ -60,7 +60,7 @@ jobs:
             "-Djvm=${!test_java_home}/bin/java" verify
       - name: Retain test reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: regex-tests-java-${{ matrix.java }}
           path: |
