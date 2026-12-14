@@ -46,7 +46,7 @@ jobs:
           -Dasciidoc.fullNavigation.candidateLabel=ci-${{ github.sha }}
       - name: Retain evidence, including differences and blocked inputs
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: asciidoc-reference-report
           path: |
