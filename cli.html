@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>CLI</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -58,13 +58,31 @@
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html" aria-current="page">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
     <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
@@ -78,19 +96,53 @@
 </div>
 <div id="cli-html-container" class="container page-content cli-html ">
             <div class="page-header">
-                <h1>Maven Plugin</h1>
+                <h1>CLI</h1>
             </div>
             <div class="page-content-body">
-                <div class="paragraph">
- <p>Most  <a href="mojo/yupiik-tools-maven-plugin.html">Maven</a>
- goals are available as CLI commands using <code>yupiik-tools-cli</code>.</p>
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Most <a href="mojo/yupiik-tools-maven-plugin.html">Maven</a> goals are available as CLI commands using <code>yupiik-tools-cli</code>.</p>
  </div>
  <div class="paragraph">
- <p>It is a plain Java application but you can also download the <code>fatjar</code> jar which is executable: <code>java -cp yupiik-tools-cli-$version-fatjar.jar &lt;args&gt;</code>.</p>
+ <p>It is a plain Java application but you can also download the <code>fatjar</code> jar which is executable: <code>java -jar yupiik-tools-cli-$version-fatjar.jar &lt;args&gt;</code>.</p>
  </div>
  <div class="paragraph">
- <p>Note that there is also  <a href="cli/generic-site-generator/index.html">Generic Site Generator</a>
- CLI which is available.</p>
+ <p>There is also a <a href="cli/generic-site-generator/index.html">Generic Site Generator</a> CLI.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_fusion_1_3_migration_notes">Fusion 1.3 migration notes</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The Fusion 1.3 upgrade changes Java extension APIs used by the Generic Site Generator and minisite.
+Recompile custom extensions against the new dependencies and update the following integration points.
+The CLI options themselves do not require these Java API changes.
+Custom contributors need recompilation, some built-in contributor constructors now require <code>RuntimeContainer</code>, and the old configuration-factory overload remains available as deprecated.</p>
+ </div>
+ <div class="sect2">
+  <h3 id="_handlebars_helpers">Handlebars helpers</h3>
+ <div class="paragraph">
+ <p><code>io.yupiik.tools.generator.generic.helper.Helper</code> now extends <code>Function&lt;HelperContext, Object&gt;</code> instead of the old single-value function contract.
+Implement <code>Object apply(HelperContext context)</code> and import <code>io.yupiik.fusion.framework.handlebars.helper.HelperContext</code>.
+Positional arguments are available through <code>context.args()</code> and named arguments through <code>context.hash()</code>.
+For a helper that keeps the old argument handling, use <code>Helper.single(context)</code>: it returns <code>null</code> for no arguments, the value for one argument, and the argument list for multiple arguments.</p>
+ </div>
+ <div class="paragraph">
+ <p>Plain string results are HTML-escaped by normal <code>{{helper value}}</code> interpolation.
+Return <code>new SafeString(result)</code> (from <code>io.yupiik.fusion.framework.handlebars.helper.SafeString</code>) only when the result is intentionally raw, trusted output.
+The built-in Generic Site Generator text/JSON helpers preserve their previous raw-output behavior using <code>SafeString</code>; custom helpers must make that choice explicitly.
+Do not mark untrusted content as safe merely to suppress escaping.</p>
+ </div>
+ <div class="paragraph">
+ <p>For direct Java use of minisite, the two-argument constructor is now <code>Handlebars(Map&lt;String, String&gt; partials, Map&lt;String, Function&lt;HelperContext, Object&gt;&gt; helpers)</code> on <code>io.yupiik.tools.minisite.handlebars.Handlebars</code>.
+Update helper maps and lambdas to accept <code>HelperContext</code> rather than the value directly.
+The one-argument <code>Handlebars(partials)</code> constructor is unchanged.
+See <a href="minisite-theme.html">Minisite Theme</a> for template syntax and escaping rules.</p>
+ </div>
+ </div>
+ </div>
  </div>
                 
                 
@@ -127,30 +179,34 @@
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -163,7 +219,7 @@
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -174,8 +230,14 @@
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });

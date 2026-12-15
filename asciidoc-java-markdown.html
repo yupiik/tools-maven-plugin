@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Asciidoc Java: Markdown renderer</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A set of utilities.  ">
+    <meta name="author" content="Yupiik Minisite Generator">
+    <meta name="generator" content="Yupiik Minisite Generator">
+    
+    <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    
+    
+<script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
+                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
+                </a>
+            </div>
+            <div class="header-actions">
+                
+                <button class="icon-btn" id="search-button" type="button" title="Search" aria-label="Search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+                
+				<ul class="social-list">
+				<li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+				</ul>
+				<button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+					<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0-16a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.34 4.93a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zm11.32 12.73a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zM4 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm16 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.93 17.66a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41zm12.73-11.32a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41z"/></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+				</button>
+            </div>
+        </div>
+    </header>
+	<div class="page">
+<div class="page-navigation-left">
+    <h3 class="menu-label">Menu</h3>
+    <ul>
+<li>
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+        <i class="fas fa-building"></i>Maven
+    </a>
+</li><li>
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
+        <i class="fas fa-terminal"></i>CLI
+    </a>
+</li><li>
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+        <i class="fas fa-book"></i>Asciidoc Java
+    </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html" aria-current="page">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
+</li><li>
+    <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
+        <i class="fas fa-font"></i>Ascii2SVG
+    </a>
+</li><li>
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+        <i class="fas fa-robot"></i>YEM
+    </a>
+</li>
+    </ul>
+</div>
+<div id="asciidoc-java-markdown-html-container" class="container page-content asciidoc-java-markdown-html ">
+            <div class="page-header">
+                <h1>Asciidoc Java: Markdown renderer</h1>
+            </div>
+            <div class="page-content-body">
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>GithubFlavoredMarkdownRenderer</code> renders the model the parser gives (see <a href="asciidoc-java.html">Asciidoc Java</a>) as GitHub-flavored Markdown, for example to publish a Markdown copy of a page for AI agents or to feed a text pipeline.
+It reads the document as the <a href="asciidoc-java-html.html">HTML renderer</a> does, so the two outputs agree on ids, cross references and conditionals.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_usage">Usage</h2>
+ <div class="sectionbody">
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var renderer = new GithubFlavoredMarkdownRenderer(new GithubFlavoredMarkdownRenderer.Configuration()
+        .setAttributes(Map.of(&quot;imagesdir&quot;, &quot;/images&quot;)));
+renderer.visit(doc);
+final var markdown = renderer.result();</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The attributes of the configuration are what the renderer reads when the document does not define them, as for the HTML renderer.</p>
+ </div>
+ <div class="paragraph">
+ <p>One renderer instance can render several documents one after the other: each call to <code>visit</code> starts from an empty output.</p>
+ </div>
+ <div class="paragraph">
+ <p>For this document, parsed as <code>doc</code>:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= Release notes
+
+== Version 1.3
+
+NOTE: The parser now reads `icon:lock[]` as asciidoctor does.
+
+* Faster parsing, see &lt;&lt;benchmark&gt;&gt;.
+* A `FontHandler` for the icon font of the site.
+
+[#benchmark]
+== Benchmark
+
+Run `GuideBench` on the Fusion documentation to measure a change.
+
+image::benchmark.png[Parse times]</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>the renderer writes:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-markdown" data-lang="markdown"># Release notes
+
+## Version 1.3
+
+&gt; [!NOTE]
+&gt; The parser now reads `icon:lock[]` as asciidoctor does.
+
+- Faster parsing, see [Benchmark](#benchmark).
+- A `FontHandler` for the icon font of the site.
+
+&lt;a id=&quot;benchmark&quot;&gt;&lt;/a&gt;
+## Benchmark
+
+Run `GuideBench` on the Fusion documentation to measure a change.
+
+![Parse times](/images/benchmark.png)</code></pre>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_what_each_construct_becomes">What each construct becomes</h2>
+ <div class="sectionbody">
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 33.3333%;">
+   <col style="width: 66.6667%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">AsciiDoc</th>
+    <th class="tableblock halign-left valign-top">Markdown</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Plain text</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Written with a backslash before each character a Markdown parser reads as markup: <code>\</code>, <code> ` </code>, <code>*</code>, <code>[</code>, <code>]</code>, <code>&lt;</code>, <code>~</code>, and <code>_</code> outside a word. A <code>&amp;</code> stays as written, since a character reference resolves the same way in both outputs. At the start of a line a <code>#</code>, <code>-</code>, <code>+</code>, <code>&gt;</code>, <code>=</code> or ordered list marker is escaped too, so text does not become a block. Code, passthroughs, link targets and the HTML the renderer writes stay as they are.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Section (<code>== Title</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">An ATX heading (<code>## Title</code>).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Source block</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A fenced code block with the language. A diagram style such as <code>[mermaid]</code> is kept as the language.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Table</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A pipe table.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Admonition</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A GitHub alert (<code>&gt; [!NOTE]</code>).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Block title (<code>.Title</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A bold line (<code>**Title**</code>) before a paragraph, a list, a code block, a table, a quote or an open block, and at the top of an alert; an italic line after an image.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Callouts</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A numbered list after the code block, the <code>&lt;1&gt;</code> markers staying in the code.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Description list</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A bold term followed by its description.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Collapsible example block (<code>[%collapsible]</code> or <code>opts=collapsible</code> on a <code>====</code> block)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A <code>&lt;details&gt;</code> element, <code>&lt;details open&gt;</code> with <code>%open</code>. As in Asciidoctor, the option collapses an example block only, not an open block or a sidebar.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Footnote</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A <code>[^1]</code> reference, with its definition at the end of the document.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Id of a section or of a block</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">An empty <code>&lt;a id="&hellip;&#8203;"&gt;</code> anchor, so <code><a href="#id">[id]</a></code> links work. A section without an explicit id gets the id the HTML renderer would give it when the document links to it, see <a href="asciidoc-java-syntax.html#_section_ids">Section ids</a>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Cross reference (<code><a href="#id">[id]</a></code> or <code><a href="#id">[id]</a></code>) without its own text</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A link to the anchor, its text being the <code>reftext</code> of the target, else the title of the target, else the id between square brackets, as Asciidoctor writes it.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Cross reference to another page (<code>&lt;&lt;page.adoc#id&gt;&gt;</code>, <code>&lt;&lt;page#id&gt;&gt;</code> or <code>xref:page.adoc#id[]</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A link to the rendered page, <code>relfileprefix</code> + page + <code>relfilesuffix</code>, then <code>#id</code>; the <code><a href="#...">[...]</a></code> form is read as in <a href="asciidoc-java-syntax.html#_links_cross_references_and_anchors">Links, cross references and anchors</a>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Table of contents (<code>:toc:</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A list of links to the sections, where Asciidoctor places it: at the top, after the preamble (<code>:toc: preamble</code>) or at the <code><!-- toc disabled -->
+</code> macro (<code>:toc: macro</code>).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Icon (<code><span class="icon">[lock&#93;</span></code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>[lock]</code>, as Asciidoctor writes an icon without an icon font.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Conditional (<code>ifdef::[]</code>, <code>ifndef::[]</code>, <code>ifeval::[]</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The content of the branch that holds, where the block is written; conditional lines in a paragraph and in a table follow <a href="asciidoc-java-syntax.html#_includes_and_conditionals">Includes and conditionals</a>.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_attributes_the_renderer_reads">Attributes the renderer reads</h2>
+ <div class="sectionbody">
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 25%;">
+   <col style="width: 75%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Use</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>noheader</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Skips the document title.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>imagesdir</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Prefixed to a relative image target.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>idprefix</code>, <code>idseparator</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Build the id of a section without an explicit id, as in the HTML renderer.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>relfileprefix</code>, <code>relfilesuffix</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Build the target of an <code>xref:page.adoc[]</code> link, <code>relfilesuffix</code> defaulting to <code>outfilesuffix</code> and then to <code>.md</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoc-extensions</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The extensions of the documents an <code>xref:</code> link points at, <code>adoc,asciidoc</code> by default. A link to a file with another extension keeps the file name, and a file without extension before a <code>#</code> is a document, as in Asciidoctor.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>toc</code>, <code>toc-placement</code>, <code>toc-title</code>, <code>toclevels</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Write the table of contents, as in Asciidoctor.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik-renderer-githubflavoredmarkdown-unknownMacro</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">What the renderer does with a macro it has no case for, <code>text</code>, <code>ignore</code> or <code>fail</code> in any case, see <a href="#_unknown_macros_and_includes">Unknown macros and includes</a>; it wins over <code>Configuration.setUnknownMacro</code>.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>When neither the document nor the configuration defines an attribute, the renderer leaves its reference literal.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_unknown_macros_and_includes">Unknown macros and includes</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>An <code>include</code> macro reaching the renderer fails, since the parser resolves includes before rendering.
+A macro the renderer has no case for, such as <code>tooltip:foo[a hint]</code>, is written as text by default, as Asciidoctor writes a macro no extension registers: <code>Configuration.setUnknownMacro(UnknownMacro.IGNORE)</code> writes nothing, <code>UnknownMacro.FAIL</code> throws an <code>IllegalArgumentException</code> naming the macro, <code>UnknownMacro.TEXT</code> writes the macro as text, and the attribute <code>yupiik-renderer-githubflavoredmarkdown-unknownMacro</code>, in the document or in the attributes of the configuration, wins over the option.
+A subclass renders its own macros in <code>onMissingMacro</code>.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_extending_the_renderer">Extending the renderer</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>A subclass can override any rendering method, and the override also applies inside admonitions, lists and tables.
+A subclass that wants a text run written as it is overrides <code>escapeText</code>.
+<code>new GithubFlavoredMarkdownRenderer(configuration, sibling)</code> takes a subclass of <code>VisitorSibling</code>, whose readings then apply to the renderer and to its state, see <a href="asciidoc-java-model.html#_reading_the_model_as_the_renderers_do">Reading the model as the renderers do</a>.</p>
+ </div>
+ </div>
+ </div>
+                
+                <nav class="page-footer-nav" aria-label="Docs pages">
+    <a href="asciidoc-java-html.html" class="page-footer-nav-link-prev">
+    <div>Previous</div>
+    <div>HTML renderer</div>
+</a>
+    <a href="asciidoc-java-pdf.html" class="page-footer-nav-link-next">
+    <div>Next</div>
+    <div>PDF renderer</div>
+</a>
+</nav>
+            </div>
+        </div>
+<div class="page-navigation-right">
+        <h3>Navigation</h3>
+        <nav class="generated-nav-menu"></nav>
+    </div>
+    </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-social">
+                <ul class="social-list">
+                <li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+                </ul>
+            </div>
+            <nav class="footer-bar"><small class="copyright">Yupiik &copy;</small><a class="legal-link" href="https://www.yupiik.com/terms-of-use/">Terms of use</a><a class="legal-link" href="https://www.yupiik.com/privacy-policy/">Privacy policy</a></nav>
+        </div>
+    </footer>
+
+    <div class="modal" id="searchModal" role="dialog" aria-label="Search site">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-header">
+            <h5 class="modal-title">Search</h5>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input class="form-control" id="searchInput" placeholder="Search the docs..." autocomplete="off">
+            <div class="search-hits"></div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
+    <script>if (!(window.minisite || {}).skipHighlightJs) {
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
+        function addCopyButtons(clipboard) {
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
+          });
+        }
+        if (navigator && navigator.clipboard) {
+         addCopyButtons(navigator.clipboard);
+        } else {
+         var script = document.createElement('script');
+         script.src = '//cdnjs.cloudflare.com/ajax/libs/clipboard-polyfill/2.7.0/clipboard-polyfill.promise.js';
+         script.integrity = 'sha256-waClS2re9NUbXRsryKoof+F9qc1gjjIhc2eT7ZbIv94=';
+         script.crossOrigin = 'anonymous';
+         script.onload = function() {addCopyButtons(clipboard);};
+         document.body.appendChild(script);
+        }
+    }</script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script>$('.page-content-body').generatedNavMenu();</script>
+    
+    
+
+<script>
+    (function () {
+        // theme toggle
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            toggle.addEventListener('click', function () {
+                var next = currentDark() ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
+            });
+        }
+        // search modal
+        var modal = document.getElementById('searchModal');
+        function openModal() { if (modal) modal.classList.add('open'); }
+        function closeModal() { if (modal) modal.classList.remove('open'); }
+        var sb = document.getElementById('search-button');
+        if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+        if (modal) {
+            modal.addEventListener('click', function (e) { if (e.target.closest('[data-close-modal]')) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        }
+    })();
+</script>
+</body>
+</html>

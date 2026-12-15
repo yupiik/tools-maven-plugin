@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>Maven</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -54,17 +54,35 @@
     <h3 class="menu-label">Menu</h3>
     <ul>
 <li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html" aria-current="page">
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
     <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
@@ -84,8 +102,8 @@
                 <div id="preamble">
  <div class="sectionbody">
  <div class="paragraph">
- <p>To learn all goals available in the maven plugin read  <a href="mojo/yupiik-tools-maven-plugin.html">Yupiik Tools Maven Plugin</a>
- dedicated page.</p>
+ <p>To learn about all the goals of the Maven plugin, read the dedicated <a href="mojo/yupiik-tools-maven-plugin.html">Yupiik Tools Maven Plugin</a> page.
+The plugin, like every module of this repository, requires Java 17.</p>
  </div>
  </div>
  </div>
@@ -93,26 +111,21 @@
   <h2 id="_chain_plugins">Chain plugins</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-Mojo can be chained from the command like - without pom declaration.
- </p>
+ <p>Mojos can be chained from the command line, without a pom declaration.</p>
  </div>
  <div class="paragraph">
- <p>
-This is the case of the git report one and PDF one for example:
- </p>
+ <p>For example, the <code>git-report</code> and <code>pdf</code> mojos can be chained:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mvn \
+ <pre class="highlight"><code class="language-bash" data-lang="bash">mvn \
     io.yupiik.maven:yupiik-tools-maven-plugin:$version:git-report \
     io.yupiik.maven:yupiik-tools-maven-plugin:$version:pdf \
     -Dyupiik.workDir=work \
     -Dyupiik.git-report.dotGit=/path/to/project/.git \
-    -Dyupiik.git-report.target=log.adoc
+    -Dyupiik.git-report.target=log.adoc \
     -Dyupiik.pdf.source=log.adoc \
-    -Dyupiik.pdf.target=.
-</code></pre>
+    -Dyupiik.pdf.target=.</code></pre>
  </div>
  </div>
  </div>
@@ -121,13 +134,11 @@ This is the case of the git report one and PDF one for example:
   <h2 id="_pdf_and_latex_formula">PDF and latex formula</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-You can enable latex formula support in PDF adding the related dependency:
- </p>
+ <p>You can enable LaTeX formula support in PDF by adding the related dependency:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
   &lt;configuration&gt;
@@ -140,25 +151,21 @@ You can enable latex formula support in PDF adding the related dependency:
       &lt;version&gt;1.0.7&lt;/version&gt;
     &lt;/dependency&gt;
   &lt;/dependencies&gt;
-&lt;/plugin&gt;
-</code></pre>
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  <div class="paragraph">
- <p>
-Then usage is as follow:
- </p>
+ <p>Then use it as follows:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">
 [jlatexmath]
 --
 x = a + b
 --
 
-This formula (jmath:_[a + b]) is cool.
-</code></pre>
+This formula (jmath:_[a + b]) is cool.</code></pre>
  </div>
  </div>
  </div>
@@ -167,17 +174,14 @@ This formula (jmath:_[a + b]) is cool.
   <h2 id="_pom_less_pdf_rendering">Pom-less PDF rendering</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-You can render an asciidoctor file without a pom nor pom declaration:
- </p>
+ <p>You can render an AsciiDoc file without a pom or a pom declaration:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mvn \
+ <pre class="highlight"><code class="language-bash" data-lang="bash">mvn \
   io.yupiik.maven:yupiik-tools-maven-plugin:$version:pdf \
   -Dyupiik.pdf.source=content.adoc \
-  -Dyupiik.pdf.target=.
-</code></pre>
+  -Dyupiik.pdf.target=.</code></pre>
  </div>
  </div>
  </div>
@@ -186,32 +190,13 @@ You can render an asciidoctor file without a pom nor pom declaration:
   <h2 id="_minisite">Minisite</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p> <a href="mojo/minisite.html">minisite</a>
- can push the minisite to a remote target (often git backed pages).</p>
- </div>
- <div class="admonitionblock tip">
-  <table>
-    <tbody>
-     <tr>
-      <td class="icon">
-     <div class="title">TIP</div>
-       </td>
-      <td class="content">
- <div class="paragraph">
- <p>as all plugins it requires Java 11 but if you want to use it with Java 8 you can use <code>minisite-core</code> module with <code>exec-maven-plugin</code> since version 1.1.1.</p>
- </div>
-    </td>
-   </tr>
-      </tbody>
-  </table>
+ <p><a href="mojo/minisite.html">minisite</a> can push the minisite to a remote target (often Git-backed pages).</p>
  </div>
  <div class="paragraph">
- <p>
-Here is the related documentation.
- </p>
+ <p>Here is the related documentation.</p>
  </div>
  <div class="paragraph">
- <p>The configuration supports a <code>git</code> entry if you want to upload to a Git branch the generated website (like <code>gh-pages</code>):</p>
+ <p>The configuration supports a <code>git</code> entry if you want to upload the generated website to a Git branch (like <code>gh-pages</code>):</p>
  </div>
  <table class="tableblock frame-all grid-all stretch">
   <colgroup>
@@ -221,149 +206,66 @@ Here is the related documentation.
   </colgroup>
   <thead>
    <tr>
-    <th class="tableblock halign-left">
-Name    </th>
-    <th class="tableblock halign-left">
-Type    </th>
-    <th class="tableblock halign-left">
-Description    </th>
+    <th class="tableblock halign-left valign-top">Name</th>
+    <th class="tableblock halign-left valign-top">Type</th>
+    <th class="tableblock halign-left valign-top">Description</th>
    </tr>
   </thead>
   <tbody>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-branch</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Git branch to update (default to <code>refs/heads/gh-pages</code>).</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">branch</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Git branch to update (defaults to <code>refs/heads/gh-pages</code>).</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-username</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Username if serverId is not set.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">username</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Username, used when the server of <code>serverId</code> has no password.</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-password</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Password if serverId is not set.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">password</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Password, used when the server of <code>serverId</code> has no password.</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-serverId</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-ServerID to use to get username/password from settings.xml - default to <code>project.scm.url</code>. If not set it fallbacks on the git url host. If using a git url which is a SSH one, you can set passphrase and privateKey location in the server.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">serverId</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Server id used to read the username and password from settings.xml; defaults to <code>project.scm.url</code>. If no server matches, the host of <code>project.scm.url</code> is tried; one of the two must match. With an SSH Git URL, you can set the passphrase and the privateKey location in the server.</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-url</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Git url.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">url</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Git URL.</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-ignore</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>boolean</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Should the execution be skipped - enables to set a maven variable.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">ignore</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>boolean</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Whether the execution is skipped; lets you set it from a Maven variable.</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-prefix</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Prefix prepended to file in the git repo (ex: <code>public/</code>).</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">prefix</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Prefix prepended to the files in the Git repository (ex: <code>public/</code>).</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-noJekyll</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>boolean</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Will force a <code>.nojekyll</code> file presence if <code>true</code>.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">noJekyll</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>boolean</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Writes a <code>.nojekyll</code> file when <code>true</code> (the default).</p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-envBase64SshKey</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>String</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Environment variable the private key will be read as base64 encoded from - useful on CI. note that <code>&lt;value&gt;_PH</code> environment variable must contain the associated passphrase.</p>
-    </td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">envBase64SshKey</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Environment variable from which the base64-encoded private key is read, useful on CI; defaults to <code>YUPIIK_MINISITE_DEPLOY_KEY</code>. Note that the <code>&lt;value&gt;_PH</code> environment variable must contain the associated passphrase.</p></td>
    </tr>
   </tbody>
  </table>
  <div class="paragraph">
- <p>The configuration also supports an experimental Atlassian Confluence export support. It only works using the default template and require a configuration similar to <code>git</code> or <code>ftp</code> exports:</p>
+ <p>The configuration also supports an experimental export to Atlassian Confluence.
+It only works with the default template and requires a configuration similar to <code>git</code> or <code>ftp</code> exports:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;profile&gt; &lt;!--  mvn clean package -Pconfluence  --&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;profile&gt; &lt;!--  mvn clean package -Pconfluence  --&gt;
   &lt;id&gt;confluence&lt;/id&gt;
   &lt;build&gt;
     &lt;plugins&gt;
@@ -381,7 +283,7 @@ Environment variable the private key will be read as base64 encoded from - usefu
               &lt;confluence&gt;
                 &lt;ignore&gt;false&lt;/ignore&gt;
                 &lt;url&gt;https://base.atlassian.net/wiki/&lt;/url&gt; &lt;!-- for cloud, for an on premise instance the /wiki/ is not always needed --&gt;
-                &lt;authorization&gt;Basic base64_value_of(your mail:your token)&gt;&lt;/authorization&gt;
+                &lt;authorization&gt;Basic base64_value_of(your mail:your token)&lt;/authorization&gt;
                 &lt;space&gt;YOURSPACE&lt;/space&gt;
                 &lt;skipIndex&gt;false&lt;/skipIndex&gt; &lt;!-- if true, will skip all index.html files --&gt;
               &lt;/confluence&gt;
@@ -391,446 +293,320 @@ Environment variable the private key will be read as base64 encoded from - usefu
       &lt;/plugin&gt;
     &lt;/plugins&gt;
   &lt;/build&gt;
-&lt;/profile&gt;
-</code></pre>
+&lt;/profile&gt;</code></pre>
  </div>
  </div>
  <div class="admonitionblock important">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">IMPORTANT</div>
+     <div class="title">Important</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>the nested support of this exporter is very experimental, and we recommend you to keep only one level of <code>.adoc</code> files using it.</p>
- </div>
-    </td>
+The nested support of this exporter is very experimental, and we recommend that you keep only one level of <code>.adoc</code> files when using it.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="sect2">
   <h3 id="_confluence_limitations">Confluence Limitations</h3>
- <div class="sectionbody">
  <div class="ulist">
  <ul>
   <li>
- <p>
-Assets are not uploaded so ensure to configure Asciidoctor to embed all assets in HTML,
- </p>
+ <p>Assets are not uploaded, so make sure to configure Asciidoctor to embed all assets in HTML,</p>
   </li>
   <li>
- <p>
-It only works with the default theme since we extract metadata from there to enable to update the space,
- </p>
+ <p>It only works with the default theme, since metadata is extracted from it to update the space,</p>
   </li>
   <li>
- <p>
-To look nice, you can need to tune the Confluence space CSS to import admonitions, codeblocks, ... styling (can require some admin permissions).
- </p>
+ <p>To look nice, you may need to tune the Confluence space CSS to import the styling of admonitions, code blocks, &hellip;&#8203; (this can require admin permissions).</p>
   </li>
  </ul>
- </div>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_blog">Blog</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>
-Blog is supported if pages contain at least one block metadata. Here is the list of available attributes you can use:
- </p>
+ <p>The blog is supported if pages contain at least one blog attribute.
+Here is the list of available attributes you can use:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>:minisite-blog-published-date: yyyy-MM-dd</code>: when the page will be rendered (if not set it is always rendered).</p>
- </div>
+   <p><code>:minisite-blog-published-date: yyyy-MM-dd</code>: when the page will be rendered (if not set it is always rendered).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>:minisite-blog-categories: c1,c2</code>: comma separated list of categories of this post</p>
- </div>
+   <p><code>:minisite-blog-categories: c1,c2</code>: comma-separated list of categories of this post.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>:minisite-blog-authors: My, Myself</code>: comma separated list of author names</p>
- </div>
+   <p><code>:minisite-blog-authors: My, Myself</code>: comma-separated list of author names.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>:minisite-blog-summary: Some short description.</code>: the summary of this post used on post list pages.</p>
- </div>
+   <p><code>:minisite-blog-summary: Some short description.</code>: the summary of this post used on post list pages.</p>
   </li>
  </ul>
  </div>
  <div class="paragraph">
- <p>
-Blog page example:
- </p>
+ <p>Blog page example:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">= My Post
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= My Post
 :minisite-blog-published-date: 2021-02-16T16:00
 :minisite-blog-categories: others,simple
 :minisite-blog-authors: Romain Manni-Bucau
 :minisite-blog-summary: Second post.
 
-Bla bla
-</code></pre>
- </div>
+Bla bla</code></pre>
  </div>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_pre_action">Pre-Action</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Pre actions enables to generate some content from the project. It is typically used to generate configuration from code or things like that. It uses the documentation module classpath. Actions must implement <code>Runnable</code> and can have some (public) constructor parameters (we use parameter names to match so ensure to enable <code>-parameters</code> in maven compiler plugin):</p>
+ <p>Pre-actions generate content from the project.
+They are typically used to generate configuration from code or things like that.
+They use the documentation module classpath.
+Actions must implement <code>Runnable</code> and can have some (public) constructor parameters (parameters are matched by name, so make sure to enable <code>-parameters</code> in the Maven compiler plugin):</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>configuration</code> (<code>Map&lt;String, String&gt;</code>): the action configuration, it enables to reuse it if needed or write generic actions</p>
- </div>
+   <p><code>configuration</code> (<code>Map&lt;String, String&gt;</code>): the action configuration; it lets you reuse it if needed or write generic actions</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>sourceBase</code> (<code>Path</code>): the base directory you can generate <code>.adoc</code> into (generally where you sources are, tip: use <code>generated</code> folder to be able to exclude it in <code>.gitignore</code> if desired)</p>
- </div>
+   <p><code>sourceBase</code> (<code>Path</code>): the base directory you can generate <code>.adoc</code> into (generally where your sources are; tip: use a <code>generated</code> folder to be able to exclude it in <code>.gitignore</code> if desired)</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>outputBase</code> (<code>Path</code>): the base directory you can generate direct html assets</p>
- </div>
+   <p><code>outputBase</code> (<code>Path</code>): the base directory where you can generate HTML assets directly</p>
   </li>
  </ul>
  </div>
  <div class="sect3">
   <h4 id="_maven_plugin">Maven Plugin</h4>
- <div class="sectionbody">
  <div class="paragraph">
  <p>Using <code>type=maven-plugin</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.MojoDocumentationGeneration</code> you can get a <code>plugin.xml</code> file parsed to generate:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p>One file per goal with some usage, the goal description and parameters (named <code>&lt;goal&gt;.adoc</code>)</p>
- </div>
+   <p>One file per goal with some usage, the goal description and parameters (named <code>&lt;goal&gt;.adoc</code>)</p>
   </li>
   <li>
- <div class="paragraph">
- <p>One file listing all goals (named <code>&lt;goal-prefix&gt;-maven-plugin.adoc</code>)</p>
- </div>
+   <p>One file listing all goals (named <code>&lt;goal-prefix&gt;-maven-plugin.adoc</code>)</p>
   </li>
  </ol>
  </div>
  <div class="paragraph">
- <p>
-The configuration of this action is:
- </p>
+ <p>The configuration of this action is:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>pluginXml</code>: file path or resource to find the <code>plugin.xml</code> file.</p>
- </div>
+   <p><code>pluginXml</code>: file path or resource to find the <code>plugin.xml</code> file.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>toBase</code>: where to generate the <code>adoc</code>.</p>
- </div>
+   <p><code>toBase</code>: where to generate the <code>adoc</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>description</code>: a global plugin description for the &quot;listing&quot; page (default is empty and page will just list goals).</p>
- </div>
+   <p><code>description</code>: a global plugin description for the &quot;listing&quot; page (default is empty and page will just list goals).</p>
   </li>
  </ol>
- </div>
  </div>
  </div>
  <div class="sect3">
   <h4 id="_copy">Copy</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=copy</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.CopyFile</code> will copy a file from a source to a destination: It is typically useful for assets (<code>openapi.json</code> for example).</p>
+ <p>Using <code>type=copy</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.CopyFile</code> will copy a file from a source to a destination.
+It is typically useful for assets (<code>openapi.json</code> for example).</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>from</code>: source file.</p>
- </div>
+   <p><code>from</code>: source file.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>to</code>: destination.</p>
- </div>
+   <p><code>to</code>: destination.</p>
   </li>
  </ol>
  </div>
  </div>
- </div>
  <div class="sect3">
   <h4 id="_json_schema">JSON-Schema</h4>
- <div class="sectionbody">
  <div class="paragraph">
  <p>Using <code>type=jsonschema</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.JsonSchemaGenerator</code> will generate a JSON-Schema from a class:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>class</code>: the class to generate the schema from.</p>
- </div>
+   <p><code>class</code>: the class to generate the schema from.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>to</code>: destination of the schema.</p>
- </div>
+   <p><code>to</code>: destination of the schema.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>type</code>: <code>JSON</code> for a raw JSON-Schema (default) or <code>ADOC</code> for a textual, asciidoctor output.</p>
- </div>
+   <p><code>type</code>: <code>JSON</code> for a raw JSON-Schema (default) or <code>ADOC</code> for a textual, AsciiDoc output.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>setClassAsTitle</code>: <code>true</code> to force object title to be the class name.</p>
- </div>
+   <p><code>setClassAsTitle</code>: <code>true</code> to force object title to be the class name.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>useReflectionForDefaults</code>: <code>true</code> to force reflection to try to extract defaults of attributes.</p>
- </div>
+   <p><code>useReflectionForDefaults</code>: <code>true</code> to force reflection to try to extract defaults of attributes.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>pretty</code> when type=JSON, should the JSON be prettified or not (default=true).</p>
- </div>
+   <p><code>pretty</code>: when type=JSON, whether the JSON is prettified (default=true).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>levelPrefix</code> when type=ADOC, a title prefix (<code>==</code> for example), <code>=</code> by default.</p>
- </div>
+   <p><code>levelPrefix</code>: when type=ADOC, a title prefix (<code>==</code> for example), <code>=</code> by default.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>title</code> and <code>description</code> enable to set class title/description for its json schema. It is required for type=ADOC.</p>
- </div>
+   <p><code>title</code> and <code>description</code>: the title and description of the class in its JSON schema. They are required for type=ADOC.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>annotationOnlyProvidesTheDescription</code> enable to never take the title from an annotation (<code>@Description(value)</code> case).</p>
- </div>
+   <p><code>annotationOnlyProvidesTheDescription</code>: <code>true</code> to never take the title from an annotation (<code>@Description(value)</code> case).</p>
   </li>
  </ol>
  </div>
  <div class="admonitionblock note">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">NOTE</div>
+     <div class="title">Note</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>the model classes can use a custom <code>@Description(title,description)</code> annotation (note that <code>@Doc</code> is also supported and <code>value</code> method can be used instead of <code>description</code>). See <code>JsonDocExtractor</code> for more details.</p>
- </div>
-    </td>
+The model classes can use a custom <code>@Description(title,description)</code> annotation (note that <code>@Doc</code> is also supported and the <code>value</code> method can be used instead of <code>description</code>).
+See <code>JsonDocExtractor</code> for more details.
+</td>
    </tr>
-      </tbody>
   </table>
- </div>
  </div>
  </div>
  <div class="sect3">
   <h4 id="_json_schema_to_asciidoc">JSON-Schema to asciidoc</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=jsonschema2adoc</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.JsonSchema2AdocGenerator</code> will generate an asciidoctor document from a JSON-Schema file (intended to be used with fusion mainly):</p>
+ <p>Using <code>type=jsonschema2adoc</code> (recommended) or <code>type=io.yupiik.maven.service.action.builtin.JsonSchema2AdocGenerator</code> will generate an AsciiDoc document from a JSON-Schema file (intended mainly for Fusion):</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>schema</code>: location of the schema (JSON).</p>
- </div>
+   <p><code>schema</code>: location of the schema (JSON).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>root</code>: key under <code>schemas</code> map of the root schema to generate a doc for.</p>
- </div>
+   <p><code>root</code>: key under <code>schemas</code> map of the root schema to generate a doc for.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>levelPrefix</code>: prefix to set for title (default <code>=</code>).</p>
- </div>
+   <p><code>levelPrefix</code>: prefix to set for title (default <code>=</code>).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>output</code>: where to generate the <code>.adoc</code>.</p>
- </div>
+   <p><code>output</code>: where to generate the <code>.adoc</code>.</p>
   </li>
  </ol>
- </div>
  </div>
  </div>
  <div class="sect3">
   <h4 id="_openmetrics_renderer">OpenMetrics renderer</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=openmetrics2adoc</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.OpenMetricsToAsciidoc</code> will generate an asciidoctor form from an OpenMetrics export.</p>
+ <p>Using <code>type=openmetrics2adoc</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.OpenMetricsToAsciidoc</code> will generate AsciiDoc from an OpenMetrics export.</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>source</code>: path of the openmetrics dump.</p>
- </div>
+   <p><code>source</code>: path of the OpenMetrics dump.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>to</code>: destination of the asciidoc generated from <code>source</code>.</p>
- </div>
+   <p><code>to</code>: destination of the AsciiDoc generated from <code>source</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>levelPrefix</code>: a prefix set before the part title (<code>== </code> by default for a second level title).</p>
- </div>
+   <p><code>levelPrefix</code>: a prefix set before the part title (`== ` by default for a second level title).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>legend</code>: should tables have a legend (name of the metric), default to <code>true</code>.</p>
- </div>
+   <p><code>legend</code>: should tables have a legend (name of the metric), defaults to <code>true</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>header</code>: prefix the whole rendering (enables to set a title and some options if needed).</p>
- </div>
+   <p><code>header</code>: prefix the whole rendering (lets you set a title and some options if needed).</p>
   </li>
  </ol>
- </div>
  </div>
  </div>
  <div class="sect3">
   <h4 id="_yupiik_batch_simple_configuration_renderer">Yupiik Batch simple-configuration renderer</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=simple-configuration</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.SimpleConfigurationGenerator</code> will generate an asciidoctor from a configuration class passed in <code>class</code> <code>&lt;configuration&gt;</code> option.</p>
+ <p>Using <code>type=simple-configuration</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.SimpleConfigurationGenerator</code> will generate AsciiDoc from the configuration class passed in the <code>class</code> <code>&lt;configuration&gt;</code> option.</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>class</code>: root configuration fully qualified name.</p>
- </div>
+   <p><code>class</code>: root configuration fully qualified name.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>output</code>: where to generate the <code>.adoc</code> to.</p>
- </div>
+   <p><code>output</code>: where to generate the <code>.adoc</code>.</p>
   </li>
  </ol>
- </div>
  </div>
  </div>
  <div class="sect3">
   <h4 id="_download_and_unzip">Download and Unzip</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=download-unzip</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.DownloadAndUnzip</code> enables to download a zip from a HTTP url then extract it totally or partially to a particular folder. This can be used to download a git repository using Github/Gitlab/Gitea API for example.</p>
+ <p>Using <code>type=download-unzip</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.DownloadAndUnzip</code> downloads a zip from an HTTP URL, then extracts it, fully or partially, into a particular folder.
+This can be used to download a Git repository using the GitHub/GitLab/Gitea API for example.</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>url</code>: the zip URL.</p>
- </div>
+   <p><code>url</code>: the zip URL.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>subpath</code>: the subpath to copy in <code>target</code>. It filters the zip entries names by prefix.</p>
- </div>
+   <p><code>subpath</code>: the subpath to copy in <code>target</code>. It filters the zip entry names by prefix.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>headers</code>: in properties format, a set of headers to set.</p>
- </div>
+   <p><code>headers</code>: in properties format, a set of headers to set.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>target</code>: where to copy the selected files.</p>
- </div>
+   <p><code>target</code>: where to copy the selected files.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>workdir</code>: temporary folder (to download the zip), temporary if not set.</p>
- </div>
+   <p><code>workdir</code>: the folder the zip is downloaded to; a temporary folder if not set.</p>
   </li>
  </ol>
  </div>
  </div>
- </div>
  <div class="sect3">
   <h4 id="_replace_string_in_file">Replace string in file</h4>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Using <code>type=replace-in-file</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.ReplaceInFile</code> will rewrite a text file replacing a string by another one.</p>
+ <p>Using <code>type=replace-in-file</code> (recommended) or <code>type=io.yupiik.tools.minisite.action.builtin.ReplaceInFile</code> will rewrite a text file, replacing a string with another one.</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p><code>source</code>: file to rewrite.</p>
- </div>
+   <p><code>source</code>: file to rewrite.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>token</code>: text to replace.</p>
- </div>
+   <p><code>token</code>: text to replace.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>replacement</code>: text replacing <code>token</code>.</p>
- </div>
+   <p><code>replacement</code>: text replacing <code>token</code>.</p>
   </li>
  </ol>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>using <code>regex{xxx}</code> as <code>token</code> will use a java regex to do the replacement.</p>
- </div>
-    </td>
+Using <code>regex{xxx}</code> as <code>token</code> will use a Java regex to do the replacement.
+</td>
    </tr>
-      </tbody>
   </table>
- </div>
- </div>
  </div>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_example">Example</h3>
- <div class="sectionbody">
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
   &lt;executions&gt;
@@ -851,128 +627,192 @@ The configuration of this action is:
       &lt;/configuration&gt;
     &lt;/execution&gt;
   &lt;/executions&gt;
-&lt;/plugin&gt;
-</code></pre>
- </div>
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_page_attributes">Page attributes</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>
-Some specific attributes enables to customize the generation. Here is their list:
- </p>
+ <p>Some specific attributes customize the generation:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>minisite-skip=[true|false]</code> enables to skip a <code>.adoc</code> rendering even if not in <code>_partials</code> directory.</p>
- </div>
+   <p><code>minisite-skip</code> skips the rendering of an <code>.adoc</code> file even when it is not in the <code>_partials</code> directory, whatever its value.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-path=&lt;string&gt;</code> enables to force the relative path of the file, for example a file name foo-bar.adoc with the attribute <code>minisite-path</code> set to <code>foo/bar.html</code> will output a <code>foo/bar.html</code> file instead of <code>foo-bar.html</code>. Note however it does not rewrite the links to ensure to use <code>link:.....html[]</code> instead of <code>ref</code> to link this page then.</p>
- </div>
+   <p><code>minisite-path=&lt;string&gt;</code> forces the relative path of the output file: for example, a file named <code>foo-bar.adoc</code> with the attribute <code>minisite-path</code> set to <code>foo/bar.html</code> is written to <code>foo/bar.html</code> instead of <code>foo-bar.html</code>. Note that links are not rewritten, so link to this page with <code>link:.....html[]</code> instead of <code>xref</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-highlightjs-skip</code> enables to not setup highlight.js for the page (useful with swagger-ui for example).</p>
- </div>
+   <p><code>minisite-highlightjs-skip</code> disables highlight.js for the page (useful with swagger-ui for example).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-nav-prev-label</code>/<code>minisite-nav-next-label</code> enables to add a bottom page &quot;previous&quot;/&quot;next&quot; link to another page, this attribute defines its label.</p>
- </div>
+   <p><code>minisite-nav-prev-label</code>/<code>minisite-nav-next-label</code> adds a &quot;previous&quot;/&quot;next&quot; link to another page at the bottom of the page; this attribute defines its label.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-nav-prev-link</code>/<code>minisite-nav-next-link</code> enables to add a bottom page &quot;previous&quot;/&quot;next&quot; link to another page, this attribute defines its link (label is required), if label is defined but not the link, the link is the label lowercased with iphens instead of spaces and html extension.</p>
- </div>
+   <p><code>minisite-nav-prev-link</code>/<code>minisite-nav-next-link</code> adds a &quot;previous&quot;/&quot;next&quot; link to another page at the bottom of the page; this attribute defines its link (the label is required). If the label is defined but not the link, the link is the label in lower case, with hyphens instead of spaces and the <code>.html</code> extension.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-breadcrumb</code> enables to define a page breadcrumb (navigation tree) at the top of the content. Syntax is the following: <code>:minisite-breadcrumb: Home[#] &gt; Another Page[link-to-another-page.html] &gt; This page</code>. If there is a <code>[xxx]</code>, then <code>xxx</code> is considered as a link.</p>
- </div>
+   <p><code>minisite-breadcrumb</code> defines a page breadcrumb (navigation tree) at the top of the content. The syntax is: <code>:minisite-breadcrumb: Home[#] &gt; Another Page[link-to-another-page.html] &gt; This page</code>. If there is a <code>[xxx]</code>, then <code>xxx</code> is used as a link.</p>
   </li>
  </ul>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
-for a good documentation it is highly recommended to use nav and breadcrumb features.    </td>
+For good documentation, the nav and breadcrumb features are highly recommended.
+</td>
    </tr>
-      </tbody>
   </table>
- </div>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_index_generation">Index generation</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>To include a page in the index it must contain <code>minisite-index</code> attribute. Its value is the order of the entry in the index tiles.</p>
+ <p>To include a page in the index, give it the <code>minisite-index</code> attribute.
+Its value is the order of the entry in the index tiles.</p>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>ensure to not use <code>1</code>, <code>2</code>, <code>3</code>, ... but rather <code>100</code>, <code>200</code>, ... to easily insert an item later.</p>
- </div>
-    </td>
+Use <code>100</code>, <code>200</code>, &hellip;&#8203; rather than <code>1</code>, <code>2</code>, <code>3</code>, &hellip;&#8203;, so that an item is easy to insert later.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>minisite-index-title</code> attribute enables to override link text.</p>
- </div>
+   <p><code>minisite-index-title</code> attribute enables to override link text.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-index-icon</code> attribute enables to override font awesome icon (without <code>fa-</code> prefix).</p>
- </div>
+   <p><code>minisite-index-icon</code> attribute enables to override font awesome icon (without <code>fa-</code> prefix).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minisite-index-description</code> attribute enables to override the text in the index tile for the page entry.</p>
- </div>
+   <p><code>minisite-index-description</code> attribute enables to override the text in the index tile for the page entry.</p>
   </li>
  </ul>
  </div>
  </div>
+ <div class="sect2">
+  <h3 id="_left_menu">Left menu</h3>
+ <div class="paragraph">
+ <p>The left menu of a page is defined by <code>minisite-menu-&lt;position&gt;</code> attributes, read from the page attributes, else from the <code>attributes</code> of the plugin configuration, with both engines.
+A page attribute wins over the configuration attribute of the same name, so a site usually defines one menu in the configuration and a page can change an entry of it in its header (with the Asciidoctor engine, the configuration attributes are locked by Asciidoctor itself unless their value ends with <code>@</code>, as for any attribute set by the API).
+The value of an entry is the path of its target from the site root, with or without the <code>.html</code> extension when it names a page (<code>/docs/</code> names <code>/docs/index.html</code> when the <code>content</code> folder has that page; the generated home page is not a page of the menu), or a URL (<code><a href="https://..." class="inline-code">https://...</a></code>), which is linked as written:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">:minisite-menu-1: /getting-started.html
+:minisite-menu-1-title: Getting Started
+:minisite-menu-1-icon: home
+:minisite-menu-1-1: /installation.html
+:minisite-menu-1-2: /configuration.html
+:minisite-menu-2: /guides.html</code></pre>
+ </div>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 25%;">
+   <col style="width: 75%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Meaning</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>minisite-menu-&lt;n&gt;</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A top level entry, numbered from 1. <code>minisite-menu-&lt;n&gt;-&lt;m&gt;</code> is an entry under it, numbered from 1 again, at any depth. The entries are read until the first missing number, so a gap in the numbering ends the list, and an attribute which is not a position is ignored.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>minisite-menu-&lt;position&gt;-title</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The text of the entry, by default the <code>minisite-index-title</code> attribute or the title of the target page, or the value itself when it is not a page of the <code>content</code> folder.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>minisite-menu-&lt;position&gt;-icon</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The font awesome icon of the entry (<code>home</code> or <code>fa-home</code>), by default the icon of the target page (its <code>minisite-index-icon</code> attribute) for a top level entry; a nested entry, or an entry which is not a page, has no icon unless this attribute sets one.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>minisite-left-menu-prefix</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Written before each entry starting with a slash: with <code>/docs</code>, the entry <code>/getting-started.html</code> links to <code>/docs/getting-started.html</code>. Alone, without <code>minisite-menu-1</code>, it defines no menu.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The <code>left-menu.hb</code> template gets <code>siteBase</code> (below), <code>listItems</code>, the entries rendered with <code>left-menu-item.hb</code>, and <code>items</code>, the entries as a list a custom template can iterate with <code>{{#each items}}</code>.
+Each entry has the model of the page it links to, plus these keys:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 25%;">
+   <col style="width: 75%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Key</th>
+    <th class="tableblock halign-left valign-top">Value</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>path</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The link target without the site base: the prefix and the entry, with <code>.html</code> added when the page is found that way (<code>index.html</code> for an entry ending with a slash), or the URL as written.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>siteBase</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The site base without its trailing slash, empty for an entry linked as written. The <code>siteBase</code> of the page templates is the configured value as written.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>href</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>siteBase</code> then <code>path</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>active</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> for the entry of the page being rendered, at every level, as for the legacy menu.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>text</code>, <code>title</code>, <code>icon</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The text, the link title and the icon of the entry.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>items</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The entries under this one, as a list.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>children</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">These entries rendered as a nested list with <code>left-menu-item.hb</code>.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The default <code>left-menu-item.hb</code> builds the link with <code>{{{siteBase}}}{{{path}}}</code> and marks the entry of the page with <code>{{#if active}} aria-current="page"{{/if}}</code>, which the default theme highlights; the theme also colours the parent entries of that entry.
+A page without <code>minisite-menu-1</code> shows the menu built from the <code>minisite-index</code> attributes of the pages, which is deprecated, logs a warning and gives the template <code>listItems</code> only.</p>
+ </div>
  </div>
  <div class="sect2">
   <h3 id="_theme_and_templates">Theme and templates</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>The minisite default templates are rendered with a  <a href="https://handlebarsjs.com/">handlebars</a>
--like engine so they can be <code>.hb</code> files. To customize the look and feel, read the  <a href="minisite-theme.html">Minisite Theme</a>
- dedicated page.</p>
- </div>
+ <p>The minisite default templates are rendered with a <a href="https://handlebarsjs.com/">handlebars</a>-like engine so they can be <code>.hb</code> files.
+To customize the look and feel, read the dedicated <a href="minisite-theme.html">Minisite Theme</a> page.</p>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_synchronize_releases_example">Synchronize Releases Example</h3>
- <div class="sectionbody">
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
   &lt;executions&gt;
@@ -1016,8 +856,7 @@ for a good documentation it is highly recommended to use nav and breadcrumb feat
       &lt;/configuration&gt;
     &lt;/execution&gt;
   &lt;/executions&gt;
-&lt;/plugin&gt;
-</code></pre>
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  <div class="paragraph">
@@ -1026,52 +865,38 @@ for a good documentation it is highly recommended to use nav and breadcrumb feat
  </div>
  </div>
  </div>
- </div>
  <div class="sect1">
   <h2 id="_bash_cli_skeleton">Bash CLI skeleton</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p> <a href="mojo/script-cli-skeleton.html">script-cli-skeleton</a>
- enables to generates a skeleton layout to write a CLI in bash (helper commands for your project).</p>
+ <p><a href="mojo/script-cli-skeleton.html">script-cli-skeleton</a> generates a skeleton layout to write a CLI in Bash (helper commands for your project).</p>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>can be used on a pomless project: <code>mvn io.yupiik.maven:yupiik-tools-maven-plugin:&lt;version&gt;:script-cli-skeleton -Dyupiik.script-cli-skeleton.directory=/path/to/script-project</code> (version &gt;= 1.0.26).</p>
- </div>
-    </td>
+It can be used on a pomless project: <code>mvn io.yupiik.maven:yupiik-tools-maven-plugin:&lt;version&gt;:script-cli-skeleton -Dyupiik.script-cli-skeleton.directory=/path/to/script-project</code> (version &gt;= 1.0.26).
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="sect2">
   <h3 id="_usage">Usage</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>
-To add a command:
- </p>
+ <p>To add a command:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p>Create an <code>index.sh</code> containing the command script in <code>commands</code> folder</p>
- </div>
+   <p>Create an <code>index.sh</code> containing the command script in the <code>commands</code> folder.</p>
   </li>
   <li>
- <div class="paragraph">
- <p>(optional) create a <code>commands/&lt;your command name&gt;/_cli/help.txt</code> file containing the help description.</p>
- </div>
+   <p>(Optional) Create a <code>commands/&lt;your command name&gt;/_cli/help.txt</code> file containing the help description.</p>
   </li>
  </ol>
- </div>
  </div>
  </div>
  </div>
@@ -1080,91 +905,62 @@ To add a command:
   <h2 id="_maven_asciidoctor_macro">Maven Asciidoctor Macro</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-The project adds asciidoc macros to get back some maven build information. Note that it must be executed in the right lifecycle phase if using some project metadata (plugin does not require any resolution to be usable standalone).
- </p>
+ <p>The project adds AsciiDoc macros that read some Maven build information.
+Note that the mojo that renders the document must run in the right lifecycle phase when a macro uses project metadata (the plugin does not require any resolution, so it can be used standalone).</p>
  </div>
  <div class="sect2">
   <h3 id="_maven_dependencies">maven_dependencies</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>
-Enables to list the project dependencies.
- </p>
+ <p>This macro lists the project dependencies.</p>
  </div>
  <div class="sect3">
   <h4 id="_usage_2">Usage</h4>
- <div class="sectionbody">
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="null hljs">[maven_dependencies,scope=compile]
+ <pre>[maven_dependencies,scope=compile]
 --
---</code></pre>
+--</pre>
  </div>
  </div>
  <div class="paragraph">
- <p>
-Scope can be:
- </p>
+ <p>Scope can be:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <p>
-compile
- </p>
+ <p>compile</p>
   </li>
   <li>
- <p>
-runtime
- </p>
+ <p>runtime</p>
   </li>
   <li>
- <p>
-compile+runtime
- </p>
+ <p>compile+runtime</p>
   </li>
   <li>
- <p>
-runtime+system
- </p>
+ <p>runtime+system</p>
   </li>
   <li>
- <p>
-test
- </p>
+ <p>test</p>
   </li>
   <li>
- <p>
-provided_only
- </p>
+ <p>provided_only</p>
   </li>
   <li>
- <p>
-compile_only
- </p>
+ <p>compile_only</p>
   </li>
   <li>
- <p>
-test_only
- </p>
+ <p>test_only</p>
   </li>
   <li>
- <p>
-system_only
- </p>
+ <p>system_only</p>
   </li>
   <li>
- <p>
-runtime_only
- </p>
+ <p>runtime_only</p>
   </li>
  </ul>
  </div>
  <div class="paragraph">
- <p>The optional attribute <code>groupId</code> is also supported and take a list (comma separated) of groupId to include.</p>
- </div>
- </div>
+ <p>The optional attribute <code>groupId</code> is also supported; it takes a comma-separated list of groupIds to include.</p>
  </div>
  </div>
  </div>
@@ -1174,11 +970,10 @@ runtime_only
   <h2 id="_simple_dependencies">Simple Dependencies</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p> <a href="mojo/simple-dependencies.html">simple-dependencies</a>
- is a trivial and simple alternative to <code>maven-dependency-plugin:list</code> mojo which outputs the data in JSON.</p>
+ <p><a href="mojo/simple-dependencies.html">simple-dependencies</a> is a trivial and simple alternative to <code>maven-dependency-plugin:list</code> mojo which outputs the data in JSON.</p>
  </div>
  <div class="paragraph">
- <p>It is convenient with <code>minisite</code> mojo to format with a custom action the dependencies according to a custom need.</p>
+ <p>With the <code>minisite</code> mojo, it is convenient for formatting the dependencies with a custom action.</p>
  </div>
  </div>
  </div>
@@ -1186,43 +981,37 @@ runtime_only
   <h2 id="_yupiik_oss_extension">Yupiik OSS extension</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-This extension sets up the equivalent of a parent pom but enables to inherit or not from another parent and to benefit from upgrades for free.
- </p>
+ <p>This extension sets up the equivalent of a parent pom but lets you inherit, or not, from another parent and get plugin upgrades by changing only the extension version.</p>
  </div>
  <div class="paragraph">
- <p>
-It is configured in the root project through maven properties:
- </p>
+ <p>It is configured in the root project through Maven properties:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;properties&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;properties&gt;
   &lt;!-- REQUIRED: enable the extension --&gt;
   &lt;yupiik.oss.enabled&gt;true&lt;/yupiik.oss.enabled&gt;
   &lt;!-- OPTIONAL: defaults --&gt;
-  &lt;yupiik.oss.java.version&gt;11&lt;/yupiik.oss.enabled&gt;
-  &lt;yupiik.oss.encoding&gt;UTF-8&lt;/yupiik.oss.enabled&gt;
-  &lt;yupiik.oss.javadoc.doclint&gt;none&lt;/yupiik.oss.enabled&gt;
-  &lt;yupiik.oss..sign.skip&gt;none&lt;/yupiik.oss.enabled&gt;
-&lt;/properties&gt;
-</code></pre>
+  &lt;yupiik.oss.java.version&gt;11&lt;/yupiik.oss.java.version&gt;
+  &lt;yupiik.oss.encoding&gt;UTF-8&lt;/yupiik.oss.encoding&gt;
+  &lt;yupiik.oss.javadoc.doclint&gt;none&lt;/yupiik.oss.javadoc.doclint&gt;
+&lt;/properties&gt;</code></pre>
  </div>
  </div>
  <div class="paragraph">
- <p>
-Just enabling this extension will upgrade a few plugin, enforce the encoding and java version, enforce license check and much more.
- </p>
+ <p><code>yupiik.oss.sign.skip</code> set to <code>true</code> skips the signature and <code>false</code> forces it; without it, the artifacts are signed only when the <code>release</code> profile of the pom is active, which is why the example below declares an empty one.</p>
+ </div>
+ <div class="paragraph">
+ <p>Just enabling this extension upgrades a few plugins, enforces the encoding and Java version, enforces the license check and much more.</p>
  </div>
  <div class="paragraph">
  <p>See <code>io.yupiik.maven.extension.YupiikOSSExtension.afterProjectsRead</code> for details.</p>
  </div>
  <div class="sect2">
   <h3 id="_example_2">Example</h3>
- <div class="sectionbody">
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;
          xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
          xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
   &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
@@ -1248,9 +1037,7 @@ Just enabling this extension will upgrade a few plugin, enforce the encoding and
       &lt;id&gt;release&lt;/id&gt;
     &lt;/profile&gt;
   &lt;/profiles&gt;
-&lt;/project&gt;
-</code></pre>
- </div>
+&lt;/project&gt;</code></pre>
  </div>
  </div>
  </div>
@@ -1260,16 +1047,14 @@ Just enabling this extension will upgrade a few plugin, enforce the encoding and
   <h2 id="_inline_pom_contributor_extension">Inline pom contributor extension</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>It enables to put in each module a <code>YupiikContributor.java</code> file which will be compiled and executed in <code>afterProjectRead(MavenSession)</code> callback.</p>
+ <p>It lets you put a <code>YupiikContributor.java</code> file in each module, which is compiled and executed in the <code>afterProjectsRead(MavenSession)</code> callback.</p>
  </div>
  <div class="paragraph">
- <p>
-Example:
- </p>
+ <p>Example:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import org.apache.maven.AbstractMavenLifecycleParticipant;
+ <pre class="highlight"><code class="language-java" data-lang="java">import org.apache.maven.AbstractMavenLifecycleParticipant;
 import org.apache.maven.execution.MavenSession;
 import org.codehaus.plexus.component.annotations.Component;
 
@@ -1279,23 +1064,18 @@ public class YupiikContributor extends AbstractMavenLifecycleParticipant {
     public void afterProjectsRead(final MavenSession session) {
         System.out.println(&quot;&gt;&gt;&gt;&gt; hello: &quot; + session);
     }
-}
-</code></pre>
+}</code></pre>
  </div>
  </div>
  <div class="paragraph">
- <p>
-This enables to programmatically handle the pom (mainly intended for plugins since dependencies are not synchronized in maven poms when contributed this way).
- </p>
+ <p>This lets you handle the pom programmatically (mainly intended for plugins since dependencies are not synchronized in Maven poms when contributed this way).</p>
  </div>
  <div class="paragraph">
- <p>
-To enable it, enable the related extension:
- </p>
+ <p>To enable it, enable the related extension:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;build&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;build&gt;
   &lt;extensions&gt;
     &lt;extension&gt;
       &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
@@ -1303,24 +1083,19 @@ To enable it, enable the related extension:
       &lt;version&gt;${yupiik-tools-maven-plugin.version}&lt;/version&gt;
     &lt;/extension&gt;
   &lt;/extensions&gt;
-&lt;/build&gt;
-</code></pre>
+&lt;/build&gt;</code></pre>
  </div>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>see <code>io.yupiik.maven.extension.YupiikOSSExtension</code> for a more complex participant example.</p>
- </div>
-    </td>
+See <code>io.yupiik.maven.extension.YupiikOSSExtension</code> for a more complex participant example.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  </div>
@@ -1329,110 +1104,85 @@ To enable it, enable the related extension:
   <h2 id="_crypt_mojos">Crypt mojos</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>Crypt mojos are intended to encrypt/decrypt (using <code>AES/CBC/PKCS5Padding</code> algorithm - like  <a href="https://maven.apache.org/guides/mini/guide-encryption.html">maven default encryption</a>
-) values. It supports either inline values or properties files.</p>
+ <p>Crypt mojos are intended to encrypt/decrypt (with the <code>AES/CBC/PKCS5Padding</code> algorithm, like <a href="https://maven.apache.org/guides/mini/guide-encryption.html">Maven default encryption</a>) values.
+It supports either inline values or properties files.</p>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
-it is a neat way to handle secrets in a bundlebee placeholder properties file on CI/CD if you don't have a vault or equivalent mecanism for GitOps.    </td>
+It is a simple way to handle secrets in a bundlebee placeholder properties file on CI/CD if you don&rsquo;t have a vault or an equivalent mechanism for GitOps.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="sect2">
   <h3 id="_value_based_mojo">Value based mojo</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p><code>yupiik-tools:crypt-value</code> will enable to encrypt a value (symmetrically, <code>decrypt-value</code> will decrypt a value).</p>
+ <p><code>yupiik-tools:crypt-value</code> encrypts a value (symmetrically, <code>decrypt-value</code> decrypts a value).</p>
  </div>
  <div class="paragraph">
- <p>
-Configuration is:
- </p>
+ <p>Configuration is:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>value</code>: the value to crypt (decrypt),</p>
- </div>
+   <p><code>value</code>: the value to crypt (decrypt),</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>useStdout</code>: should the value be printed using Maven logger or simply <code>stdout</code>,</p>
- </div>
+   <p><code>useStdout</code>: should the value be printed using Maven logger or simply <code>stdout</code>,</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>masterPassword</code>: the master password for the ciphering.</p>
- </div>
+   <p><code>masterPassword</code>: the master password for the ciphering.</p>
   </li>
  </ul>
  </div>
  </div>
- </div>
  <div class="sect2">
   <h3 id="_properties_based_mojo">Properties based mojo</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p><code>yupiik-tools:crypt-value</code> will enable to encrypt a value (symmetrically, <code>decrypt-value</code> will decrypt a value).</p>
+ <p><code>yupiik-tools:crypt-properties</code> encrypts the values of a properties file (symmetrically, <code>decrypt-properties</code> decrypts them).</p>
  </div>
  <div class="paragraph">
- <p>
-Configuration is:
- </p>
+ <p>Configuration is:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>input</code>: path to the properties file to crypt (decrypt) <strong>values</strong> for (keys are never encrypted),</p>
- </div>
+   <p><code>input</code>: path to the properties file to crypt (decrypt) <strong>values</strong> for (keys are never encrypted),</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>output</code>: path to the properties file which will contain encrypted (decrypted) data,</p>
- </div>
+   <p><code>output</code>: path to the properties file which will contain encrypted (decrypted) data,</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>masterPassword</code>: the master password for the ciphering,</p>
- </div>
+   <p><code>masterPassword</code>: the master password for the ciphering,</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>includedKeys</code>: a list of values (direct key), <code>start:&lt;some prefix&gt;</code> prefixes or <code>regex:&lt;pattern&gt;</code> regex to filter the values to encrypt (decrypt) based on their keys,</p>
- </div>
+   <p><code>includedKeys</code>: a list of values (direct key), <code>starts:&lt;some prefix&gt;</code> prefixes or <code>regex:&lt;pattern&gt;</code> regex to filter the values to encrypt (decrypt) based on their keys,</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>excludedKeys</code>: a list of values (direct key), <code>start:&lt;some prefix&gt;</code> prefixes or <code>regex:&lt;pattern&gt;</code> regex to filter the values to <strong>NOT</strong> encrypt (decrypt) based on their keys.</p>
- </div>
+   <p><code>excludedKeys</code>: a list of values (direct key), <code>starts:&lt;some prefix&gt;</code> prefixes or <code>regex:&lt;pattern&gt;</code> regex to filter the values to <strong>NOT</strong> encrypt (decrypt) based on their keys,</p>
+  </li>
+  <li>
+   <p><code>preserveComments</code>: whether <code>output</code> keeps the comments and the structure of <code>input</code> (property <code>yupiik.crypt-properties.preserveComments</code>, default <code>true</code>).</p>
   </li>
  </ul>
  </div>
  <div class="admonitionblock important">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">IMPORTANT</div>
+     <div class="title">Important</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p><code>output</code> always sorts the keys and will ignore comments. An already encoded value will not be re-encoded. This last point enables to set <code>input</code>=<code>output</code> to encrypt in place a file.</p>
- </div>
-    </td>
+By default, <code>output</code> keeps the comments and the structure of <code>input</code>; with <code>preserveComments</code> set to <code>false</code>, the keys are sorted and the comments dropped. An already encoded value will not be re-encoded.
+This last point lets you set <code>input</code>=<code>output</code> to encrypt a file in place.
+</td>
    </tr>
-      </tbody>
   </table>
- </div>
  </div>
  </div>
  </div>
@@ -1472,30 +1222,34 @@ Configuration is:
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -1508,7 +1262,7 @@ Configuration is:
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -1519,8 +1273,14 @@ Configuration is:
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });

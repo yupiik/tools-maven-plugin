@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Asciidoc Java: supported syntax</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A set of utilities.  ">
+    <meta name="author" content="Yupiik Minisite Generator">
+    <meta name="generator" content="Yupiik Minisite Generator">
+    
+    <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    
+    
+<script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
+                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
+                </a>
+            </div>
+            <div class="header-actions">
+                
+                <button class="icon-btn" id="search-button" type="button" title="Search" aria-label="Search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+                
+				<ul class="social-list">
+				<li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+				</ul>
+				<button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+					<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0-16a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.34 4.93a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zm11.32 12.73a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zM4 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm16 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.93 17.66a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41zm12.73-11.32a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41z"/></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+				</button>
+            </div>
+        </div>
+    </header>
+	<div class="page">
+<div class="page-navigation-left">
+    <h3 class="menu-label">Menu</h3>
+    <ul>
+<li>
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+        <i class="fas fa-building"></i>Maven
+    </a>
+</li><li>
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
+        <i class="fas fa-terminal"></i>CLI
+    </a>
+</li><li>
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+        <i class="fas fa-book"></i>Asciidoc Java
+    </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html" aria-current="page">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
+</li><li>
+    <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
+        <i class="fas fa-font"></i>Ascii2SVG
+    </a>
+</li><li>
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+        <i class="fas fa-robot"></i>YEM
+    </a>
+</li>
+    </ul>
+</div>
+<div id="asciidoc-java-syntax-html-container" class="container page-content asciidoc-java-syntax-html ">
+            <div class="page-header">
+                <h1>Asciidoc Java: supported syntax</h1>
+            </div>
+            <div class="page-content-body">
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>This page lists what the <code>asciidoc-java</code> parser reads, grouped by the part of a document it belongs to.
+Asciidoctor is the reference: where a construct has several readings, the parser takes Asciidoctor&rsquo;s, and the notes below say so when the detail matters.
+The <a href="asciidoc-java.html">overview</a> introduces the module, and the <a href="asciidoc-java-html.html">HTML</a> and <a href="asciidoc-java-markdown.html">Markdown</a> pages say what each renderer writes for these constructs.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_syntax_profiles">Syntax profiles</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>new Parser()</code> uses <code>Parser.SyntaxProfile.BROAD</code>, which preserves the library&rsquo;s AsciiDoc extensions and supported mixed Markdown syntax.
+Select <code>ASCIIDOCTOR</code> explicitly when reading native AsciiDoc:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var parser = new Parser(new Parser.Configuration()
+        .setSyntaxProfile(Parser.SyntaxProfile.ASCIIDOCTOR));</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The stock MiniSite Java adapter selects <code>ASCIIDOCTOR</code> for both header extraction and conversion.
+This selection narrows syntax recognition; it does not change include security, configured-attribute precedence or recovery policy, and is not a promise of complete Asciidoctor parity.
+In BROAD, single-dollar math and generic named macros are extensions; native AsciiDoc uses explicit <code>\$\$</code>, <code>\$\$</code> or <code>\(\)</code> for inline math.
+In ASCIIDOCTOR, paired <code>...</code> protects its content from formatting and escapes HTML special characters; it is not implicit math, and a pair can span physical lines and apparent backtick boundaries in the same paragraph.
+Unpaired dollars remain literal in that profile.
+Use the profile that matches the source rather than rewriting valid shell examples to avoid dollar signs.
+See <a href="#_markdown_syntax">Markdown syntax</a> for the mixed-syntax extensions.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_document_header">Document header</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>The document title (<code>= Document Title</code>), followed by the author line and the revision line.</p>
+  </li>
+  <li>
+   <p>Authors, either with the author line (<code>firstname middlename lastname &lt;mail&gt;</code>, several authors separated by <code>;</code>, attribute entries being allowed before it) or with attribute entries (<code>:author:</code> and <code>:email:</code> for one author, <code>:authors:</code> or <code>:author_&lt;n&gt;:</code> and <code>:email_&lt;n&gt;:</code> for several).</p>
+  </li>
+  <li>
+   <p>The revision line (<code>v1.0, 2013-01-01: the remark</code>; a revision number without a date needs the <code>v</code> prefix).</p>
+  </li>
+  <li>
+   <p>The attributes deduced from the header (<code>authorcount</code>, <code>authors</code>, <code>firstname</code>, <code>middlename</code>, <code>lastname</code>, <code>authorinitials</code>, <code>revnumber</code>, <code>revdate</code>, <code>revremark</code> and their <code>_&lt;n&gt;</code> variants), the attribute entries of the document winning over the values deduced from the author line; <code>Author</code> also exposes the deduced names.</p>
+  </li>
+  <li>
+   <p>Attribute entries (<code>:name: value</code>, <code>:!name:</code> to unset) and conditionals in the header, see <a href="#_includes_and_conditionals">Includes and conditionals</a>.
+An ASCII tab can separate an attribute name from its value; this does not broaden header normalization to arbitrary Unicode whitespace.</p>
+  </li>
+  <li>
+   <p>The man page doctype (<code>= commandname(1)</code>).</p>
+  </li>
+ </ul>
+ </div>
+ <div class="admonitionblock important">
+  <table>
+     <tr>
+      <td class="icon">
+     <div class="title">Important</div>
+       </td>
+      <td class="content">
+As in Asciidoctor, the document header ends on the first empty line, so the line after the title is always the author line unless it is an attribute entry or a preprocessor directive such as <code>ifeval::[{version} &gt; 1]</code>. A section or a list that follows the title without an empty line becomes an author.
+</td>
+   </tr>
+  </table>
+ </div>
+ <div class="paragraph">
+ <p>Header attribute assignments evaluate their attribute substitutions when committed, including counter effects before a missing-attribute policy suppresses the assigned text.
+The resulting values and counter seeds are available to subsequent header directives and body rendering.
+Configured Java attributes remain overridable defaults in both syntax profiles: document assignments and explicit unsets can override them, unlike Ruby&rsquo;s hard external attributes.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_sections_and_titles">Sections and titles</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Section titles (<code>== Section</code>, <code>=== Sub section</code>) and section numbering (<code>:sectnums:</code>).</p>
+  </li>
+  <li>
+   <p>Discrete headings (<code>[discrete]</code> or <code>[float]</code> above a heading): a title block that opens no section, ends none and stays out of the table of contents.</p>
+  </li>
+  <li>
+   <p>Special sections (<code>[appendix]</code>, <code>[bibliography]</code>, <code>[glossary]</code>, <code>[index]</code>).</p>
+  </li>
+  <li>
+   <p>Block titles, a <code>.Title</code> line or <code>title=</code> on the attribute line above a paragraph, an admonition, a list, a code block, a table, an image or an open block, written as Asciidoctor writes them (<code>&lt;div class="title"&gt;</code>, a <code>&lt;caption&gt;</code> for a table).</p>
+  </li>
+  <li>
+   <p>The table of contents (<code>:toc:</code>, with <code>toclevels</code> and <code>toc-title</code>); the <a href="asciidoc-java-html.html#_attributes_the_renderer_reads">HTML</a> and <a href="asciidoc-java-markdown.html#_what_each_construct_becomes">Markdown</a> pages say where each renderer writes it.</p>
+  </li>
+ </ul>
+ </div>
+ <div class="sect2">
+  <h3 id="_section_ids">Section ids</h3>
+ <div class="paragraph">
+ <p>A trailing <code><a id="service_binding"></a></code> in <code>== Service Binding <a id="service_binding"></a></code> supplies the section ID and is removed from the title, unless preceding block metadata already supplies an explicit ID.
+This follows the pinned Ruby reference; the pinned Python processor instead retains an inline anchor inside an automatically identified heading.</p>
+ </div>
+ <div class="paragraph">
+ <p>A section without an explicit id gets the id Asciidoctor gives it: the title in lower case, without its markup and punctuation, after <code>idprefix</code> (<code>_</code> by default), with each run of spaces, dots and hyphens replaced by <code>idseparator</code> (<code>_</code> by default).
+When an earlier section or block already has that id, the separator and a number follow it: <code>_same_2</code>, <code>_same_3</code>.
+A title with a typographic replacement such as <code>--</code>, a footnote or a counter can still get another id than in Asciidoctor.
+An explicit <code>:sectids!:</code> disables generated IDs for subsequent headings without disabling explicit IDs or reserving automatic collision numbers.
+Reassigning <code>:sectids:</code> enables generation again for later headings; HTML, TOC, Markdown and FO honor the parsed decision.
+With an empty <code>:idprefix:</code> and <code>:idseparator: -</code>, <code>== Vert.x and the Getting-started guide</code> gets <code>vert-x-and-the-getting-started-guide</code>; up to version 1.2.16, it got <code>vertxandthegettingstartedguide</code>.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_paragraphs_and_inline_text">Paragraphs and inline text</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Paragraphs and text formatting (<code><strong>bold</strong></code>, <code><em>italic</em></code> and backtick-delimited monospace), the inline role <code><span class="role">text</span></code> and the <code>%</code> option prefix.</p>
+  </li>
+  <li>
+   <p>Attributes and substitutions (<code>{name}</code> references, <code>{name}</code> to escape one). By default, when neither the document nor the configuration defines an attribute, the renderers leave its reference literal.</p>
+  </li>
+  <li>
+ <p>Inline passthroughs in a code span: the text between single, double or triple plus signs inside the backticks is written as it is, without attribute substitution, and so is a double-plus run inside a longer code span; a span opening with a passthrough ends after it, so that passthrough can hold a backtick.</p>
+  </li>
+  <li>
+   <p>Footnotes, index terms and counters.
+The default HTML renderer advances numeric and alphabetic counters, including carry such as <code>Z</code> to <code>AA</code>; <code>counter2</code> advances the counter without displaying its value.
+An initial counter value initializes a new counter rather than resetting an existing one, as in the pinned Ruby reference.</p>
+  </li>
+  <li>
+   <p>Inline STEM (<code>\$...\$</code>, <code>\$...\$</code>, <code>\(...\)</code>); <code>$&hellip;&#8203;$</code> is a BROAD extension, not native AsciiDoc math.</p>
+  </li>
+  <li>
+   <p>Bare email autolinks (<code>user@example.com</code>).</p>
+  </li>
+ </ul>
+ </div>
+ <div class="sect2">
+  <h3 id="_normal_block_macro_selection">Normal-block macro selection</h3>
+ <div class="paragraph">
+ <p>Supported paragraph, listing and literal leaf paths retain an ordered substitution program for selected combinations of special characters, quotes, attributes, replacements, macros and post-replacements.
+An explicit list replaces the defaults; <code>attributes+</code> prepends a family, <code>+attributes</code> appends it and <code>-macros</code> removes it.
+The original source, protected ranges and attribute invocation boundaries are retained instead of reconstructing a program from rendered HTML.</p>
+ </div>
+ <div class="paragraph">
+ <p>For normal text blocks, <code>[subs="-macros"]</code> or <code>[subs="normal,-macros"]</code> removes the complete inline macro family while retaining normal quotes, attributes and replacements.
+Links, images, footnotes, index terms, anchors, cross references, autolinks and inline passthrough extraction then remain literal source rather than executing individually.
+Adding macros back with <code>-macros,+macros</code> restores normal recognition.
+This selection does not disable include or conditional preprocessing and does not establish support for every family/content-model combination.
+Callout-bearing and unknown extension selections retain their own consumer paths rather than silently losing unsupported families.
+Selective inline <code>pass:</code> substitutions have their own ordered execution plan and are not the same operation as selecting a normal block&rsquo;s grammar families.
+If an unresolved reference is supplied later through renderer attributes, normal-minus-macros retains the owning block&rsquo;s family selection through nested values and cycle handling.
+Those late values are parsed as lexical inline content without invoking source expansion or block parsing.
+This preserves the Java renderer-time attribute API; it does not claim that Ruby performs attribute substitution at the same time or recursively recognizes the same inserted formatting.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_lists">Lists</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Unordered lists (<code>*</code>) and ordered lists (<code>.</code>), nested at any depth, <code>[start=NN]</code> on an ordered list, also when spaces or a tab come before the marker.
+An ASCII list marker immediately after ordinary paragraph text, without a separating blank or another established list context, remains paragraph text in both syntax profiles.
+The native U+2022 bullet followed by a space or tab is also supported; arbitrary Unicode punctuation is not treated as an interchangeable list marker.</p>
+  </li>
+  <li>
+   <p>Description lists, with the <code>[qanda]</code> and <code>[horizontal]</code> styles.
+Consecutive empty terms such as <code>A::</code> and <code>B::</code> can share one description; the built-in visitors and renderers process that shared answer once.
+A <code>+</code> continuation attaches a separate paragraph or block to its description; a subsequent sibling description remains in the list, while an unattached block is dispatched separately.
+An include-fragment envelope does not by itself attach the paragraph or section following a completed description listing.</p>
+  </li>
+  <li>
+   <p>Callout lists after a code block, see <a href="#_blocks">Blocks</a>.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_links_cross_references_and_anchors">Links, cross references and anchors</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Links (<code>link:url[text]</code>) and bare URLs; as in Asciidoctor, a bare URL between angle brackets, <code><a href="https://example.com">https://example.com</a></code>, ends at the first <code>&gt;</code> and loses both brackets.</p>
+  </li>
+  <li>
+   <p>The text of a link, <code>link:url[text]</code>, <code><a href="https://url">text</a></code> or <code><a href="#id">text</a></code>, is an attribute list only when it holds a <code>=</code>, as in Asciidoctor: <code>link:url[a, b]</code> keeps <code>a, b</code>, <code>link:url[example]</code> keeps <code>example</code> and <code><a href="#id">a.&quot;b&quot;.c</a></code> keeps its double quotes, while <code>link:url["a, b",role=x]</code> gives the text <code>a, b</code> and the role <code>x</code>. In that list a <code>name=value</code> is read only when the name starts with a word character and holds word characters, <code>-</code> or <code>.</code>, so the text of <code>link:url[+`a=b`+,role=x]</code> stays <code>a=b</code>, and the <code>.role</code>, <code>#id</code> and <code>%option</code> shorthands of a block attribute line do not apply, so <code>link:url[.foo,role=x]</code> keeps the text <code>.foo</code>. A macro nested in the text keeps its brackets and a passthrough (<code>text</code>, <code>text</code> or <code>text</code>) its <code>]</code>, <code>,</code> and <code>=</code> (the passthrough signs are removed from the label), so <code>link:url[image:a.png[alt,width=100]]</code> is the image inside the link, <code> <a href="#id"><code>a[i].b</code></a> </code> the whole property name and <code>link:url[a, +b=c+]</code> the whole text, while a lone <code>[</code> is text and the text ends at the first <code>]</code>, as in Asciidoctor. The positional values are numbered across the named ones, so <code>link:url[role=x,Text]</code> shows the URL, and a value after the text is not an option, so <code>link:url[text, noopener, role=x]</code> needs <code>opts=noopener</code>. A <code>mailto:</code> text is split at its commas only when it holds one: the second value is the subject and the third the body, written as <code>?subject=&hellip;&#8203;&amp;body=&hellip;&#8203;</code> on the link, as Asciidoctor does.</p>
+  </li>
+  <li>
+   <p>Cross references (<code><a href="#id">[id]</a></code>, <code><a href="#id">text</a></code>, <code>&lt;&lt;page.adoc#id,text&gt;&gt;</code>, <code>xref:page.adoc#id[text]</code>). As Asciidoctor reads the <code><a href="#...">[...]</a></code> form, the part before a <code>#</code> is always a page, whatever its extension, and a target without <code>#</code> is always an id, so <code><a href="#page.adoc">[page.adoc]</a></code> links the id <code>page.adoc</code> where <code>xref:page.adoc[]</code> links the page.</p>
+  </li>
+  <li>
+   <p>Block ids, written <code>[#id]</code>, <code>[id=name]</code> or as an anchor line <code><a id="id"></a></code> (<code><a id="id"></a></code> with a reference text) above a block or the document title.</p>
+  </li>
+  <li>
+   <p>Inline anchors, <code><a id="id"></a></code> or <code><a id="id"></a></code>, written as an empty <code>&lt;a id&gt;</code> when text follows them on the line, as Asciidoctor does; at the end of a line, the anchor stays the id of the text before it.</p>
+  </li>
+  <li>
+   <p>Bibliography and glossary entries (<code>[[[ref]]]</code>).</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_images_media_and_other_macros">Images, media and other macros</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Images (<code>image:path[alt]</code>), audio and video with controls, YouTube and Vimeo embeds.
+Parsed images retain the effective <code>imagesdir</code> at their source position, so a body or included-file assignment affects subsequent images rather than earlier ones.
+An explicit <code>:imagesdir!:</code> suppresses the inherited prefix until reassignment, while an unconfigured image still permits renderer-configuration fallback.
+Manually constructed image nodes without a projected directory retain that renderer fallback.</p>
+  </li>
+  <li>
+   <p>The <code>icon:</code>, <code>btn:</code>, <code>kbd:</code>, <code>menu:</code>, <code>xref:</code>, <code>footnote:</code> and <code><!-- toc disabled -->
+</code> macros. The keys of <code>kbd:</code> are split on the first <code>,</code> or <code>` after the first character, so `kbd:[Ctrl,Shift]` and `kbd:[Ctrl+Shift]` are both two keys and `kbd:[Ctrl]` is `Ctrl` and `</code>.</p>
+  </li>
+  <li>
+   <p>Index terms: <code>visible</code> and <code>visible</code> keep visible content; <code></code> and <code></code> do not produce visible HTML or invented anchors.
+This does not implement a generated back-of-book index.</p>
+  </li>
+  <li>
+   <p>An inline macro starts where its name stands, as in Asciidoctor: the target is the run without blanks before the <code>[</code>, up to its first colon, and the name is the run of word characters and hyphens before that colon, so <code>Environment variable: env_var:X[]</code> keeps <code>Environment variable: ` as text, `name.<sup class="footnote">[<a id="_footnoteref_1" class="footnote" href="#_footnotedef_1" title="View footnote.">1</a>]</sup></code> is a footnote and <code>Time: 10:00 [foo]</code> holds no macro. The parser has no registry of names, so every name is read the same way: <code>hyper<a href="x">y</a></code> is a macro named <code>hyperlink</code>, where Asciidoctor reads <code>hyper</code> then a link.</p>
+  </li>
+  <li>
+   <p>The macros of the <code>blank-target-macros</code> attribute also take a target holding blanks, as <code>image:my file.png[alt]</code>, see <a href="#_parser_attributes">Parser attributes</a>.</p>
+  </li>
+  <li>
+   <p>A macro with another name, such as <code>tooltip:foo[a hint]</code>, stays in the model as a <code>Macro</code> element. What each renderer writes for it, text by default, is on the pages of <a href="asciidoc-java-html.html#_unknown_macros">the HTML renderer</a> and <a href="asciidoc-java-markdown.html#_unknown_macros_and_includes">the Markdown renderer</a>.</p>
+  </li>
+  <li>
+   <p>Mermaid diagrams, and <code>ascii2svg</code> diagrams rendered by the <a href="ascii2svg.html">ascii2svg</a> module.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_blocks">Blocks</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Source blocks (<code>[source,&hellip;&#8203;]</code>), listing blocks, example blocks, open blocks, quote blocks and sidebars.
+An undelimited <code>[source,properties]</code> or <code>[listing]</code> paragraph is raw code, and <code>[literal]</code> selects literal content rather than inline formatting.
+The raw paragraph ends at its next physical blank line.
+A source- or listing-styled <code>--</code> block also retains raw content, including comments, blank lines and apparent inner fences.
+Attribute-looking lines inside active raw content do not become assignments; include and conditional directives still use the established preprocessing path.</p>
+  </li>
+  <li>
+   <p>A listing (<code>----</code>), literal (<code>&hellip;&#8203;.</code>) or passthrough (<code></code>) delimiter can be longer, as <code>-----</code>, and only the same line closes the block, as in Asciidoctor, so a <code>[source,asciidoc]</code> block delimited by <code>-----</code> can show a <code>----</code> block. A longer delimiter that no later line of the same block closes opens no block, so <code>-----</code> alone stays a horizontal rule, as in CommonMark, see <a href="#_differences_from_asciidoctor">Differences from Asciidoctor</a>.</p>
+  </li>
+  <li>
+   <p>Admonitions (<code>NOTE:</code>, <code>TIP:</code>, <code>IMPORTANT:</code>, <code>WARNING:</code>, <code>CAUTION:</code>), as a paragraph or as a delimited block.</p>
+  </li>
+  <li>
+   <p>Block STEM (<code>[stem]</code>, <code>[latexmath]</code>, <code>[asciimath]</code>) and passthrough blocks.</p>
+  </li>
+  <li>
+   <p>Callouts: <code>&lt;1&gt;</code> markers in a code block and the callout list after it.
+A block whose markers do not match its list fails the parse, unless the <code>callout-mismatch</code> attribute asks to keep it, see <a href="#_parser_attributes">Parser attributes</a>.
+Repeated descriptions for an existing callout number are retained in source order with recoverable diagnostics, without inventing additional source markers.
+This does not change the independent strict/ignore policy for unmatched callouts or the marker semantics of manually constructed <code>Code</code> records.</p>
+  </li>
+  <li>
+   <p>Shorthands on a block style, <code>[NOTE#note.important%collapsible]</code> giving the style <code>NOTE</code>, the id <code>note</code>, the role <code>important</code> and the option <code>collapsible</code>, and chained options, <code>[%collapsible%open]</code>. A line without a style keeps the whole shorthand as one value, so <code>[#io.yupiik.test.MyObject]</code> is that id. As in Asciidoctor, a shorthand holds no blank, so <code>[a b%c]</code> is the style <code>a b%c</code>, and the positional values are numbered across the named ones, so <code>[role=x,Text]</code> has no style and <code>[source,title=x,java]</code> no language (Asciidoctor reads none either); a bare value after a named attribute sets nothing, so <code>[cols="1,1", noheader]</code> keeps its header, as in Asciidoctor, unless a value came before the named ones: <code>[source,java,title=x,linenums]</code> keeps its line numbers as before. A value after the style is a shorthand only when it starts with one, so <code>[a, 50%]</code> keeps <code>50%</code>, <code>[source,java%linenums]</code> is the language <code>java%linenums</code> and <code>[source,java,%nowrap]</code> sets the option (Asciidoctor reads the shorthands in the style only).</p>
+  </li>
+  <li>
+   <p>Quoted values of named attributes, <code>[title="One, two"]</code> or <code>[title='One, two']</code>, on a block attribute line as in a macro (<code>link:url[text,window='_blank']</code>): as in Asciidoctor, the quotes are not part of the value and keep its commas, <code>\'</code> is a quote inside single quotes, and a single quote that is never closed stays text. A single-quoted positional value, such as <code>xref:page.adoc['Getting started']</code>, keeps its quotes. A <code>\"</code> inside a double-quoted value is a quote, an unclosed quote is text, <code>name=</code> and <code>name=""</code> set an empty value (as in Asciidoctor; <code>alt=""</code> marks a decorative image), an unquoted <code>name=None</code> sets nothing, the text after a closing quote is the next value (<code><a href="mailto:a@b.c?subject=there&amp;body=Subject">Hi</a></code> has the subject <code>there</code> and the body <code>Subject</code>), and a named value never reads the <code>%</code> option shorthand, so <code>[cols="15%,15%",options="header"]</code> is two columns with a header row.</p>
+  </li>
+  <li>
+   <p>A collapsible example block (<code>[%collapsible]</code>, or <code>opts=collapsible</code> on a <code>====</code> block), <code>%open</code> opening it. As in Asciidoctor, the option collapses an example block only, not an open block or a sidebar.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_tables">Tables</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Tables (<code>|===</code>) with cell specifiers before <code>|</code>: a span (<code>2+</code>, <code>.2+</code> or <code>2.3+</code>), a duplication factor (<code>3*</code>), an alignment (<code>^</code>, <code>&gt;</code> or <code>.^</code>) and a style (<code>a</code>, <code>d</code>, <code>e</code>, <code>h</code>, <code>l</code>, <code>m</code> or <code>s</code>), at the start of a line or after a blank. The cells are put into rows by column count.</p>
+  </li>
+  <li>
+   <p>The header option, <code>autowidth</code>, <code>stripes</code> and the column specifiers of <code>cols</code>, read as in Asciidoctor: a multiplier (<code>3*</code>), a horizontal alignment (<code>&lt;</code>, <code>^</code> or <code>&gt;</code>), a vertical alignment (<code>.&lt;</code>, <code>.^</code> or <code>.&gt;</code>), a width (<code>10</code>, <code>10%</code> or <code>~</code> for an autowidth column) and a style letter, in that order, so <code>cols="80,.<sup>10,.</sup>10"</code> is three columns of widths 80%, 10% and 10% whose two last columns center their cells vertically (<code>valign-middle</code>). A specifier that does not have this form is dropped, as Asciidoctor does.</p>
+  </li>
+  <li>
+   <p>Markdown pipe tables (<code>|---|</code>).</p>
+  </li>
+  <li>
+   <p>A conditional inside a table is evaluated while the rows are read, see <a href="#_includes_and_conditionals">Includes and conditionals</a>.</p>
+  </li>
+  <li>
+   <p><code>format=csv</code>, <code>format=tsv</code> and <code>format=dsv</code> select delimited data instead of pipe-separated cells.
+CSV and TSV support quoted separators, doubled quotes, multiline quoted fields and empty fields; DSV supports escaped separators and continued records.
+TSV follows the pinned Ruby terminal-tab trimming and incomplete-row recovery in both syntax profiles; an explicitly quoted empty field remains a field.
+The <code>separator</code> attribute selects a custom separator.
+These supported cases do not establish parity for every malformed CSV record or incomplete row.</p>
+  </li>
+  <li>
+   <p>A blank immediately after the first physical pipe-table row enables an implicit header, unless <code>noheader</code> disables it.
+A leading blank does not create an implicit header, and the explicit <code>header</code> option does not require that blank.</p>
+  </li>
+  <li>
+   <p>An AsciiDoc-styled cell can contain a nested table using <code>!===</code> and <code>!</code> cells.
+This recognition is scoped to AsciiDoc cells; it does not enable bang tables at document level.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_includes_and_conditionals">Includes and conditionals</h2>
+ <div class="sectionbody">
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>Include directives (<code>include::file.adoc[]</code>) with <code>tag</code>, <code>tags</code>, <code>lines</code>, <code>leveloffset</code> and <code>indent</code> filtering. As in Asciidoctor, an empty <code>indent=</code> removes the indentation, as <code>indent=0</code> does. The <code>ContentResolver</code> of the <code>ParserContext</code> reads the target. A missing target fails the parse, unless the include is optional (<code>opts=optional</code>) or the document sets <code>:missing-include: ignore</code>, see <a href="#_parser_attributes">Parser attributes</a>. The parser reads the <code>include</code> lines of every included file, where Asciidoctor reads them only in a file whose name ends with <code>.adoc</code>, <code>.asciidoc</code>, <code>.asc</code>, <code>.ad</code> or <code>.txt</code>. To show a file of another format with its own <code>include</code> lines as text, such as a sample document in a code block, give the <code>Parser</code> constructor a max depth of 1 for its extension, as <code>include-extension-adoctxt-maxdepth</code> with the value <code>1</code>, see <a href="#_parser_attributes">Parser attributes</a>. To read the <code>include</code> lines as Asciidoctor does, give it <code>include-extension-maxdepth</code> with <code>1</code> and a max depth of <code>64</code>, the default <code>max-include-depth</code> of Asciidoctor, for <code>adoc</code>, <code>asciidoc</code>, <code>asc</code>, <code>ad</code> and <code>txt</code>; the conditional lines of a file of another extension, included outside a verbatim block, are still read, where Asciidoctor keeps them as text. The parser resolves includes, so an <code>include</code> macro never reaches a renderer.</p>
+  </li>
+  <li>
+   <p>Conditionals (<code>ifdef::[]</code>, <code>ifndef::[]</code>, <code>ifeval::[]</code> with <code>else::[]</code> and <code>elsif::[]</code>), in the document header as in the body, the condition of <code>ifeval</code> written in its brackets as Asciidoctor requires (<code>ifeval::[{version} &gt; 1]</code>, the spaces around the operator optional as in <code>ifeval::[{version}&gt;1]</code>), the inline form <code>ifdef::name[content]</code>, and multi-attribute conditions (<code>name1,name2</code> for an or, <code>name1+name2</code> for an and).</p>
+  </li>
+  <li>
+   <p>Whole-line directives are evaluated in source order using the document attributes available at each directive.
+Default include expansion feeds the enclosing source stream, so included lines can continue a paragraph, list or delimited block instead of being parsed as an isolated document.
+Assignments in an expanded include are visible to subsequent conditionals and include targets.
+Comment blocks suppress directive processing, while attribute-looking lines in verbatim content do not become assignments.
+An attribute given only to a renderer does not change preprocessing.
+A directive inside ordinary text, such as <code>text ifdef::name[shown] more</code>, stays literal instead of starting another conditional scope.
+Malformed directives with trailing text stay literal; missing-target directives and unmatched complete closing directives are diagnosed through the warning callback and consumed according to the supported recovery rules.
+An inline directive&rsquo;s selected body is not recursively executed as another preprocessor directive.</p>
+  </li>
+  <li>
+   <p>To show a directive as text, escape it, <code>\ifdef::name[]</code>: the line is shown without its backslash, as in Asciidoctor.
+The protected AST-returning <code>doInclude</code> overloads have been removed.
+Use <code>ContentResolver</code> or <code>RelativeContentResolver</code> to supply included source; custom AST insertion is not an include extension path.
+Exact attribute scoping inside compound blocks and table cells, and all malformed-directive recovery cases, are not covered by a blanket Asciidoctor-compatibility claim; see <a href="asciidoc-java-conformance.html">the conformance evidence and limitations</a>.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_markdown_syntax">Markdown syntax</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>In the default BROAD profile, the parser also reads a subset of CommonMark, mixed with AsciiDoc syntax.
+ASCIIDOCTOR declines the BROAD-only Markdown productions; syntax shared by both languages, such as backtick code spans, still works.</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 33.3333%;">
+   <col style="width: 66.6667%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Construct</th>
+    <th class="tableblock halign-left valign-top">Meaning</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code><strong>bold</strong></code>, <code>~~strikethrough~~</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Bold text, struck text.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code> <code>code</code> </code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Inline code.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>[text](url)</code>, <code>![alt](url)</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A link, an image.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code># Heading</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A section title, the level following the number of <code>#</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>---</code>, <code><strong>*</strong></code>, <code><em>_</em></code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A horizontal rule.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Pipe tables, the cells separated by the pipe character and the header row followed by a <code>---</code> row</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A table.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>**** content ****</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A sidebar block.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Two trailing spaces at the end of a line</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A hard line break (<code>&lt;br&gt;</code>).</p></td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_parser_attributes">Parser attributes</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>These attributes change how the parser reads a document.
+Set them in the document (<code>:keep-paragraphs: false</code>) or pass them to the <code>Parser</code> constructor to apply them to every document.
+Exception: include allowlists and depth policies are constructor-only settings, supplied in the global attributes passed to <code>Parser</code> (or <code>Parser.Configuration</code>).
+Assignments, blank values and removals in a document header, body or expanded include cannot widen, narrow or disable that policy.
+Depth selection follows this order: extension-specific constructor value, common constructor value, default maximum depth of 64.
+A blank constructor depth falls through to the next value; zero or a negative constructor depth explicitly means unlimited, and a nonnumeric constructor depth fails with the attribute name when the parser is created.
+Blocked directives stay literal and do not call the resolver; a file at the depth limit is resolved, but its own include directives stay literal without resolver calls.
+These include-policy names are Java extensions, not Ruby Asciidoctor attributes.</p>
+ </div>
+ <div class="paragraph">
+ <p>For example, configure an extension allowlist and a maximum depth before parsing:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var parser = new Parser(Map.of(
+        &quot;include-extensions&quot;, &quot;adoc,txt&quot;,
+        &quot;include-extension-maxdepth&quot;, &quot;8&quot;));</code></pre>
+ </div>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 16.6666%;">
+   <col style="width: 16.6666%;">
+   <col style="width: 66.6668%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Name</th>
+    <th class="tableblock halign-left valign-top">Default</th>
+    <th class="tableblock halign-left valign-top">Description</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>blank-target-macros</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>image,icon,menu,xref</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The inline macros whose target can hold blanks, as <code>image:my file.png[alt]</code>; every other target stops at a blank, as in Asciidoctor. Add <code>link</code> for a document whose links hold blanks in their target. An empty value stops every target at a blank.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>callout-mismatch</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ignore</code> keeps a code block whose callout markers do not match the callout list after it, without the unmatched markers and items. By default the parser fails on such a block.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>include-extension-maxdepth</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>64</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Constructor-only: the depth from which an included file has its own <code>include</code> lines kept as text, the file the document includes being at depth 1: with <code>1</code>, the document includes <code>App.java</code> and the <code>include</code> lines inside <code>App.java</code> stay text; with <code>2</code>, they are read and the <code>include</code> lines of the files they bring stay text. Unset or blank uses 64; under 1, as <code>-1</code>, explicitly removes the limit. The limit is for an include anywhere in the document, in a block or not, and it does not change how the conditional lines of an included file are read.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>include-extension-&lt;extension&gt;-maxdepth</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Constructor-only: the same limit for the files of this extension, as <code>include-extension-java-maxdepth</code> with the value <code>1</code>; it comes before <code>include-extension-maxdepth</code>, so <code>-1</code> removes the limit for one extension. The extension is what follows the last dot of the file name, with its case kept. Each included file follows the limit of its own extension, wherever it is in the chain: with <code>include-extension-maxdepth</code> set to <code>1</code> and <code>include-extension-adoc-maxdepth</code> set to <code>-1</code>, the <code>include</code> lines of <code>part.adoc</code> are read at any depth, and the <code>include</code> lines of <code>App.java</code> stay text, whether the document or <code>part.adoc</code> includes it.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>include-extensions</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Constructor-only: the extensions an <code>include</code> line is read for, as <code>adoc,asciidoc,asc,ad,txt</code>: with this value, <code>include::App.java[]</code> is not an include any more and the line stays text, in the document as in an included file; in the header, such a text line ends the header, as any line that is not an attribute entry. Leading dots are optional (<code>.adoc,.txt</code>), <code>.</code> allows extensionless files, and matching is case-sensitive. Unset, empty, comma-only or with <code>*</code> in the constructor list, every extension is allowed, subject to the depth policy.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>keep-paragraphs</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Each paragraph of the blocks of an admonition block, a list item, a callout item or an <code>a|</code> table cell stays a <code>Paragraph</code>, also when it holds one text. <code>false</code> gives the model of the versions before this attribute: the parser replaces such a paragraph with its text, so <code>* <strong>First</strong></code> followed by a <code>+</code> continuation paragraph <code>Second</code> gives the same model as <code>* <strong>First</strong>Second</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>inline-macro-raw-content</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated custom inline macro names whose bracket content is treated as RAW content: surrounding whitespace is removed and escaped closing brackets are unescaped, but commas, equals signs and quotes are not parsed as attributes. The target stays in <code>Macro.label()</code> and the content in <code>Macro.options().get("")</code>. This does not register or execute an extension. Unknown macros otherwise preserve opaque bracket text, while built-in macros retain their own option parsing. An empty document value disables a constructor list.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unstyled-hash-format</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>mark</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unquoted</code> removes unstyled hash delimiters while preserving nested formatting. Role-bearing spans keep Ruby-style classes. This independent setting does not select an alternate quotation grammar.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>missing-include</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ignore</code> keeps parsing when the target of an <code>include::[]</code> does not exist: the include leaves no text and the warning listener of the parser (<code>Parser.Configuration.setWarning</code>) is told, where Asciidoctor writes an <code>Unresolved directive</code> line in the output. By default a missing target fails the parse, unless that include is optional (<code>opts=optional</code>).</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The visible replacement attributes <code>{plus}</code>, <code>{nbsp}</code> and <code>{empty}</code> supply a plus sign, a nonbreaking space and empty content respectively.
+They are replacements rather than formatting delimiters introduced by attribute expansion, and escaped references or passthroughs without attribute substitution preserve their literal source.
+Explicit document values override these replacements; removing those values restores the intrinsic replacement.
+This is not a claim that every built-in environment or processor attribute is supplied.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_differences_from_asciidoctor">Differences from Asciidoctor</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The parser aims at Asciidoctor&rsquo;s reading of every construct; these differences are known:</p>
+ </div>
+ <div class="ulist">
+ <ul>
+  <li>
+   <p>In the <code>BROAD</code> syntax profile, unregistered generic macro names remain supported: <code>hyper<a href="x">y</a></code> is a macro named <code>hyperlink</code>.
+In <code>ASCIIDOCTOR</code>, the built-in suffix is recognized as Ruby recognizes it, yielding <code>hyper</code> followed by a link.
+Generic recognition alone does not register or execute an external processor.</p>
+  </li>
+  <li>
+   <p>A section title with a typographic replacement such as <code>--</code>, a footnote or a counter can get another id than in Asciidoctor, see <a href="#_section_ids">Section ids</a>.</p>
+  </li>
+  <li>
+   <p>A missing include that <code>:missing-include: ignore</code> tolerates leaves no text, where Asciidoctor, which has no such attribute, writes an <code>Unresolved directive</code> line; a missing include with <code>opts=optional</code> leaves no text in both.</p>
+  </li>
+  <li>
+   <p>The HTML serializer uses Ruby HTML5 TOC placement, icon modes and the Font Awesome 4 default, see <a href="asciidoc-java-html.html">HTML rendering</a>.</p>
+  </li>
+  <li>
+   <p>A delimiter longer than four characters (<code>-----</code>, <code>&hellip;&#8203;..</code>, <code>+</code>) that no later line of its block closes opens no block, where Asciidoctor reads a block up to the end of the block that holds it; two such lines of one block always delimit a block, even when both were meant as horizontal rules. The conditional directives read the lines of such a block as lines of the document.</p>
+  </li>
+  <li>
+ <p>The HTML serializer uses the computed section number prefixes in TOC entries.</p>
+  </li>
+  <li>
+ <p>Constructs that are not listed on this page are not implemented yet; a document using one renders them as text or fails, and an issue on the bugtracker is welcome.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div id="footnotes">
+  <hr>
+  <div class="footnote" id="_footnotedef_1">
+   <a href="#_footnoteref_1">1</a>. ..
+  </div>
+ </div>
+                
+                <nav class="page-footer-nav" aria-label="Docs pages">
+    <a href="asciidoc-java.html" class="page-footer-nav-link-prev">
+    <div>Previous</div>
+    <div>Asciidoc Java</div>
+</a>
+    <a href="asciidoc-java-html.html" class="page-footer-nav-link-next">
+    <div>Next</div>
+    <div>HTML renderer</div>
+</a>
+</nav>
+            </div>
+        </div>
+<div class="page-navigation-right">
+        <h3>Navigation</h3>
+        <nav class="generated-nav-menu"></nav>
+    </div>
+    </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-social">
+                <ul class="social-list">
+                <li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+                </ul>
+            </div>
+            <nav class="footer-bar"><small class="copyright">Yupiik &copy;</small><a class="legal-link" href="https://www.yupiik.com/terms-of-use/">Terms of use</a><a class="legal-link" href="https://www.yupiik.com/privacy-policy/">Privacy policy</a></nav>
+        </div>
+    </footer>
+
+    <div class="modal" id="searchModal" role="dialog" aria-label="Search site">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-header">
+            <h5 class="modal-title">Search</h5>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input class="form-control" id="searchInput" placeholder="Search the docs..." autocomplete="off">
+            <div class="search-hits"></div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
+    <script>if (!(window.minisite || {}).skipHighlightJs) {
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
+        function addCopyButtons(clipboard) {
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
+          });
+        }
+        if (navigator && navigator.clipboard) {
+         addCopyButtons(navigator.clipboard);
+        } else {
+         var script = document.createElement('script');
+         script.src = '//cdnjs.cloudflare.com/ajax/libs/clipboard-polyfill/2.7.0/clipboard-polyfill.promise.js';
+         script.integrity = 'sha256-waClS2re9NUbXRsryKoof+F9qc1gjjIhc2eT7ZbIv94=';
+         script.crossOrigin = 'anonymous';
+         script.onload = function() {addCopyButtons(clipboard);};
+         document.body.appendChild(script);
+        }
+    }</script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script>$('.page-content-body').generatedNavMenu();</script>
+    
+    
+
+<script>
+    (function () {
+        // theme toggle
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            toggle.addEventListener('click', function () {
+                var next = currentDark() ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
+            });
+        }
+        // search modal
+        var modal = document.getElementById('searchModal');
+        function openModal() { if (modal) modal.classList.add('open'); }
+        function closeModal() { if (modal) modal.classList.remove('open'); }
+        var sb = document.getElementById('search-button');
+        if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+        if (modal) {
+            modal.addEventListener('click', function (e) { if (e.target.closest('[data-close-modal]')) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        }
+    })();
+</script>
+</body>
+</html>

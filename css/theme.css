@@ -299,6 +299,12 @@ img { max-width: 100%; height: auto; }
 :root[data-theme='light'] .icon-sun { display: none; }
 :root[data-theme='light'] .icon-moon { display: block; }
 
+/* No explicit attribute: follow the operating system preference (default). */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .icon-sun { display: block; }
+    :root:not([data-theme='light']) .icon-moon { display: none; }
+}
+
 /* social links rendered from generated extension points (ul.social-list / anchors) */
 .social-list {
     list-style: none;
@@ -389,6 +395,33 @@ img { max-width: 100%; height: auto; }
     background: var(--surface-2);
     text-decoration: none;
     border-left-color: var(--brand);
+}
+
+.page-navigation-left li > ul > li > a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-left: 2px solid transparent;
+}
+
+.page-navigation-left li > ul > li > a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+    text-decoration: none;
+    border-left-color: var(--brand);
+}
+
+.page-navigation-left li > ul > li > a i {
+    width: 18px;
+    text-align: center;
+    margin-right: 6px;
+    color: var(--muted);
+}
+
+.page-navigation-left li > ul > li > a i[class=""] {
+    display: none;
 }
 
 .page-navigation-left > ul > li > a i {
@@ -998,6 +1031,11 @@ img { max-width: 100%; height: auto; }
 
 .page-content-body li { margin: 4px 0; }
 
+.page-content-body dt.hdlist1,
+.page-content-body td.hdlist1 {
+    font-weight: bold;
+}
+
 .page-content-body blockquote {
     margin: 0 0 16px;
     padding: 8px 20px;
@@ -1020,11 +1058,14 @@ img { max-width: 100%; height: auto; }
 }
 
 .page-content-body pre {
+    position: relative;
     margin: 0 0 16px;
-    padding: 24px;
+    padding: 28px 24px 24px;
     background: var(--pre-bg);
     color: var(--pre-text);
+    border: 1px solid color-mix(in srgb, var(--brand) 12%, var(--border));
     border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
     overflow-x: auto;
     font-family: var(--font-mono);
     font-size: 0.88rem;
@@ -1039,30 +1080,62 @@ img { max-width: 100%; height: auto; }
     font-size: inherit;
 }
 
-/* highlight.js themes - default is atom-one-dark; light theme override */
-:root[data-theme='light'] .page-content-body .hljs {
-    background: var(--pre-bg);
+/* Copy code button injected inside `pre`, anchored top-right, hover-revealed. */
+.copy-code-button {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--pre-text) 14%, transparent);
     color: var(--pre-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
-/* copy code button injected by minisite.js */
-.copy-code-button {
-    position: relative;
-    float: right;
-    margin-top: -6px;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: var(--radius-sm);
-    padding: 2px 8px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    z-index: 2;
+.page-content-body pre:hover .copy-code-button,
+.copy-code-button:focus-visible {
+    opacity: 0.6;
 }
 
 .copy-code-button:hover {
-    color: var(--text);
-    border-color: var(--gray-400);
+    opacity: 1;
+    background: color-mix(in srgb, var(--pre-text) 26%, transparent);
+}
+
+.copy-code-button.is-copied {
+    opacity: 1;
+}
+
+.copy-code-button svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.copy-code-button .copy-check {
+    display: none;
+    stroke: var(--brand-green-dark);
+}
+
+.copy-code-button.is-copied .copy-glyph {
+    display: none;
+}
+
+.copy-code-button.is-copied .copy-check {
+    display: block;
 }
 
 /* admonitions (Docusaurus-style: tinted card, accent left border, top header strip) */
@@ -1358,11 +1431,16 @@ p.tableblock {
     border: 1px solid var(--border);
     border-radius: 12px;
 }
-.page-navigation-left a[aria-current='page'] {
+.page-navigation-left a[aria-current='page'],
+.page-navigation-left a[aria-current='page']:hover {
     color: var(--brand);
     background: color-mix(in srgb, var(--brand) 10%, var(--surface));
     border-left-color: var(--brand);
     font-weight: 600;
+}
+/* the parent entries of the current page */
+.page-navigation-left li:has(> ul a[aria-current='page']) > a {
+    color: var(--brand);
 }
 
 a:focus-visible, button:focus-visible, input:focus-visible,
@@ -1393,6 +1471,13 @@ select:focus-visible, textarea:focus-visible {
         padding: 3px 0;
     }
     .page-navigation-left li { flex-shrink: 0; }
+    /* the strip lists the child pages after their parent, in the same row */
+    .page-navigation-left li:has(> ul),
+    .page-navigation-left li > ul { display: flex; flex-direction: row; gap: 6px; margin-left: 0; }
+    .page-navigation-left li > ul > li { flex-shrink: 0; padding-left: 0; border-left: 0; }
+    .page-navigation-left li > ul > li::before,
+    .page-navigation-left li > ul > li::after { display: none; }
+    .page-navigation-left li > ul > li > a { padding: 8px 12px; font-size: 0.8rem; }
     .page-navigation-left > ul > li > a { padding: 8px 12px; font-size: 0.8rem; }
     .page-content { padding: 24px 18px 32px; }
     .header-inner { padding: 0 16px; gap: 8px; }

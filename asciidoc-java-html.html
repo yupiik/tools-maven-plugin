@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Asciidoc Java: HTML renderer</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A set of utilities.  ">
+    <meta name="author" content="Yupiik Minisite Generator">
+    <meta name="generator" content="Yupiik Minisite Generator">
+    
+    <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    
+    
+<script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
+                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
+                </a>
+            </div>
+            <div class="header-actions">
+                
+                <button class="icon-btn" id="search-button" type="button" title="Search" aria-label="Search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+                
+				<ul class="social-list">
+				<li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+				</ul>
+				<button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+					<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0-16a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.34 4.93a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zm11.32 12.73a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zM4 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm16 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.93 17.66a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41zm12.73-11.32a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41z"/></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+				</button>
+            </div>
+        </div>
+    </header>
+	<div class="page">
+<div class="page-navigation-left">
+    <h3 class="menu-label">Menu</h3>
+    <ul>
+<li>
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+        <i class="fas fa-building"></i>Maven
+    </a>
+</li><li>
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
+        <i class="fas fa-terminal"></i>CLI
+    </a>
+</li><li>
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+        <i class="fas fa-book"></i>Asciidoc Java
+    </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html" aria-current="page">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
+</li><li>
+    <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
+        <i class="fas fa-font"></i>Ascii2SVG
+    </a>
+</li><li>
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+        <i class="fas fa-robot"></i>YEM
+    </a>
+</li>
+    </ul>
+</div>
+<div id="asciidoc-java-html-html-container" class="container page-content asciidoc-java-html-html ">
+            <div class="page-header">
+                <h1>Asciidoc Java: HTML renderer</h1>
+            </div>
+            <div class="page-content-body">
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>AsciidoctorLikeHtmlRenderer</code> renders the model the parser gives (see <a href="asciidoc-java.html">Asciidoc Java</a>) as the HTML Asciidoctor writes, so Asciidoctor&rsquo;s stylesheet and the minisite themes apply to the output without changes.
+The serializer targets Ruby Asciidoctor 2.0.26 HTML5 structure and classes.
+An untyped listing (<code>----</code>) renders as <code>listingblock</code>, while a literal block (<code>&hellip;&#8203;.</code>) remains <code>literalblock</code>, even though neither specifies a language.
+This is not a claim of complete compatibility; see <a href="asciidoc-java-conformance.html">the conformance inventory and reference reports</a>.
+The role and the id of a block go on the block element, as in Asciidoctor: <code>[source,xml,role=primary]</code> gives <code>&lt;div class="listingblock primary"&gt;</code>.
+The <code>supportDataAttributes</code> option adds the <code>data-</code> attributes of the block there too.
+A stylesheet or a script written for Asciidoctor&rsquo;s output, such as the tabs of the Quarkus guides, then selects the block as <code>.listingblock.primary</code>.
+By default, source blocks do not request a syntax highlighter.
+Set <code>source-highlighter=highlightjs</code> to request Highlight.js classes.
+There is no alternate legacy HTML serializer.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_usage">Usage</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>For a <code>doc</code> the parser returned, see the <a href="asciidoc-java.html#_quick_start">quick start</a>:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var renderer = new AsciidoctorLikeHtmlRenderer(new AsciidoctorLikeHtmlRenderer.Configuration()
+        .setAttributes(Map.of(&quot;noheader&quot;, &quot;true&quot;, &quot;icons&quot;, &quot;font&quot;))
+        .setSectionTag(&quot;section&quot;));
+renderer.visit(doc);
+final var html = renderer.result();</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The attributes of the configuration are what the renderer reads when the document does not define them, see <a href="#_attributes_the_renderer_reads">Attributes the renderer reads</a>.
+<code>setSectionTag</code> and the other setters are the options of <a href="#_configuration_options">Configuration options</a>.
+<code>visit(document)</code> writes the page, or only its content when the configuration attributes set <code>noheader</code> to <code>true</code>, as here, or when the document sets <code>:embedded:</code>; <code>visitBody(body)</code> writes a body alone, with <code>noheader</code> set the same way.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_configuration_options">Configuration options</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>AsciidoctorLikeHtmlRenderer.Configuration</code> changes the HTML the renderer writes.
+The <code>asciidoc</code> goal of the Maven plugin sets these options with <code>yupiik.asciidoc.</code> properties, such as <code>yupiik.asciidoc.sectionIdOnTitle</code>.
+Select HTML with <code>yupiik.asciidoc.renderer=html</code> or <code>asciidoctor</code>; the selector also accepts <code>shower</code>, <code>markdown</code>/<code>md</code>, and <code>pdf</code>, case-insensitively, while retaining fully qualified custom visitor class names.
+See <a href="asciidoc-java-pdf.html#_parameter_mapping">the plugin parameter mapping</a> for shared options and PDF-specific settings.</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 28.5714%;">
+   <col style="width: 14.2857%;">
+   <col style="width: 57.1429%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Option</th>
+    <th class="tableblock halign-left valign-top">Default</th>
+    <th class="tableblock halign-left valign-top">Description</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>attributes</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The attributes the renderer uses when the document does not define them: <code>icons</code>, <code>sectanchors</code>, <code>noheader</code> and the others of <a href="#_attributes_the_renderer_reads">Attributes the renderer reads</a>. The goal sets them with <code>yupiik.asciidoc.attributes</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sectionTag</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>div</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The tag that wraps a section and its title. The goal sets it with <code>yupiik.asciidoc.sectionTag</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sectionIdOnTitle</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> writes the id of a section on its title tag (<code>&lt;h2 id="_intro"&gt;</code>), as Asciidoctor does. <code>false</code> writes it on the section tag (<code>&lt;div class="sect1" id="_intro"&gt;</code>), as the renderer did before version 1.2.17. <code>ShowerRenderer</code> always uses <code>false</code>, because a slide is addressed by the id of its <code>section</code>. The goal sets it with <code>yupiik.asciidoc.sectionIdOnTitle</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>skipSectionBody</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> does not write the <code>&lt;div class="sectionbody"&gt;</code> wrapper of a section. The goal sets it with <code>yupiik.asciidoc.skipSectionBody</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>skipGlobalContentWrapper</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> does not write the <code>&lt;div id="content"&gt;</code> wrapper of the document. The goal sets it with <code>yupiik.asciidoc.skipGlobalContentWrapper</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>supportDataAttributes</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> writes the <code>data-*</code> attributes of a block on its HTML element. The goal sets it with <code>yupiik.asciidoc.supportsDataAttributes</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dataUriForAscii2Svg</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> writes an <code>ascii2svg</code> diagram (an <code>[a2s]</code> block) as an image with a data URI, <code>false</code> writes it as an inline <code>svg</code> tag. The goal sets it with <code>yupiik.asciidoc.dataUriForAscii2Svg</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fontHandler</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>FontHandler</code> that writes the classes of the <code>&lt;i&gt;</code> tag of an icon macro, see <a href="#_icons_and_icon_fonts">Icons and icon fonts</a> for which handler applies. No goal parameter sets it: the goal picks a handler through the attribute, with <code>yupiik.asciidoc.attributes</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>assetsBase</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">unset</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The directory the <code>data-uri</code> attribute reads the image files from, or its <code>imagesdir</code> subdirectory when the configuration attributes set <code>imagesdir</code>; the <code>:imagesdir:</code> of the document changes the <code>src</code> of the images, not where <code>data-uri</code> reads them. Needed with <code>data-uri</code>. The goal&rsquo;s <code>assetsBase</code> File parameter (<code>yupiik.asciidoc.assetsBase</code>) overrides the renderer resource base without changing <code>base</code> for includes; when omitted, the goal uses <code>base</code> or the input file&rsquo;s parent directory.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>resolver</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">reads the files</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>DataResolver</code> that reads an asset for <code>data-uri</code>, from <code>assetsBase</code> by default. The goal&rsquo;s <code>dataResolver</code> String parameter (<code>yupiik.asciidoc.dataResolver</code>) names a subclass with a public constructor taking <code>Path assetsBase</code>; the goal creates and closes that resolver.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unknownMacro</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>TEXT</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">What the renderer does with a macro it has no method for, see <a href="#_unknown_macros">Unknown macros</a>. The goal sets it with <code>yupiik.asciidoc.unknownMacro</code>, and minisite reads the attribute.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_captions_and_repeated_description_terms">Captions and repeated description terms</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Titled tables use the <code>table-caption</code> label (<code>Table</code> by default) and an automatic table counter.
+An explicit block <code>caption</code>, including an empty caption, replaces the automatic prefix without advancing that counter.
+Image, table and example caption counters are independent.
+Repeated description-list terms render in source order in default, horizontal and question-and-answer lists, including repeated identical descriptions.
+The public <code>DescriptionList.children()</code> map still has ordinary Map lookup and equality semantics; copying that map into a plain map does not retain the parser&rsquo;s duplicate-entry provenance.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_attributes_the_renderer_reads">Attributes the renderer reads</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Most attributes come from the document header (<code>:sectanchors:</code>) or, when the document does not set them, from the attributes of the configuration; <code>data-uri</code> is read from the configuration only, <code>noheader</code> drops the page frame from the configuration only, see its row, and <code>sectnums</code> is read from the document header only.</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 25%;">
+   <col style="width: 75%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Use</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>noheader</code>, <code>embedded</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>noheader</code> set to <code>true</code> in the configuration attributes writes the content only, without the <code>&lt;html&gt;</code> page frame and without the document title. In the document, <code>:noheader: true</code> hides the title and keeps the frame. <code>:embedded:</code> in the document, or <code>embedded</code> in the configuration attributes, drops the frame but keeps the title and, today, the closing <code>div</code> of the header the frame would have opened, so an embedded rendering is cleaner with <code>noheader</code> in the configuration.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sectanchors</code>, <code>sectlinks</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>:sectanchors:</code> writes an anchor link before the title of each section (<code>:sectanchors: after</code> writes it after the title), and <code>:sectlinks:</code> turns the title into a link to the section.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>idprefix</code>, <code>idseparator</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Build the id of a section without an explicit id, see <a href="asciidoc-java-syntax.html#_section_ids">Section ids</a>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>toc</code>, <code>toclevels</code>, <code>toc-title</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>toc</code> selects automatic, preamble or macro placement, <code>toclevels</code> controls depth (2 by default), and <code>toc-title</code> names the table of contents. A <code><!-- toc disabled -->
+</code> macro is active with <code>toc=macro</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>icons</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Selects text, font or image icons. Image icons use <code>iconsdir</code>, defaulting to <code>imagesdir</code> + <code>/icons</code> with <code>./images</code> as the default image directory. The icon macro follows the selected mode, see <a href="#_icons_and_icon_fonts">Icons and icon fonts</a>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>iconfont-remote</code>, <code>iconfont-cdn</code>, <code>iconfont-name</code>, <code>stylesdir</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">With <code>icons=font</code>, the page links an icon font stylesheet: when <code>iconfont-remote</code> is set, the <code>iconfont-cdn</code> URL, by default the cdnjs stylesheet of the icon font in use (the <code>all</code> bundle of Font Awesome 5.15.4, 6.7.2 or 7.3.1, <code>font-awesome.min.css</code> 4.7.0, which is also the link for a handler of your own without a <code>stylesheet()</code>); otherwise the file <code>iconfont-name</code> + <code>.css</code> (<code>font-awesome.css</code> by default), prefixed with the <code>stylesdir</code> value as written, so the value needs its trailing slash where Asciidoctor adds it.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>data-uri</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">In the configuration attributes, embeds the images as data URIs, except an image with the <code>skip-data-uri</code> option; needs the <code>assetsBase</code> option.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>asciidoc-extensions</code>, <code>relfileprefix</code>, <code>relfilesuffix</code>, <code>outfilesuffix</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Build the link of a cross reference to another document: <code>xref:other.adoc[]</code> points at <code>relfileprefix</code> + <code>other</code> + <code>relfilesuffix</code>, the suffix defaulting to <code>outfilesuffix</code>, then to <code>.html</code>. <code>asciidoc-extensions</code> lists the extensions of the AsciiDoc documents a cross reference can name, <code>adoc,asciidoc</code> by default.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik-renderer-fontHandler</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The icon font of the icon macros, a built-in handler or a <code>FontHandler</code> class, see <a href="#_icons_and_icon_fonts">Icons and icon fonts</a>. The attribute is shared by the renderers that write icon classes, <code>ShowerRenderer</code> reading it through this renderer.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik-renderer-asciidoctorlikehtml-unknownMacro</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">What the renderer does with a macro it has no method for, <code>text</code>, <code>ignore</code> or <code>fail</code>, in any case, see <a href="#_unknown_macros">Unknown macros</a>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>showtitle</code>, <code>notitle</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The document title.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>imagesdir</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The relative image targets.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sectnums</code>, <code>sectnumlevels</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The section numbers.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>toc-class</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The table of contents.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lang</code>, <code>nolang</code>, <code>encoding</code>, <code>htmlsyntax</code>, <code>description</code>, <code>keywords</code>, <code>copyright</code>, <code>favicon</code>, <code>custom-css</code>, <code>custom-js</code>, <code>asciidoctor-css</code>, <code>stylesdir</code>, <code>max-width</code>, <code>nofooter</code>, <code>reproducible</code>, <code>last-update-label</code>, <code>docdatetime</code>, <code>version-label</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The page frame.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_icons_and_icon_fonts">Icons and icon fonts</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code><span class="icon">[lock&#93;</span></code> renders as text <code>[lock]</code> when icons are disabled, an image with image icons, or <code>&lt;span class="icon"&gt;&lt;i class="fa fa-lock"&gt;&lt;/i&gt;&lt;/span&gt;</code> with <code>icons=font</code>.
+For font icons, a <code>FontHandler</code> selects the classes for the icon font the site loads.
+The attribute <code>yupiik-renderer-fontHandler</code>, in the document or in the attributes of the configuration (<code>:yupiik-renderer-fontHandler: font-awesome-6</code>), names a built-in handler from the table below, case-insensitively, or a <code>FontHandler</code> class with a public no-arg constructor loaded with the thread context class loader.
+An invalid handler name fails rendering with the accepted values.
+Without the attribute the <code>fontHandler</code> option applies; without either setting the renderer uses Font Awesome 4.</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 25%;">
+   <col style="width: 75%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Handler</th>
+    <th class="tableblock halign-left valign-top">Classes</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>FontAwesome4Handler</code> (<code>font-awesome-4</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fa fa-lock</code>, what Asciidoctor writes with <code>icons=font</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>FontAwesome5Handler</code> (<code>font-awesome-5</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fas fa-lock</code>, the solid style of Font Awesome 5, also understood by versions 6 and 7.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>FontAwesome6Handler</code> (<code>font-awesome-6</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>fa-solid fa-lock</code>, the solid style of Font Awesome 6.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>FontAwesome7Handler</code> (<code>font-awesome-7</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The classes of version 6, which version 7 keeps, and the version 7 stylesheet.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A <code>FontHandler</code> of your own, with <code>setFontHandler</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>(name, options) &rarr; "bi bi-" + name</code> writes the classes of another font, Bootstrap Icons here; <code>stylesheet()</code> names its stylesheet. <code>new FontAwesomeHandler("far")</code> writes another Font Awesome style and keeps the version 5 bundle.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The <code>fontHandler</code> option takes any handler, a built-in one here:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var configuration = new AsciidoctorLikeHtmlRenderer.Configuration()
+        .setFontHandler(new FontAwesome4Handler());</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The Font Awesome handlers write a bare name as a solid icon; a brand or regular icon is written with its classes (<code><span class="icon">[fab fa github&#93;</span></code>, <code><span class="icon">[far fa heart&#93;</span></code>), which the handlers keep, and needs the stylesheet of that style, the <code>all</code> bundle for example. An icon class without its style (<code><span class="icon">[fa gift&#93;</span></code>) gets the style of the handler, and the words after a name stay (<code><span class="icon">[gift fa fw&#93;</span></code>). The handlers add the <code>fa-2x</code> size, <code>fa-flip-horizontal</code> and <code>fa-rotate-90</code> modifiers from the macro options, <code>flip</code> winning over <code>rotate</code> as in Asciidoctor.
+Up to version 1.3.0 the renderer wrote the name as the class, with <code>fa ` before a name starting with `fa</code> (<code>&lt;i class="lock"&gt;</code>, <code>&lt;i class="fa fax"&gt;</code>, <code>fa fa-gift</code> for <code><span class="icon">[fa gift&#93;</span></code>), and both <code>fa-flip-*</code> and <code>fa-rotate-*</code>; <code>font-awesome-4</code> gives the <code>fa fa-</code> prefix back.
+The table of contents, the titles and the table cells use the handler picked for the page, and so does <code>ShowerRenderer</code>.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_unknown_macros">Unknown macros</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>A macro the renderer has no method for, such as <code>tooltip:foo[a hint]</code>, is written as text by default, as Asciidoctor writes a macro no extension registers.
+<code>Configuration.setUnknownMacro(UnknownMacro.IGNORE)</code> writes nothing, <code>UnknownMacro.FAIL</code> throws an <code>IllegalArgumentException</code> naming the macro when it is a mistake in the document, and <code>UnknownMacro.TEXT</code> writes the macro as text.
+The attribute <code>yupiik-renderer-asciidoctorlikehtml-unknownMacro</code>, set in the document or in the attributes of the configuration (<code>:yupiik-renderer-asciidoctorlikehtml-unknownMacro: text</code>), wins over the option.
+A subclass renders its own macros in <code>onMissingMacro</code>.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_slides">Slides</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>ShowerRenderer</code> extends the HTML renderer for slide decks: each section is a <code>&lt;section&gt;</code> with its id on the section tag, without the <code>sectionbody</code> and <code>content</code> wrappers, so a slide theme addresses each slide by its id.
+Its <code>ShowerRenderer.Configuration</code> carries the attributes, the assets base, the <code>DataResolver</code>, the data attributes, the <code>ascii2svg</code> option and the <code>fontHandler</code>.</p>
+ </div>
+ </div>
+ </div>
+                
+                <nav class="page-footer-nav" aria-label="Docs pages">
+    <a href="asciidoc-java-syntax.html" class="page-footer-nav-link-prev">
+    <div>Previous</div>
+    <div>Supported syntax</div>
+</a>
+    <a href="asciidoc-java-markdown.html" class="page-footer-nav-link-next">
+    <div>Next</div>
+    <div>Markdown renderer</div>
+</a>
+</nav>
+            </div>
+        </div>
+<div class="page-navigation-right">
+        <h3>Navigation</h3>
+        <nav class="generated-nav-menu"></nav>
+    </div>
+    </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-social">
+                <ul class="social-list">
+                <li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+                </ul>
+            </div>
+            <nav class="footer-bar"><small class="copyright">Yupiik &copy;</small><a class="legal-link" href="https://www.yupiik.com/terms-of-use/">Terms of use</a><a class="legal-link" href="https://www.yupiik.com/privacy-policy/">Privacy policy</a></nav>
+        </div>
+    </footer>
+
+    <div class="modal" id="searchModal" role="dialog" aria-label="Search site">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-header">
+            <h5 class="modal-title">Search</h5>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input class="form-control" id="searchInput" placeholder="Search the docs..." autocomplete="off">
+            <div class="search-hits"></div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
+    <script>if (!(window.minisite || {}).skipHighlightJs) {
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
+        function addCopyButtons(clipboard) {
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
+          });
+        }
+        if (navigator && navigator.clipboard) {
+         addCopyButtons(navigator.clipboard);
+        } else {
+         var script = document.createElement('script');
+         script.src = '//cdnjs.cloudflare.com/ajax/libs/clipboard-polyfill/2.7.0/clipboard-polyfill.promise.js';
+         script.integrity = 'sha256-waClS2re9NUbXRsryKoof+F9qc1gjjIhc2eT7ZbIv94=';
+         script.crossOrigin = 'anonymous';
+         script.onload = function() {addCopyButtons(clipboard);};
+         document.body.appendChild(script);
+        }
+    }</script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script>$('.page-content-body').generatedNavMenu();</script>
+    
+    
+
+<script>
+    (function () {
+        // theme toggle
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            toggle.addEventListener('click', function () {
+                var next = currentDark() ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
+            });
+        }
+        // search modal
+        var modal = document.getElementById('searchModal');
+        function openModal() { if (modal) modal.classList.add('open'); }
+        function closeModal() { if (modal) modal.classList.remove('open'); }
+        var sb = document.getElementById('search-button');
+        if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+        if (modal) {
+            modal.addEventListener('click', function (e) { if (e.target.closest('[data-close-modal]')) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        }
+    })();
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>Asciidoc Java</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -58,13 +58,31 @@
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
-    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html" aria-current="page">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
@@ -84,963 +102,202 @@
                 <div id="preamble">
  <div class="sectionbody">
  <div class="paragraph">
- <p>The module <code>asciidoc-java</code> implements a light Asciidoc syntax parser in plain Java. It aims at making it easier and lighter than using JRuby to embed Asciidoc in any Java based (native or not) application.</p>
- </div>
- </div>
+ <p><code>asciidoc-java</code> is an AsciiDoc parser and renderers written in plain Java.
+It reads a document into a model you can walk, then renders that model as the HTML Asciidoctor writes, as GitHub-flavored Markdown, or as PDF.
+It needs no JRuby; <code>ascii2svg</code> is optional for <code>[a2s]</code> diagram blocks and <code>asciidoc-pdf-dependencies</code> is optional for PDF output when embedding the library.
+The Maven plugin and CLI include the PDF dependency aggregate by default.
+HTML and Markdown rendering do not require FOP.
+It implements a large subset of AsciiDoc, with Asciidoctor as the reference for what each construct gives.</p>
  </div>
  <div class="paragraph">
- <p>
-Its usage is pretty simple:
- </p>
+ <p>The documentation of the module is split into pages:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="ulist">
+ <ul>
   <li>
- <div class="paragraph">
- <p>You get a <code>Parser</code> instance to load the model of your document in memory (AST),</p>
- </div>
+   <p><a id="_syntax"></a><a id="_commonmark_syntax"></a><a id="_parser_attributes"></a><a href="asciidoc-java-syntax.html">Supported syntax</a>: the AsciiDoc and Markdown constructs the parser reads, the attributes that change how it reads them, and the known differences from Asciidoctor.</p>
   </li>
   <li>
- <div class="paragraph">
- <p>You visit the model as you want (or reusing provided <code>Visitor&lt;?&gt;</code>) to render the loaded <code>Document</code>.</p>
- </div>
+   <p><a id="_html_renderer_configuration"></a><a href="asciidoc-java-html.html">HTML renderer</a>: <code>AsciidoctorLikeHtmlRenderer</code>, its options, the attributes it reads, icon fonts and slides.</p>
   </li>
- </ol>
+  <li>
+   <p><a id="_markdown_output"></a><a href="asciidoc-java-markdown.html">Markdown renderer</a>: <code>GithubFlavoredMarkdownRenderer</code> and what each construct becomes in Markdown.</p>
+  </li>
+  <li>
+   <p><a href="asciidoc-java-pdf.html">PDF renderer</a>: native XSL-FO output, the PDF dependency aggregate, and the Yupiik print theme.</p>
+  </li>
+  <li>
+   <p><a id="_reading_the_model_in_a_visitor"></a><a id="_source_positions"></a><a href="asciidoc-java-model.html">Model and visitors</a>: the parsed model, the <code>Visitor</code> contract, the readings the renderers share, source positions, and how to write your own renderer.</p>
+  </li>
+  <li>
+   <p><a href="asciidoc-java-conformance.html">Conformance harness</a>: offline fixtures, pinned Ruby reference output, API characterization, corpus provenance and explicit blocked scopes.</p>
+  </li>
+ </ul>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_quick_start">Quick start</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The module is published with the other artifacts of this repository:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;asciidoc-java&lt;/artifactId&gt;
+  &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p><code>ascii2svg</code>, with the same group and version, is optional: add it for the <code>[a2s]</code> diagram blocks.</p>
+ </div>
+ <div class="paragraph">
+ <p>Parsing and rendering take three objects: a <code>Parser</code>, the <code>Document</code> it returns for the text <code>content</code>, and a renderer that visits the document.</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var parser = new Parser();
+final var doc = parser.parse(content, new Parser.ParserContext(ContentResolver.of(base)));
+final var renderer = new AsciidoctorLikeHtmlRenderer();
+renderer.visit(doc);
+final var html = renderer.result();</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The parser can be a singleton in an application.
+The <code>ContentResolver</code> says where the targets of <code>include::[]</code> are read from, the directory <code>base</code> here.
+The other constructors of the renderer take a configuration with attributes and options, see <a href="asciidoc-java-html.html">HTML renderer</a>, and a <code>VisitorSibling</code>, see <a href="asciidoc-java-model.html#_reading_the_model_as_the_renderers_do">Reading the model as the renderers do</a>.
+<code>result()</code> gives the output of the renderer.</p>
+ </div>
+ <div class="paragraph">
+ <p>For this document:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= Hello
+
+Hello *AsciiDoc* from Java.</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p><code>html</code> is the page:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-html" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+ &lt;meta charset=&quot;UTF-8&quot;&gt;
+ &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+ &lt;meta name=&quot;generator&quot; content=&quot;Asciidoctor &quot;&gt;
+ &lt;title&gt;Hello&lt;/title&gt;
+&lt;/head&gt;
+&lt;body class=&quot;article&quot;&gt;
+ &lt;div id=&quot;header&quot;&gt;
+ &lt;h1&gt;Hello&lt;/h1&gt;
+ &lt;/div&gt;
+ &lt;div id=&quot;content&quot;&gt;
+ &lt;div class=&quot;paragraph&quot;&gt;
+ &lt;p&gt;Hello &lt;strong&gt;AsciiDoc&lt;/strong&gt; from Java.&lt;/p&gt;
+ &lt;/div&gt;
+ &lt;/div&gt;
+ &lt;div id=&quot;footer&quot;&gt;
+  &lt;div id=&quot;footer-text&quot;&gt;
+  &lt;/div&gt;
+ &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+ </div>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>the <code>Document</code> instance is thread safe and can safely be reused accross multiple threads. The parser is also thread save but the visitors must be created per rendering instance.</p>
- </div>
-    </td>
+The <code>Document</code> instance is thread safe and can be reused across threads, and so is the parser. A renderer is not: the HTML renderer keeps its output, so create one per rendering; the Markdown renderer starts from an empty output at each <code>visit</code>, so one instance renders documents one after the other in one thread.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="paragraph">
- <p>
-Here is a basic example:
- </p>
- </div>
- <div class="listingblock">
- <div class="content">
- <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">final var parser = new Parser(); <b class="conum">(1)</b>
-final var doc = parser.parse(myDocContent, new Parser.ParserContext(ContextResolver.of(Path.of(&quot;asciidoc/content&quot;)))); <b class="conum">(2)</b>
-final var renderer = new AsciidoctorLikeHtmlRenderer(); <b class="conum">(3)</b>
-renderer.visit(doc); <b class="conum">(4)</b>
-final var html = renderer.result(); <b class="conum">(5)</b>
-</code></pre>
- </div>
- </div>
- <div class="colist arabic">
-  <ol>
-   <li>
- <span>
-Create a parser instance, can be a singleton in an application,
- </span>
-   </li>
-   <li>
- <span>
-Load the document model, can also be a singleton in an application when the conditions depends on attributes,
- </span>
-   </li>
-   <li>
- <span>
-Create a renderer (here a html renderer, optionally you can pass it attributes using the other constructor),
- </span>
-   </li>
-   <li>
- <span>
-Visit the document,
- </span>
-   </li>
-   <li>
- <span>
-Get back the output of the renderer (html output here).
- </span>
-   </li>
-  </ol>
- </div>
- <div class="admonitionblock important">
-  <table>
-    <tbody>
-     <tr>
-      <td class="icon">
-     <div class="title">IMPORTANT</div>
-       </td>
-      <td class="content">
-the asciidoc syntax is not 100% implemented yet, if you encounter anything you miss, feel free to open an issue or pull request on our bugtracker.    </td>
-   </tr>
-      </tbody>
-  </table>
- </div>
- <div class="sect1">
-  <h2 id="_parser_attributes">Parser attributes</h2>
- <div class="sectionbody">
- <div class="paragraph">
- <p>These attributes change how the parser reads a document. Set them in the document (<code>:keep-paragraphs: false</code>), or pass them to the <code>Parser</code> constructor to apply them to every document.</p>
- </div>
- <table class="tableblock frame-all grid-all stretch">
-  <colgroup>
-   <col style="width: 16%;">
-   <col style="width: 16%;">
-   <col style="width: 64%;">
-  </colgroup>
-  <thead>
-   <tr>
-    <th class="tableblock halign-left">
-Name    </th>
-    <th class="tableblock halign-left">
-Default    </th>
-    <th class="tableblock halign-left">
-Description    </th>
-   </tr>
-  </thead>
-  <tbody>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>blank-target-macros</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>image,icon,menu,xref</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-The inline macros whose target can hold blanks, as <code>image:my file.png[alt]</code>; every other target stops at a blank, as in asciidoctor. Add <code>link</code> for a document whose links hold blanks in their target. An empty value stops every target at a blank.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>callout-mismatch</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-unset</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>ignore</code> keeps a code block whose callout markers do not match the callout list after it, without the unmatched markers and items. By default the parser fails on such a block.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>keep-paragraphs</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Each paragraph of the blocks of an admonition block, a list item, a callout item or an <code>a|</code> table cell stays a <code>Paragraph</code>, also when it holds one text. <code>false</code> gives the model of the versions before this attribute: the parser replaces such a paragraph with its text, so <code>* **First**</code> followed by a <code>+</code> continuation paragraph <code>Second</code> gives the same model as <code>* **First**Second</code>.</p>
-    </td>
-   </tr>
-  </tbody>
- </table>
- </div>
- </div>
- <div class="sect1">
-  <h2 id="_source_positions">Source positions</h2>
- <div class="sectionbody">
- <div class="paragraph">
- <p>The model does not keep the source text of the elements. To get it, for example to look each paragraph up in a translation file before rendering, register a <code>SourceListener</code> in the <code>ParserContext</code>. The parser calls it for each block-level element with a <code>SourceSpan</code>: the file the element was read from (an included file for included elements), its first and last line, and its raw lines before attribute substitution, without the attribute list and title lines preceding it. List items and table cells are read from their own reader, so their line numbers are relative to the item or cell. Where the parser evaluates a conditional while it reads, in the header and in a table, an element read from the branch that holds keeps its own line numbers and raw lines, nested directive lines included; a conditional nested in such a branch is read the same way, one level deep: a third level fails the parse with a message.</p>
- </div>
- <div class="listingblock">
- <div class="content">
- <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">final var spans = new IdentityHashMap&lt;Element, SourceSpan&gt;(); <b class="conum">(1)</b>
-final var doc = parser.parse(myDocContent, new Parser.ParserContext(resolver, spans::put)); <b class="conum">(2)</b>
-</code></pre>
- </div>
- </div>
- <div class="colist arabic">
-  <ol>
-   <li>
- <span>
-Elements are records and compare by value, so key the map by identity,
- </span>
-   </li>
-   <li>
- <span>
-The listener is the second constructor argument; the one-argument constructor keeps working and tracks nothing.
- </span>
-   </li>
-  </ol>
+ <p>The same document renders to Markdown with <code>GithubFlavoredMarkdownRenderer</code> in place of the HTML renderer, see <a href="asciidoc-java-markdown.html">Markdown renderer</a>.</p>
  </div>
  </div>
  </div>
  <div class="sect1">
-  <h2 id="_markdown_output">Markdown output</h2>
+  <h2 id="_where_it_is_used">Where it is used</h2>
  <div class="sectionbody">
- <div class="paragraph">
- <p><code>GithubFlavoredMarkdownRenderer</code> renders the same model as GitHub-Flavored Markdown, for example to publish a Markdown copy of a page for AI agents or to feed a text pipeline:</p>
- </div>
- <div class="listingblock">
- <div class="content">
- <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">final var renderer = new GithubFlavoredMarkdownRenderer(new GithubFlavoredMarkdownRenderer.Configuration()
-    .setAttributes(Map.of(&quot;imagesdir&quot;, &quot;/images&quot;))); <b class="conum">(1)</b>
-renderer.visit(doc);
-final var markdown = renderer.result();
-</code></pre>
- </div>
- </div>
- <div class="colist arabic">
-  <ol>
-   <li>
- <span>
-Pass the attributes the renderer uses when the document does not define them, as for the HTML renderer.
- </span>
-   </li>
-  </ol>
- </div>
- <div class="paragraph">
- <p>
-The Markdown renderer writes each construct as follows:
- </p>
- </div>
- <table class="tableblock frame-all grid-all stretch">
-  <colgroup>
-   <col style="width: 33%;">
-   <col style="width: 66%;">
-  </colgroup>
-  <thead>
-   <tr>
-    <th class="tableblock halign-left">
-AsciiDoc    </th>
-    <th class="tableblock halign-left">
-Markdown    </th>
-   </tr>
-  </thead>
-  <tbody>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Plain text</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Written with a backslash before each character a Markdown parser reads as markup: <code>\</code>, <code></code> <code> </code><code>, </code>*<code>, </code>[<code>, </code>]<code>, </code>&lt;<code>, </code>~<code>, and </code>_<code> outside a word. A </code>&amp;<code> stays as written, since a character reference resolves the same way in both outputs. At the start of a line a </code>#<code>, </code>-<code>, </code>+<code>, </code>&gt;<code>, </code>=` or ordered list marker is escaped too, so text does not become a block. Code, passthroughs, link targets and the HTML the renderer writes stay as they are.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Section (<code>== Title</code>)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-ATX heading (<code>## Title</code>).</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Source block</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Fenced code block with the language. A diagram style such as <code>[mermaid]</code> is kept as the language.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Table</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Pipe table.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Admonition</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-GitHub alert (<code>&gt; [!NOTE]</code>).</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Callouts</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Numbered list after the code block, the <code>&lt;1&gt;</code> markers staying in the code.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Description list</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Bold term followed by its description.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Collapsible example block (<code>[%collapsible]</code> or <code>opts=collapsible</code> on a <code>====</code> block)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>&lt;details&gt;</code> element, <code>&lt;details open&gt;</code> with <code>%open</code>. As in asciidoctor, the option collapses an example block only, not an open block or a sidebar.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Footnote</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>[^1]</code> reference, with its definition at the end of the document.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Id of a section or of a block</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Empty <code>&lt;a id=&quot;...&quot;&gt;</code> anchor, so <code>&lt;&lt;id&gt;&gt;</code> links work. A section without an explicit id gets the id the HTML renderer would give it when the document links to it.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Cross reference (<code>&lt;&lt;id&gt;&gt;</code> or <code>xref:id[]</code>) without its own text</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Link to the anchor, its text being the <code>reftext</code> of the target, else the title of the target, else the id between square brackets, as asciidoctor writes it.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Cross reference to another page (<code>&lt;&lt;page.adoc#id&gt;&gt;</code>, <code>&lt;&lt;page#id&gt;&gt;</code> or <code>xref:page.adoc#id[]</code>)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Link to the rendered page, <code>relfileprefix</code> + page + <code>relfilesuffix</code>, then <code>#id</code>. As asciidoctor reads the <code>&lt;&lt;...&gt;&gt;</code> form, the part before the <code>#</code> is always a page and a target without <code>#</code> is always an id, so <code>&lt;&lt;page.adoc&gt;&gt;</code> links the id <code>page.adoc</code> where <code>xref:page.adoc[]</code> links the page.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Table of contents (<code>:toc:</code>)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-List of links to the sections, where asciidoctor places it: at the top, after the preamble (<code>:toc: preamble</code>) or at the <code>toc::[]</code> macro (<code>:toc: macro</code>).</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Icon (<code>icon:lock[]</code>)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>[lock]</code>, as asciidoctor writes an icon without an icon font.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Conditional (<code>ifdef::[]</code>, <code>ifndef::[]</code>, <code>ifeval::[]</code>)</p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-The content of the branch that holds, where the block is written. As asciidoctor removes the directive lines before parsing, conditional lines inside a paragraph, a list item or an admonition stay in that paragraph, joined with a space like its other lines, and a conditional paragraph between blank lines stays a paragraph of its own. Inside a table, the parser evaluates the directive while it reads the rows, with the attributes it knows at that point (the document attributes and its own), as asciidoctor's preprocessor does, so an attribute given only to the renderer does not change the rows.</p>
-    </td>
-   </tr>
-  </tbody>
- </table>
- <div class="paragraph">
- <p>When neither the document nor the configuration defines an attribute, the Markdown renderer leaves its reference literal. An <code>include</code> macro reaching the renderer fails, since the parser resolves includes before rendering. A macro the renderer has no case for, such as <code>tooltip:foo[a hint]</code>, is written as text by default, as asciidoctor writes a macro no extension registers: <code>Configuration.setUnknownMacro(UnknownMacro.IGNORE)</code> writes nothing, <code>UnknownMacro.FAIL</code> throws an <code>IllegalArgumentException</code> naming the macro, <code>UnknownMacro.TEXT</code> writes the macro as text, and the attribute <code>yupiik-renderer-githubflavoredmarkdown-unknownMacro</code>, in the document or in the attributes of the configuration, wins over the option. A subclass renders its own macros in <code>onMissingMacro</code>.</p>
- </div>
- <div class="paragraph">
- <p>A subclass that wants a text run written as it is overrides <code>escapeText</code>. One renderer instance can render several documents one after the other: each call to <code>visit</code> starts from an empty output. A subclass can override any rendering method, and the override also applies inside admonitions, lists and tables.</p>
- </div>
- <div class="paragraph">
- <p>
-The Markdown renderer reads these attributes:
- </p>
- </div>
- <table class="tableblock frame-all grid-all stretch">
-  <colgroup>
-   <col style="width: 33%;">
-   <col style="width: 66%;">
-  </colgroup>
-  <thead>
-   <tr>
-    <th class="tableblock halign-left">
-Attribute    </th>
-    <th class="tableblock halign-left">
-Use    </th>
-   </tr>
-  </thead>
-  <tbody>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>noheader</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Skips the document title.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>imagesdir</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Prefixed to a relative image target.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>idprefix</code>, <code>idseparator</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Build the id of a section without an explicit id, as in the HTML renderer.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>relfileprefix</code>, <code>relfilesuffix</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Build the target of an <code>xref:page.adoc[]</code> link, <code>relfilesuffix</code> defaulting to <code>outfilesuffix</code> and then to <code>.md</code>.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>asciidoc-extensions</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Extensions of the documents an <code>xref:</code> link points at, <code>adoc,asciidoc</code> by default. A link to a file with another extension keeps the file name, and a file without extension before a <code>#</code> is a document, as in asciidoctor.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>toc</code>, <code>toc-placement</code>, <code>toc-title</code>, <code>toclevels</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Write the table of contents, as in asciidoctor.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>yupiik-renderer-githubflavoredmarkdown-unknownMacro</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-What the renderer does with a macro it has no case for: <code>text</code> (the default, as asciidoctor writes a macro no extension registers), <code>ignore</code> or <code>fail</code>, in any case. It wins over <code>Configuration.setUnknownMacro</code>.</p>
-    </td>
-   </tr>
-  </tbody>
- </table>
- </div>
- </div>
- <div class="sect1">
-  <h2 id="_reading_the_model_in_a_visitor">Reading the model in a visitor</h2>
- <div class="sectionbody">
- <div class="paragraph">
- <p>A custom visitor can read the model as the HTML and Markdown renderers do, with two classes of <code>io.yupiik.asciidoc.renderer</code>:</p>
- </div>
- <table class="tableblock frame-all grid-all stretch">
-  <colgroup>
-   <col style="width: 25%;">
-   <col style="width: 75%;">
-  </colgroup>
-  <thead>
-   <tr>
-    <th class="tableblock halign-left">
-Class    </th>
-    <th class="tableblock halign-left">
-Use    </th>
-   </tr>
-  </thead>
-  <tbody>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>VisitorSibling</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Reads the values the parser keeps as raw text: the id, the style and the options of a block, attribute references in titles, the parts of a cross reference or image target, macro labels such as the keys of <code>kbd:[]</code>, the AsciiDoc text of a macro, the <code>unknownMacro</code> attribute of a renderer, whether an element is inline (a conditional block is inline when the branch it renders is), a list of elements with each conditional block replaced by the branch it renders (<code>expandConditionals</code>), and where paragraphs end when the parser gives them as sibling elements. It has no state, so any visitor can create one.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>VisitorState</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-Keeps the state of a rendering: the attributes of the document then the fallback ones, the text of a cross reference to each id, the ids the document links to, the sections of the table of contents and the footnotes. The renderer calls its <code>visit</code> and <code>visitBody</code> methods, then queries it while it writes; the state of the HTML renderer extends it with the flags of that output. Before any <code>visit</code> it reads the fallback attributes only, so a visitor can render a body alone.</p>
-    </td>
-   </tr>
-  </tbody>
- </table>
- <div class="paragraph">
- <p><code>new AsciidoctorLikeHtmlRenderer(configuration, sibling)</code> and <code>new GithubFlavoredMarkdownRenderer(configuration, sibling)</code> take a subclass of <code>VisitorSibling</code>, whose readings then apply to the renderer and to its state.</p>
- </div>
- </div>
- </div>
- <div class="sect1">
-  <h2 id="_syntax">Syntax</h2>
- <div class="sectionbody">
- <div class="paragraph">
- <p>
-The parser supports standard Asciidoc syntax including:
- </p>
- </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p>Headings (e.g. <code>= Document Title</code>, <code>== Section</code>)</p>
- </div>
+   <p>The <code>minisite</code> goal of the Maven plugin renders the pages with this parser instead of AsciidoctorJ when <code>yupiik.minisite.preferYupiikAsciidoc</code> is <code>true</code>; the <code>yupiik-tools-cli</code> minisite command does the same with <code>--useYupiikAsciidoc</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p>Discrete headings (<code>[discrete]</code> or <code>[float]</code> above a heading): a title block that opens no section, ends none and stays out of the table of contents</p>
- </div>
+   <p>The <code>asciidoc</code> goal of the Maven plugin renders one document to <code>output</code> and selects its backend with <code>yupiik.asciidoc.renderer</code>: case-insensitive <code>html</code>/<code>asciidoctor</code>, <code>shower</code>, <code>markdown</code>/<code>md</code>, or <code>pdf</code>; fully qualified custom visitor class names remain supported.
+See <a href="asciidoc-java-html.html#_configuration_options">HTML renderer options</a>, <a href="asciidoc-java-html.html#_slides">Slides</a>, and <a href="asciidoc-java-pdf.html#_maven_plugin_usage">PDF plugin execution and shared parameter mapping</a>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p>Paragraphs and text formatting (<code>*bold*</code>, <code>_italic_</code>, <code>monospace</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Unordered lists (<code>*</code>) and ordered lists (<code>.</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Links (<code>link:url[text]</code>) and images (<code>image:path[alt]</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Tables (<code>|===</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Source blocks (<code>[source,...]</code>)</p>
- </div>
-  </li>
-  <li>
- <p>
-Admonitions (NOTE:, TIP:, IMPORTANT:, WARNING:, CAUTION:)
- </p>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Block titles, a <code>.Title</code> line or <code>title=</code> on the attribute line above a paragraph, an admonition, a list, a code block, a table, an image or an open block, written as asciidoctor writes them (<code>&lt;div class=&quot;title&quot;&gt;</code>, a <code>&lt;caption&gt;</code> for a table)</p>
- </div>
-  </li>
-  <li>
- <p>
-Open/closed blocks, quote blocks, listing blocks, example blocks
- </p>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Block ids, written <code>[#id]</code>, <code>[id=name]</code> or as an anchor line <code>[[id]]</code> (<code>[[id, reftext]]</code> with a reference text) above a block or the document title</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Quoted values of named attributes, <code>[title=&quot;One, two&quot;]</code> or <code>[title='One, two']</code>, on a block attribute line as in a macro (<code>link:url[text,window='_blank']</code>): as in asciidoctor, the quotes are not part of the value and keep its commas, <code>\'</code> is a quote inside single quotes, and a single quote that is never closed stays text. A single-quoted positional value, such as <code>xref:page.adoc['Getting started']</code>, keeps its quotes</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Inline anchors, <code>[[id]]</code> or <code>[[id, reftext]]</code>, written as an empty <code>&lt;a id&gt;</code> when text follows them on the line, as asciidoctor does; at the end of a line, the anchor stays the id of the text before it</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Shorthands on a block style, <code>[NOTE#note.important%collapsible]</code> giving the style <code>NOTE</code>, the id <code>note</code>, the role <code>important</code> and the option <code>collapsible</code>, and chained options, <code>[%collapsible%open]</code>. A line without a style keeps the whole shorthand as one value, so <code>[#io.yupiik.test.MyObject]</code> is that id</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Macros (<code>image:</code>, <code>video:</code>, <code>audio:</code>, <code>icon:</code>, <code>btn:</code>, <code>kbd:</code>, <code>menu:</code>, <code>xref:</code>, footnote), the keys of <code>kbd:</code> being split on the first <code>,</code> or <code>` after the first character, so `kbd:[Ctrl,Shift]` and `kbd:[Ctrl+Shift]` are both two keys and `kbd:[Ctrl+]</code> is <code>Ctrl</code> and <code>+</code></p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>An inline macro starts where its name stands, as in asciidoctor: the target is the run without blanks before the <code>[</code>, up to its first colon, and the name is the run of word characters and hyphens before that colon, so <code>Environment variable: env_var:X[]</code> keeps <code>Environment variable: </code> as text, <code>name.footnote:[..]</code> is a footnote and <code>Time: 10:00 [foo]</code> holds no macro. The parser has no registry of names, so every name is read the same way: <code>hyperlink:x[y]</code> is a macro named <code>hyperlink</code>, where asciidoctor reads <code>hyper</code> then a link. The macros of the <code>blank-target-macros</code> attribute also take a target holding blanks, as <code>image:my file.png[alt]</code>.</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>A macro with another name, such as <code>tooltip:foo[a hint]</code>, is kept in the model as a <code>Macro</code> element; both renderers write it as text by default, as asciidoctor does with a macro no extension registers, or ignore it or fail on it when the <code>unknownMacro</code> option of each renderer (see below and the Markdown output section) or its attribute asks for it, and a subclass of <code>AsciidoctorLikeHtmlRenderer</code> or of <code>GithubFlavoredMarkdownRenderer</code> renders it in <code>onMissingMacro</code></p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Cross references (<code>&lt;&lt;id&gt;&gt;</code>, <code>&lt;&lt;id,text&gt;&gt;</code>, <code>&lt;&lt;page.adoc#id,text&gt;&gt;</code>, <code>xref:page.adoc#id[text]</code>), the <code>&lt;&lt;...&gt;&gt;</code> form reading the part before a <code>#</code> as a page whatever its extension, as asciidoctor does</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Include directives with <code>tag</code>/<code>tags</code>/<code>lines</code>/<code>leveloffset</code>/<code>indent</code> filtering</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Conditionals (<code>ifdef::[]</code>, <code>ifndef::[]</code>, <code>ifeval::[]</code> with <code>else::[]</code>, <code>elsif::[]</code>), in the document header as in the body, the condition of <code>ifeval</code> written in its brackets as asciidoctor requires (<code>ifeval::[{version} &gt; 1]</code>), the inline form <code>ifdef::name[content]</code> and multi-attribute conditions (<code>name1,name2</code> for an or, <code>name1+name2</code> for an and)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Attributes and substitutions (<code>:name: value</code>, <code>{name}</code>, <code>:!name:</code> to unset, <code>{name}</code> escaping)</p>
- </div>
-  </li>
-  <li>
- <p>
-Inline passthroughs in a code span: the text between single, double or triple plus signs inside the backticks is written as it is, without attribute substitution, and so is a double-plus run inside a longer code span; a span opening with a passthrough ends after it, so that passthrough can hold a backtick
- </p>
-  </li>
-  <li>
- <p>
-Callouts, footnotes, index terms, counters
- </p>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Table features: cell specifiers before <code>|</code> (a span <code>2+</code>, <code>.2+</code> or <code>2.3+</code>, a duplication factor <code>3*</code>, an alignment <code>^</code>, <code>&gt;</code> or <code>.^</code>, and a style <code>a</code>, <code>d</code>, <code>e</code>, <code>h</code>, <code>l</code>, <code>m</code> or <code>s</code>, at the start of a line or after a blank), cells put into rows by column count, header option, autowidth, stripes, column alignment</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Nested ordered/unordered lists, <code>[start=NN]</code> on ordered lists, <code>[qanda]</code>/<code>[horizontal]</code> description lists</p>
- </div>
-  </li>
-  <li>
- <p>
-Video macros for YouTube/Vimeo embed, audio/video with controls
- </p>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Man page doctype (<code>= commandname(1)</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Document authors, either with the author line (<code>firstname middlename lastname &lt;mail&gt;</code>, multiple authors being separated by <code>;</code>, attribute entries being supported before it) or with attribute entries (<code>:author:</code>/<code>:email:</code> for a single author, <code>:authors:</code> or <code>:author_&lt;n&gt;:</code>/<code>:email_&lt;n&gt;:</code> for multiple ones)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Revision line (<code>v1.0, 2013-01-01: the remark</code>, a revision number without a date requiring the <code>v</code> prefix)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Author and revision attributes deduced from the header (<code>authorcount</code>, <code>authors</code>, <code>firstname</code>, <code>middlename</code>, <code>lastname</code>, <code>authorinitials</code>, <code>revnumber</code>, <code>revdate</code>, <code>revremark</code> and their <code>_&lt;n&gt;</code> variants), the attribute entries of the document winning over the values deduced from the author line, <code>Author</code> also exposing the deduced names</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Markdown pipe tables (<code>|---|</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Bibliography/glossary entries (<code>[[[ref]]]</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Bare email autolink (<code>user@example.com</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Inline STEM (<code>$...$</code>, <code>stem:[...]</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Block STEM (<code>[stem]</code>, <code>[latexmath]</code>, <code>[asciimath]</code> + passthrough)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Section numbering (<code>:sectnums:</code>), special sections (<code>[appendix]</code>, <code>[bibliography]</code>, <code>[glossary]</code>, <code>[index]</code>)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Inline role <code>[.role]#text#</code>, <code>%</code> option prefix</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>TOC placement macro <code>toc::[]</code>, Mermaid diagrams</p>
- </div>
+ <p>Any Java application that embeds the module, as in the quick start above.</p>
   </li>
  </ul>
  </div>
- <div class="admonitionblock important">
-  <table>
-    <tbody>
-     <tr>
-      <td class="icon">
-     <div class="title">IMPORTANT</div>
-       </td>
-      <td class="content">
- <div class="paragraph">
- <p>as in asciidoctor the document header ends on the first empty line so the line following the title is always the author line, unless it is an attribute entry or a preprocessor directive such as <code>ifeval::[{version} &gt; 1]</code>, a section or a list not preceded by an empty line becoming an author.</p>
  </div>
-    </td>
-   </tr>
-      </tbody>
-  </table>
+ </div>
+ <div class="sect1">
+  <h2 id="_compatibility">Compatibility</h2>
+ <div class="sectionbody">
+ <div class="sect2">
+  <h3 id="_parser_package_layout">Parser package layout</h3>
+ <div class="paragraph">
+ <p>The parser implementation is organized under <code>io.yupiik.asciidoc.parser</code> in the <code>block</code>, <code>engine</code>, <code>inline</code>, <code>substitution</code>, <code>table</code>, <code>attribute</code> and <code>preprocessor</code> packages.
+<code>ConditionalParser</code> now lives in <code>io.yupiik.asciidoc.parser.preprocessor</code>, but the protected <code>Parser.newConditionalParser</code> factory has been removed.
+Changing a subclass import or return type does not restore that hook; remove the obsolete override rather than leaving a method that is never called.
+The scanner-injecting constructor, protected AST-returning <code>doInclude</code> overloads, and protected table-column, anchor, subreader and source-report helpers have also been removed.
+Use <code>ContentResolver</code> or <code>RelativeContentResolver</code> to supply included source, `ParserContext&rsquo;s source listener to observe block origins, and the <a href="asciidoc-java-extensions.html">registration API</a> for supported custom block and inline grammar.
+Registration runs after source preprocessing and is not a replacement for customizing conditional preprocessing or returning an AST from an include hook; there is no equivalent supported hook for those operations.
+The pre-existing <code>parser.internal</code> types <code>Reader</code>, <code>TextScanner</code>, <code>ParserSibling</code>, <code>IncludeState</code>, <code>IncludeConfiguration</code> and <code>LocalContextResolver</code> retain their names, but their presence does not restore removed parser entry points.</p>
+ </div>
+ <div class="paragraph">
+ <p>Block and inline grammar share an immutable <code>engine.ParsingContext</code> invocation scope instead of separate service interfaces and anonymous parser adapters.
+Readers and attribute environments belong to that invocation, not to the reusable parser instance.
+Lexical-only contexts cannot acquire readers, resolvers or include state, so inline labels and selected late attribute values cannot invoke source preprocessing.
+The remaining public parse/header/body methods retain virtual dispatch; grammar components call their owning collaborators directly, without a facade bridge.</p>
+ </div>
  </div>
  <div class="sect2">
-  <h3 id="_commonmark_syntax">CommonMark syntax</h3>
- <div class="sectionbody">
+  <h3 id="_syntax_and_rendering_compatibility">Syntax and rendering compatibility</h3>
  <div class="paragraph">
- <p>
-The parser also supports a subset of CommonMark syntax for convenience:
- </p>
+ <p>Asciidoctor is the reference: when the parser or a renderer reads a construct, the result is meant to be what Asciidoctor gives for the same input, and the expected outputs of the tests are written from it.
+The HTML renderer writes the markup Asciidoctor&rsquo;s stylesheet expects, so that stylesheet applies to the output without changes, but byte-for-byte equality with Asciidoctor is not a goal.</p>
  </div>
- <div class="ulist">
- <ul>
-  <li>
- <div class="paragraph">
- <p><code>**bold**</code> &rarr; bold text</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>~~strikethrough~~</code> &rarr; strikethrough text</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code></code> <code>code</code> <code></code> &rarr; inline code</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>[text](url)</code> &rarr; inline links</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>![alt](url)</code> &rarr; inline images</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code># Heading</code> &rarr; section headings (level based on <code>#</code> count)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>---</code>, <code>***</code>, <code>___</code> &rarr; horizontal rules</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>|---|</code> &rarr; pipe tables (Markdown table syntax)</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p><code>**** content ****</code> &rarr; sidebar block</p>
- </div>
-  </li>
-  <li>
- <div class="paragraph">
- <p>Trailing double space at end of line &rarr; hard line break (<code>&lt;br&gt;</code>)</p>
- </div>
-  </li>
- </ul>
- </div>
- <div class="paragraph">
- <p>
-These syntaxes are recognized alongside native Asciidoc syntax and can be mixed freely.
- </p>
- </div>
- </div>
- </div>
- </div>
- </div>
- <div class="sect1">
-  <h2 id="_html_renderer_configuration">HTML renderer configuration</h2>
- <div class="sectionbody">
- <div class="paragraph">
- <p><code>AsciidoctorLikeHtmlRenderer.Configuration</code> changes the HTML that <code>AsciidoctorLikeHtmlRenderer</code> writes. The <code>asciidoc</code> goal of the Maven plugin sets these options with <code>yupiik.asciidoc.</code> properties, such as <code>yupiik.asciidoc.sectionIdOnTitle</code>, and the <code>asciidoc-java</code> launcher sets <code>sectionTag</code>, <code>sectionIdOnTitle</code>, <code>skipSectionBody</code>, <code>skipGlobalContentWrapper</code>, <code>supportDataAttributes</code> and <code>unknownMacro</code> with <code>--section-tag</code>, <code>--section-id-on-title</code>, <code>--skip-section-body</code>, <code>--skip-global-content-wrapper</code>, <code>--data-attribute</code> and <code>--unknown-macro</code>.</p>
- </div>
- <table class="tableblock frame-all grid-all stretch">
-  <colgroup>
-   <col style="width: 28%;">
-   <col style="width: 14%;">
-   <col style="width: 56%;">
-  </colgroup>
-  <thead>
-   <tr>
-    <th class="tableblock halign-left">
-Option    </th>
-    <th class="tableblock halign-left">
-Default    </th>
-    <th class="tableblock halign-left">
-Description    </th>
+ <div class="admonitionblock important">
+  <table>
+     <tr>
+      <td class="icon">
+     <div class="title">Important</div>
+       </td>
+      <td class="content">
+The AsciiDoc syntax is not 100% implemented yet. <a href="asciidoc-java-syntax.html">Supported syntax</a> lists what the parser reads and the known differences from Asciidoctor. If you miss a construct, open an issue or a pull request on the bugtracker.
+</td>
    </tr>
-  </thead>
-  <tbody>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>sectionTag</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>div</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-The tag that wraps a section and its title.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>sectionIdOnTitle</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code> writes the id of a section on its title tag (<code>&lt;h2 id=&quot;_intro&quot;&gt;</code>), as asciidoctor does. <code>false</code> writes it on the section tag (<code>&lt;div class=&quot;sect1&quot; id=&quot;_intro&quot;&gt;</code>), as the renderer did before version 1.2.17. <code>ShowerRenderer</code> always uses <code>false</code>, because a slide is addressed by the id of its <code>section</code>.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>skipSectionBody</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>false</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code> does not write the <code>&lt;div class=&quot;sectionbody&quot;&gt;</code> wrapper of a section.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>skipGlobalContentWrapper</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>false</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code> does not write the <code>&lt;div id=&quot;content&quot;&gt;</code> wrapper of the document.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>supportDataAttributes</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code> writes the <code>data-*</code> attributes of a block on its HTML element.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>dataUriForAscii2Svg</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>true</code> writes an <code>ascii2svg</code> diagram as an image with a data URI, <code>false</code> writes it as an inline <code>svg</code> tag.</p>
-    </td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>unknownMacro</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-<code>TEXT</code></p>
-    </td>
-    <td class="tableblock halign-left">
-<p class="tableblock">
-What the renderer does with a macro it has no method for, such as <code>tooltip:foo[a hint]</code>: <code>TEXT</code> writes the macro as text, as asciidoctor writes a macro no extension registers (the default), <code>IGNORE</code> writes nothing, <code>FAIL</code> throws an <code>IllegalArgumentException</code> naming the macro when it is a mistake in the document. The attribute <code>yupiik-renderer-asciidoctorlikehtml-unknownMacro</code>, set in the document or in the attributes of the configuration (<code>:yupiik-renderer-asciidoctorlikehtml-unknownMacro: text</code>), wins over the option. The <code>asciidoc</code> goal sets the option with <code>yupiik.asciidoc.unknownMacro</code>, the launcher with <code>--unknown-macro</code>, and minisite reads the attribute.</p>
-    </td>
-   </tr>
-  </tbody>
- </table>
- <div class="paragraph">
- <p>The <code>:sectanchors:</code> attribute writes an anchor link before the title of each section (<code>:sectanchors: after</code> writes it after the title), and the <code>:sectlinks:</code> attribute turns the title into a link to the section. Both attributes can be set in the document or in the attributes of the configuration.</p>
+  </table>
  </div>
- <div class="paragraph">
- <p>A section without an explicit id gets the id asciidoctor gives it: the title in lower case, without its markup and punctuation, after <code>idprefix</code> (<code>_</code> by default), with each run of spaces, dots and hyphens replaced by <code>idseparator</code> (<code>_</code> by default). When an earlier section or block already has that id, the separator and a number follow it: <code>_same_2</code>, <code>_same_3</code>. A title with a typographic replacement such as <code>--</code>, a footnote or a counter can still get another id than in asciidoctor. With an empty <code>:idprefix:</code> and <code>:idseparator: -</code>, <code>== Vert.x and the Getting-started guide</code> gets <code>vert-x-and-the-getting-started-guide</code>; up to version 1.2.16, it got <code>vertxandthegettingstartedguide</code>.</p>
  </div>
  </div>
  </div>
                 
-                
+                <nav class="page-footer-nav" aria-label="Docs pages">
+    
+    <a href="asciidoc-java-syntax.html" class="page-footer-nav-link-next">
+    <div>Next</div>
+    <div>Supported syntax</div>
+</a>
+</nav>
             </div>
         </div>
 <div class="page-navigation-right">
@@ -1074,30 +331,34 @@ What the renderer does with a macro it has no method for, such as <code>tooltip:
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -1110,7 +371,7 @@ What the renderer does with a macro it has no method for, such as <code>tooltip:
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -1121,8 +382,14 @@ What the renderer does with a macro it has no method for, such as <code>tooltip:
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });

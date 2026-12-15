@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>YEM</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -58,19 +58,37 @@
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
     <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
     </a>
 </li><li>
-    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html" aria-current="page">
         <i class="fas fa-robot"></i>YEM
     </a>
 </li>
@@ -84,7 +102,8 @@
                 <div id="preamble">
  <div class="sectionbody">
  <div class="paragraph abstract">
- <p>Setting up dev environment can be a nightmare. <em>yem</em> intends to make it easier.</p>
+ <p>Setting up a development environment can be difficult.
+<em>yem</em> intends to make it easier.</p>
  </div>
  </div>
  </div>
@@ -92,24 +111,19 @@
   <h2 id="_inspiration">Inspiration</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p><em>yem</em> is inspired from SDKMan, Chocolatey and other alternatives. The main differences are:</p>
+ <p><em>yem</em> is inspired by SDKMan, Chocolatey and other alternatives.
+The main differences are:</p>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><em>yem</em> does not come with a remote storage but it tries to reuse existing ones - priviledging immutable one when possible (compared to SDKMan where you can loose the version you picked),</p>
- </div>
+   <p><em>yem</em> does not come with a remote storage but tries to reuse existing ones, favoring immutable ones when possible (compared to SDKMan, where you can lose the version you picked),</p>
   </li>
   <li>
- <div class="paragraph">
- <p><em>yem</em> intends to be portable (linux/windows at least),</p>
- </div>
+   <p><em>yem</em> intends to be portable (Linux/Windows at least),</p>
   </li>
   <li>
- <div class="paragraph">
- <p><em>yem</em> is extensible if needed (new source or tool/distribution).</p>
- </div>
+   <p><em>yem</em> is extensible if needed (new source or tool/distribution).</p>
   </li>
  </ul>
  </div>
@@ -120,351 +134,215 @@
  <div class="sectionbody">
  <div class="admonitionblock important">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">IMPORTANT</div>
+     <div class="title">Important</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>the atomic configuration is listed there but used on the command line you must ensure to prefix any option by <code>-</code> and replace dots by <code>-</code>. Example: <code>central.base</code> becomes <code>--central-base</code>.</p>
- </div>
-    </td>
+The configuration keys are listed here; on the command line, prefix each one with <code>--</code> and replace its dots with <code>-</code>. For example, <code>central.base</code> becomes <code>--central-base</code>.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p><code>central.base</code> (<code>CENTRAL_BASE</code>) (default: <code>&quot;https://repo.maven.apache.org/maven2/&quot;</code>): Base repository URL.</p>
- </div>
+   <p><code>central.base</code> (<code>CENTRAL_BASE</code>) (default: <code>"<a href="https://repo.maven.apache.org/maven2/&quot;">https://repo.maven.apache.org/maven2/"</a></code>): Base repository URL.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>central.gavs</code> (<code>CENTRAL_GAVS</code>) (default: <code>&quot;org.apache.maven:apache-maven:tar.gz:bin&quot;</code>): List of GAV to register (comma separated). Such a provider can be enabled/disabled using <code>artifactId.enabled</code> property.</p>
- </div>
+   <p><code>central.gavs</code> (<code>CENTRAL_GAVS</code>) (default: <code>"org.apache.maven:apache-maven:tar.gz:bin"</code>): List of GAV to register (comma separated). Such a provider can be enabled/disabled using <code>artifactId.enabled</code> property.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>central.header</code> (<code>CENTRAL_HEADER</code>): Headers to add if the repository is authenticated. Syntax uses HTTP one: <code>--central-header 'Authorization: Basic xxxxx' for example</code>.</p>
- </div>
+   <p><code>central.header</code> (<code>CENTRAL_HEADER</code>): Headers to add if the repository is authenticated. Syntax uses HTTP one: <code>--central-header 'Authorization: Basic xxxxx' for example</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>central.local</code> (<code>CENTRAL_LOCAL</code>) (default: <code>System.getProperty(&quot;user.home&quot;, &quot;&quot;) + &quot;/.m2/repository&quot;</code>): Local repository path.</p>
- </div>
+   <p><code>central.local</code> (<code>CENTRAL_LOCAL</code>) (default: <code>System.getProperty("user.home", "") + "/.m2/repository"</code>): Local repository path.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>delete.provider</code> (<code>DELETE_PROVIDER</code>): Provider to use to delete the version (if not t is deduced from the tool/version parameters).</p>
- </div>
+   <p><code>delete.provider</code> (<code>DELETE_PROVIDER</code>): Provider to use to delete the version (if not t is deduced from the tool/version parameters).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>delete.tool</code> (<code>DELETE_TOOL</code>)*: Tool to delete.</p>
- </div>
+   <p><code>delete.tool</code> (<code>DELETE_TOOL</code>)*: Tool to delete.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>delete.version</code> (<code>DELETE_VERSION</code>)*: Version of <code>tool</code> to delete - we recommend to use the actual identifier to avoid to delete more than the expected instance.</p>
- </div>
+   <p><code>delete.version</code> (<code>DELETE_VERSION</code>)*: Version of <code>tool</code> to delete - we recommend to use the actual identifier to avoid to delete more than the expected instance.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>env.defaultRc</code> (<code>ENV_DEFAULTRC</code>) (default: <code>System.getProperty(&quot;user.home&quot;) + &quot;/.yupiik/yem/rc&quot;</code>): Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.</p>
- </div>
+   <p><code>env.defaultRc</code> (<code>ENV_DEFAULTRC</code>) (default: <code>System.getProperty("user.home") + "/.yupiik/yem/rc"</code>): Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>env.enableAutoDetection</code> (<code>ENV_ENABLEAUTODETECTION</code>) (default: <code>false</code>): EXPERIMENTAL. If enabled and no <code>.yemrc</code> nor <code>.sdkmanrc</code> setup any tool (ie empty does not count) then try to detect some well known tools like Java (there is a <code>pom.xml</code> and the compiler version can be extracted for example) and Maven (<code>pom.xml</code> presence). Note that it is done using <code>./</code> folder and bubbles up with a max of 10 levels.</p>
- </div>
+   <p><code>env.enableAutoDetection</code> (<code>ENV_ENABLEAUTODETECTION</code>) (default: <code>false</code>): EXPERIMENTAL. If enabled and no <code>.yemrc</code> nor <code>.sdkmanrc</code> setup any tool (ie empty does not count) then try to detect some well known tools like Java (there is a <code>pom.xml</code> and the compiler version can be extracted for example) and Maven (<code>pom.xml</code> presence). Note that it is done using <code>./</code> folder and bubbles up with a max of 10 levels.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>env.inlineRc</code> (<code>ENV_INLINERC</code>): Enables to set inline a rc file, ex: <code>eval $(yem env --inlineRc 'java.version=17.0.9')</code>, you can use EOL too: <code>eval $(yem env --inlineRc 'java.version=17.\njava.relaxed = true')</code>. Note that to persist the change even if you automatically switch from the global <code>yemrc</code> file the context, we set <code>YEM_$TOOLPATHVARNAME_OVERRIDDEN</code> environment variable. To reset the value to the global configuration just <code>unset</code> this variable (ex: <code>unset YEM_JAVA_PATH_OVERRIDDEN</code>). Note that you can also just set the values inline as args without that option: <code>eval $(yem env --java-version 17. --java-relaxed true ...)</code>.</p>
- </div>
+   <p><code>env.inlineRc</code> (<code>ENV_INLINERC</code>): Enables to set inline a rc file, ex: <code>eval $(yem env --inlineRc 'java.version=17.0.9')</code>, you can use EOL too: <code>eval $(yem env --inlineRc 'java.version=17.\njava.relaxed = true')</code>. Note that to persist the change even if you automatically switch from the global <code>yemrc</code> file the context, we set <code>YEM_$TOOLPATHVARNAME_OVERRIDDEN</code> environment variable. To reset the value to the global configuration just <code>unset</code> this variable (ex: <code>unset YEM_JAVA_PATH_OVERRIDDEN</code>). Note that you can also just set the values inline as args without that option: <code>eval $(yem env --java-version 17. --java-relaxed true &hellip;&#8203;)</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>env.rc</code> (<code>ENV_RC</code>) (default: <code>&quot;auto&quot;</code>): Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
- </div>
+   <p><code>env.rc</code> (<code>ENV_RC</code>) (default: <code>"auto"</code>): Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>env.skipReset</code> (<code>ENV_SKIPRESET</code>) (default: <code>false</code>): By default if <code>YEM_ORIGINAL_PATH</code> exists in the environment variables it is used as <code>PATH</code> base to not keep appending path to the <code>PATH</code> indefinively. This can be disabled setting this property to <code>false</code>.</p>
- </div>
+   <p><code>env.skipReset</code> (<code>ENV_SKIPRESET</code>) (default: <code>false</code>): By default if <code>YEM_ORIGINAL_PATH</code> exists in the environment variables it is used as <code>PATH</code> base to not keep appending path to the <code>PATH</code> indefinively. This can be disabled setting this property to <code>false</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>github.base</code> (<code>GITHUB_BASE</code>) (default: <code>&quot;https://api.github.com&quot;</code>): Base repository URL.</p>
- </div>
+   <p><code>github.base</code> (<code>GITHUB_BASE</code>) (default: <code>"<a href="https://api.github.com&quot;">https://api.github.com"</a></code>): Base repository URL.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>github.header</code> (<code>GITHUB_HEADER</code>): Header to add to every request (authorization one for example).</p>
- </div>
+   <p><code>github.header</code> (<code>GITHUB_HEADER</code>): Header to add to every request (authorization one for example).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>github.local</code> (<code>GITHUB_LOCAL</code>) (default: <code>System.getProperty(&quot;user.home&quot;, &quot;&quot;) + &quot;/.yupiik/yem/github&quot;</code>): Local repository path.</p>
- </div>
+   <p><code>github.local</code> (<code>GITHUB_LOCAL</code>) (default: <code>System.getProperty("user.home", "") + "/.yupiik/yem/github"</code>): Local repository path.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.address</code> (<code>HTTP_ADDRESS</code>) (default: <code>&quot;localhost&quot;</code>): Binding address.</p>
- </div>
+   <p><code>http.address</code> (<code>HTTP_ADDRESS</code>) (default: <code>"localhost"</code>): Binding address.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.cacheValidity</code> (<code>HTTP_CACHEVALIDITY</code>) (default: <code>86_400_000L</code>): Cache validity of requests (1 day by default) in milliseconds. A negative or zero value will disable cache.</p>
- </div>
+   <p><code>http.cacheValidity</code> (<code>HTTP_CACHEVALIDITY</code>) (default: <code>86_400_000L</code>): Cache validity of requests (1 day by default) in milliseconds. A negative or zero value will disable cache.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.cache</code> (<code>HTTP_CACHE</code>) (default: <code>System.getProperty(&quot;user.home&quot;, &quot;&quot;) + &quot;/.yupiik/yem/cache/http&quot;</code>): Where to cache slow updates (version fetching). <code>none</code> will disable cache.</p>
- </div>
+   <p><code>http.cache</code> (<code>HTTP_CACHE</code>) (default: <code>System.getProperty("user.home", "") + "/.yupiik/yem/cache/http"</code>): Where to cache slow updates (version fetching). <code>none</code> will disable cache.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.connectTimeout</code> (<code>HTTP_CONNECTTIMEOUT</code>) (default: <code>10_000L</code>): Connection timeout in milliseconds, in case of offline mode it should stay low enough to not block any new command too long when set up automatically. You can set in <code>~/.yupiik/yem/rc</code> the line <code>http.offlineMode=true</code> or <code>http.connectTimeout = 3000</code> to limit this effect.</p>
- </div>
+   <p><code>http.connectTimeout</code> (<code>HTTP_CONNECTTIMEOUT</code>) (default: <code>10_000L</code>): Connection timeout in milliseconds, in case of offline mode it should stay low enough to not block any new command too long when set up automatically. You can set in <code>~/.yupiik/yem/rc</code> the line <code>http.offlineMode=true</code> or <code>http.connectTimeout = 3000</code> to limit this effect.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.ignoreSSLErrors</code> (<code>HTTP_IGNORESSLERRORS</code>) (default: <code>false</code>): Should SSL errors be ignored.</p>
- </div>
+   <p><code>http.ignoreSSLErrors</code> (<code>HTTP_IGNORESSLERRORS</code>) (default: <code>false</code>): Should SSL errors be ignored.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.log</code> (<code>HTTP_LOG</code>) (default: <code>false</code>): Should HTTP calls be logged.</p>
- </div>
+   <p><code>http.log</code> (<code>HTTP_LOG</code>) (default: <code>false</code>): Should HTTP calls be logged.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.offlineMode</code> (<code>HTTP_OFFLINEMODE</code>) (default: <code>false</code>): Force offline mode.</p>
- </div>
+   <p><code>http.offlineMode</code> (<code>HTTP_OFFLINEMODE</code>) (default: <code>false</code>): Force offline mode.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.offlineTimeout</code> (<code>HTTP_OFFLINETIMEOUT</code>) (default: <code>5_000</code>): Check offline timeout. Per uri a test is done to verify the system is offline.</p>
- </div>
+   <p><code>http.offlineTimeout</code> (<code>HTTP_OFFLINETIMEOUT</code>) (default: <code>5_000</code>): Check offline timeout. Per uri a test is done to verify the system is offline.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.open</code> (<code>HTTP_OPEN</code>) (default: <code>true</code>): Should the server be opened ASAP if possible on your system or just the server be launched.</p>
- </div>
+   <p><code>http.open</code> (<code>HTTP_OPEN</code>) (default: <code>true</code>): Should the server be opened ASAP if possible on your system or just the server be launched.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.port</code> (<code>HTTP_PORT</code>) (default: <code>0</code>): Port to open the server to, by default it is random.</p>
- </div>
+   <p><code>http.port</code> (<code>HTTP_PORT</code>) (default: <code>0</code>): Port to open the server to, by default it is random.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.proxy.host</code> (<code>HTTP_PROXY_HOST</code>) (default: <code>&quot;none&quot;</code>): Proxy host. <code>none</code> means ignore.</p>
- </div>
+   <p><code>http.proxy.host</code> (<code>HTTP_PROXY_HOST</code>) (default: <code>"none"</code>): Proxy host. <code>none</code> means ignore.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.proxy.ignoredHosts</code> (<code>HTTP_PROXY_IGNOREDHOSTS</code>) (default: <code>java.util.List.of()</code>): Hosts to connect directly to (ignoring the proxy).</p>
- </div>
+   <p><code>http.proxy.ignoredHosts</code> (<code>HTTP_PROXY_IGNOREDHOSTS</code>) (default: <code>java.util.List.of()</code>): Hosts to connect directly to (ignoring the proxy).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.proxy.password</code> (<code>HTTP_PROXY_PASSWORD</code>) (default: <code>&quot;none&quot;</code>): Proxy password. <code>none</code> means ignore.</p>
- </div>
+   <p><code>http.proxy.password</code> (<code>HTTP_PROXY_PASSWORD</code>) (default: <code>"none"</code>): Proxy password. <code>none</code> means ignore.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.proxy.port</code> (<code>HTTP_PROXY_PORT</code>) (default: <code>3128</code>): Proxy port.</p>
- </div>
+   <p><code>http.proxy.port</code> (<code>HTTP_PROXY_PORT</code>) (default: <code>3128</code>): Proxy port.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.proxy.username</code> (<code>HTTP_PROXY_USERNAME</code>) (default: <code>&quot;none&quot;</code>): Proxy username. <code>none</code> means ignore.</p>
- </div>
+   <p><code>http.proxy.username</code> (<code>HTTP_PROXY_USERNAME</code>) (default: <code>"none"</code>): Proxy username. <code>none</code> means ignore.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.requestTimeout</code> (<code>HTTP_REQUESTTIMEOUT</code>) (default: <code>900_000L</code>): Request timeout in milliseconds.</p>
- </div>
+   <p><code>http.requestTimeout</code> (<code>HTTP_REQUESTTIMEOUT</code>) (default: <code>900_000L</code>): Request timeout in milliseconds.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>http.threads</code> (<code>HTTP_THREADS</code>) (default: <code>4</code>): Number of NIO threads.</p>
- </div>
+   <p><code>http.threads</code> (<code>HTTP_THREADS</code>) (default: <code>4</code>): Number of NIO threads.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>install.provider</code> (<code>INSTALL_PROVIDER</code>): Provider to use to install the version (if not t is deduced from the tool/version parameters).</p>
- </div>
+   <p><code>install.provider</code> (<code>INSTALL_PROVIDER</code>): Provider to use to install the version (if not t is deduced from the tool/version parameters).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>install.relaxed</code> (<code>INSTALL_RELAXED</code>) (default: <code>false</code>): Should version be matched with a <code>startsWith</code> logic (ex: <code>install --install-tool java --install-relaxed true --install-version 21.</code>).</p>
- </div>
+   <p><code>install.relaxed</code> (<code>INSTALL_RELAXED</code>) (default: <code>false</code>): Should version be matched with a <code>startsWith</code> logic (ex: <code>install --install-tool java --install-relaxed true --install-version 21.</code>).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>install.skipProgress</code> (<code>INSTALL_SKIPPROGRESS</code>) (default: <code>System.getenv(&quot;CI&quot;) != null</code>): Should progress bar be skipped (can be useful on CI for example).</p>
- </div>
+   <p><code>install.skipProgress</code> (<code>INSTALL_SKIPPROGRESS</code>) (default: <code>System.getenv("CI") != null</code>): Should progress bar be skipped (can be useful on CI for example).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>install.tool</code> (<code>INSTALL_TOOL</code>)*: Tool to install.</p>
- </div>
+   <p><code>install.tool</code> (<code>INSTALL_TOOL</code>)*: Tool to install.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>install.version</code> (<code>INSTALL_VERSION</code>)*: Version of <code>tool</code> to install.</p>
- </div>
+   <p><code>install.version</code> (<code>INSTALL_VERSION</code>)*: Version of <code>tool</code> to install.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>list-local.tool</code> (<code>LIST_LOCAL_TOOL</code>): Tool to filter.</p>
- </div>
+   <p><code>list-local.tool</code> (<code>LIST_LOCAL_TOOL</code>): Tool to filter.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>list.providers</code> (<code>LIST_PROVIDERS</code>): List of providers to use (comma separated).</p>
- </div>
+   <p><code>list.providers</code> (<code>LIST_PROVIDERS</code>): List of providers to use (comma separated).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>list.tools</code> (<code>LIST_TOOLS</code>): List of tools to list (comma separated).</p>
- </div>
+   <p><code>list.tools</code> (<code>LIST_TOOLS</code>): List of tools to list (comma separated).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.disableColors</code> (<code>MESSAGES_DISABLECOLORS</code>) (default: <code>&quot;auto&quot;</code>): Are colors disabled for the terminal.</p>
- </div>
+   <p><code>messages.disableColors</code> (<code>MESSAGES_DISABLECOLORS</code>) (default: <code>"auto"</code>): Are colors disabled for the terminal.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.disableEmoji</code> (<code>MESSAGES_DISABLEEMOJI</code>) (default: <code>&quot;auto&quot;</code>): If <code>false</code> emoji are totally disabled. <code>auto</code> will test <code>/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf</code> and <code>/usr/share/fonts/google-noto-emoji/NotoColorEmoji.ttf</code> presence to enable emojis. <code>true</code>/<code>false</code> disable/enable emoji whatever the available fonts.</p>
- </div>
+   <p><code>messages.disableEmoji</code> (<code>MESSAGES_DISABLEEMOJI</code>) (default: <code>"auto"</code>): If <code>false</code> emoji are totally disabled. <code>auto</code> will test <code>/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf</code> and <code>/usr/share/fonts/google-noto-emoji/NotoColorEmoji.ttf</code> presence to enable emojis. <code>true</code>/<code>false</code> disable/enable emoji whatever the available fonts.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.errorColor</code> (<code>MESSAGES_ERRORCOLOR</code>) (default: <code>&quot;31&quot;</code>): Error message color.</p>
- </div>
+   <p><code>messages.errorColor</code> (<code>MESSAGES_ERRORCOLOR</code>) (default: <code>"31"</code>): Error message color.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.toolColor</code> (<code>MESSAGES_TOOLCOLOR</code>) (default: <code>&quot;0;49;34&quot;</code>): When color are enabled the tool name color.</p>
- </div>
+   <p><code>messages.toolColor</code> (<code>MESSAGES_TOOLCOLOR</code>) (default: <code>"0;49;34"</code>): When color are enabled the tool name color.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.versionColor</code> (<code>MESSAGES_VERSIONCOLOR</code>) (default: <code>&quot;0;49;96&quot;</code>): When color are enabled the version color.</p>
- </div>
+   <p><code>messages.versionColor</code> (<code>MESSAGES_VERSIONCOLOR</code>) (default: <code>"0;49;96"</code>): When color are enabled the version color.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>messages.warningColor</code> (<code>MESSAGES_WARNINGCOLOR</code>) (default: <code>&quot;33&quot;</code>): Warning message color.</p>
- </div>
+   <p><code>messages.warningColor</code> (<code>MESSAGES_WARNINGCOLOR</code>) (default: <code>"33"</code>): Warning message color.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>minikube.enabled</code> (<code>MINIKUBE_ENABLED</code>) (default: <code>false</code>): Is Minikube (Github) support enabled. It is disabled by default cause it also depends on local dependencies (docker or cri depending how you plan to run - driver).</p>
- </div>
+   <p><code>minikube.enabled</code> (<code>MINIKUBE_ENABLED</code>) (default: <code>false</code>): Is Minikube (Github) support enabled. It is disabled by default cause it also depends on local dependencies (docker or cri depending how you plan to run - driver).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>resolve.provider</code> (<code>RESOLVE_PROVIDER</code>): Provider to use to resolve the version (if not t is deduced from the tool/version parameters).</p>
- </div>
+   <p><code>resolve.provider</code> (<code>RESOLVE_PROVIDER</code>): Provider to use to resolve the version (if not t is deduced from the tool/version parameters).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>resolve.relaxed</code> (<code>RESOLVE_RELAXED</code>) (default: <code>false</code>): Should version be matched with a <code>startsWith</code> logic (ex: <code>resolve --resolve-tool java --resolve-relaxed true --resolve-version 21.</code>).</p>
- </div>
+   <p><code>resolve.relaxed</code> (<code>RESOLVE_RELAXED</code>) (default: <code>false</code>): Should version be matched with a <code>startsWith</code> logic (ex: <code>resolve --resolve-tool java --resolve-relaxed true --resolve-version 21.</code>).</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>resolve.tool</code> (<code>RESOLVE_TOOL</code>)*: Tool to resolve.</p>
- </div>
+   <p><code>resolve.tool</code> (<code>RESOLVE_TOOL</code>)*: Tool to resolve.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>resolve.version</code> (<code>RESOLVE_VERSION</code>)*: Version of <code>tool</code> to resolve.</p>
- </div>
+   <p><code>resolve.version</code> (<code>RESOLVE_VERSION</code>)*: Version of <code>tool</code> to resolve.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>run.defaultRc</code> (<code>RUN_DEFAULTRC</code>) (default: <code>System.getProperty(&quot;user.home&quot;) + &quot;/.yupiik/yem/rc&quot;</code>): Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.</p>
- </div>
+   <p><code>run.defaultRc</code> (<code>RUN_DEFAULTRC</code>) (default: <code>System.getProperty("user.home") + "/.yupiik/yem/rc"</code>): Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>run.rc</code> (<code>RUN_RC</code>) (default: <code>&quot;.yemrc&quot;</code>): Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
- </div>
+   <p><code>run.rc</code> (<code>RUN_RC</code>) (default: <code>".yemrc"</code>): Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>sdkman.base</code> (<code>SDKMAN_BASE</code>) (default: <code>&quot;https://api.sdkman.io/2/&quot;</code>): Base URL for SDKMan API.</p>
- </div>
+   <p><code>sdkman.base</code> (<code>SDKMAN_BASE</code>) (default: <code>"<a href="https://api.sdkman.io/2/&quot;">https://api.sdkman.io/2/"</a></code>): Base URL for SDKMan API.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>sdkman.enabled</code> (<code>SDKMAN_ENABLED</code>) (default: <code>true</code>): Is SDKMan support enabled.</p>
- </div>
+   <p><code>sdkman.enabled</code> (<code>SDKMAN_ENABLED</code>) (default: <code>true</code>): Is SDKMan support enabled.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>sdkman.local</code> (<code>SDKMAN_LOCAL</code>) (default: <code>java.util.Optional.ofNullable(System.getenv(&quot;SDKMAN_DIR&quot;)).map(b -&gt; java.nio.file.Path.of(b).resolve(&quot;candidates&quot;).toString()).orElseGet(() -&gt; System.getProperty(&quot;user.home&quot;, &quot;&quot;) + &quot;/.sdkman/candidates&quot;)</code>): SDKMan local candidates directory, generally <code>$HOME/.sdkman/candidates</code>.</p>
- </div>
+   <p><code>sdkman.local</code> (<code>SDKMAN_LOCAL</code>) (default: <code>java.util.Optional.ofNullable(System.getenv("SDKMAN_DIR")).map(b &rarr; java.nio.file.Path.of(b).resolve("candidates").toString()).orElseGet(() &rarr; System.getProperty("user.home", "") + "/.sdkman/candidates")</code>): SDKMan local candidates directory, generally <code>$HOME/.sdkman/candidates</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>sdkman.platform</code> (<code>SDKMAN_PLATFORM</code>) (default: <code>&quot;auto&quot;</code>): SDKMan platform value - if <code>auto</code> it will be computed.</p>
- </div>
+   <p><code>sdkman.platform</code> (<code>SDKMAN_PLATFORM</code>) (default: <code>"auto"</code>): SDKMan platform value - if <code>auto</code> it will be computed.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>unset.all</code> (<code>UNSET_ALL</code>) (default: <code>false</code>): Will unset all overridden versions.</p>
- </div>
+   <p><code>unset.all</code> (<code>UNSET_ALL</code>) (default: <code>false</code>): Will unset all overridden versions.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>unset.tools</code> (<code>UNSET_TOOLS</code>) (default: <code>java.util.List.of()</code>): List of tools to reset overridden environment.</p>
- </div>
+   <p><code>unset.tools</code> (<code>UNSET_TOOLS</code>) (default: <code>java.util.List.of()</code>): List of tools to reset overridden environment.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.apiBase</code> (<code>ZULU_APIBASE</code>) (default: <code>&quot;https://api.azul.com&quot;</code>): This property is the Zulu API base URI.</p>
- </div>
+   <p><code>zulu.apiBase</code> (<code>ZULU_APIBASE</code>) (default: <code>"<a href="https://api.azul.com&quot;">https://api.azul.com"</a></code>): This property is the Zulu API base URI.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.base</code> (<code>ZULU_BASE</code>) (default: <code>&quot;https://cdn.azul.com/zulu/bin/&quot;</code>): Base URL for zulu CDN archives.</p>
- </div>
+   <p><code>zulu.base</code> (<code>ZULU_BASE</code>) (default: <code>"<a href="https://cdn.azul.com/zulu/bin/&quot;">https://cdn.azul.com/zulu/bin/"</a></code>): Base URL for zulu CDN archives.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.enabled</code> (<code>ZULU_ENABLED</code>) (default: <code>true</code>): Is Zulu CDN support enabled.</p>
- </div>
+   <p><code>zulu.enabled</code> (<code>ZULU_ENABLED</code>) (default: <code>true</code>): Is Zulu CDN support enabled.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.local</code> (<code>ZULU_LOCAL</code>) (default: <code>System.getProperty(&quot;user.home&quot;, &quot;&quot;) + &quot;/.yupiik/yem/zulu&quot;</code>): Local cache of distributions.</p>
- </div>
+   <p><code>zulu.local</code> (<code>ZULU_LOCAL</code>) (default: <code>System.getProperty("user.home", "") + "/.yupiik/yem/zulu"</code>): Local cache of distributions.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.platform</code> (<code>ZULU_PLATFORM</code>) (default: <code>&quot;auto&quot;</code>): Zulu platform value - if <code>auto</code> it will be computed.</p>
- </div>
+   <p><code>zulu.platform</code> (<code>ZULU_PLATFORM</code>) (default: <code>"auto"</code>): Zulu platform value - if <code>auto</code> it will be computed.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.preferApi</code> (<code>ZULU_PREFERAPI</code>) (default: <code>true</code>): YEM is able to scrape the CDN index page but it is slow when not cached so by default we prefer the Zulu API. This property enables to use the scrapping by being set to <code>false</code>.</p>
- </div>
+   <p><code>zulu.preferApi</code> (<code>ZULU_PREFERAPI</code>) (default: <code>true</code>): YEM is able to scrape the CDN index page but it is slow when not cached so by default we prefer the Zulu API. This property enables to use the scrapping by being set to <code>false</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p><code>zulu.preferJre</code> (<code>ZULU_PREFERJRE</code>) (default: <code>false</code>): Should JRE be preferred over JDK.</p>
- </div>
+   <p><code>zulu.preferJre</code> (<code>ZULU_PREFERJRE</code>) (default: <code>false</code>): Should JRE be preferred over JDK.</p>
   </li>
  </ul>
  </div>
@@ -478,27 +356,74 @@
  </div>
  <div class="sect2">
   <h3 id="_commands">Commands</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <div class="paragraph">
- <p>Commands: completion/bash    Print a bash completion script. Usage: &lt;app&gt; completion bash &gt; /etc/bash_completion.d/&lt;app&gt; (then source it, or eval &quot;$(&lt;app&gt; completion bash)&quot;). config             Show configuration. delete             Delete a distribution. env                Creates a script you can eval in a shell to prepare the environment from a file. Often used as <code>eval $(yem env--env-rc .yemrc)</code>  http               Show configuration in a web browser. install            Install a distribution. list               List remote (available) distributions. list-local         List local available distributions. list-providers     List available providers. resolve            Resolve a distribution. run                Similar to <code>env</code> spirit but for aliases or execution in the shell context of the <code>.yemrc</code> file. Important: it is recommended to use <code>--</code> to separate yem args from the command: <code>yem run --rc .yemrc -- mvn clean package</code>. Note that the first arg after <code>--</code> will be tested against an alias in the <code>.yemrc</code> (or global one) so you can pre-define complex commands there. Ex: <code>build.alias = mvn package</code> in <code>.yemrc</code> will enable to run <code>yem run -- build</code> which will actually execute <code>mvn package</code> and if you configure maven version (<code>maven.version = 3.9.6</code> for example) the execution environment will use the right distribution. unset              Enable to unset manually forced environment/versions with <code>env</code> command. As <code>env</code>, it is used with <code>eval</code> (<code>eval $(yem unset --tools java)</code> for example). It also uses <code>YEM_ORIGINAL_PATH</code> environment variable to restore original path if <code>--all</code> is set.</p>
- </div>
- <div class="paragraph">
- <p>Options for 'delete': *** --provider    Provider to use to delete the version (if not t is deduced from the tool/version parameters). *** --tool        Tool to delete. *** --version     Version of <code>tool</code> to delete - we recommend to use the actual identifier to avoid to delete more than the expected instance.</p>
- </div>
- <div class="paragraph">
- <p>Options for 'env': *** --defaultRc              Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>. *** --enableAutoDetection    EXPERIMENTAL. If enabled and no <code>.yemrc</code> nor <code>.sdkmanrc</code> setup any tool (ie empty does not count) then try to detect some well known tools like Java (there is a <code>pom.xml</code> and the compiler version can be extracted for example) and Maven (<code>pom.xml</code> presence). Note that it is done using <code>./</code> folder and bubbles up with a max of 10 levels. *** --inlineRc               Enables to set inline a rc file, ex: <code>eval $(yem env --inlineRc 'java.version=17.0.9')</code>, you can use EOL too: <code>eval $(yem env --inlineRc 'java.version=17.\njava.relaxed = true')</code>. Note that to persist the change even if you automatically switch from the global <code>yemrc</code> file the context, we set <code>YEM_$TOOLPATHVARNAME_OVERRIDDEN</code> environment variable. To reset the value to the global configuration just <code>unset</code> this variable (ex: <code>unset YEM_JAVA_PATH_OVERRIDDEN</code>). Note that you can also just set the values inline as args without that option: <code>eval $(yem env --java-version 17. --java-relaxed true ...)</code>. *** --rc                     Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present. *** --skipReset              By default if <code>YEM_ORIGINAL_PATH</code> exists in the environment variables it is used as <code>PATH</code> base to not keep appending path to the <code>PATH</code> indefinively. This can be disabled setting this property to <code>false</code></p>
- </div>
-Options for 'http': *** --address    Binding address. *** --open       Should the server be opened ASAP if possible on your system or just the server be launched. *** --port       Port to open the server to, by default it is random. <div class="paragraph">
- <p>Options for 'install': *** --provider        Provider to use to install the version (if not t is deduced from the tool/version parameters). *** --relaxed         Should version be matched with a <code>startsWith</code> logic (ex: <code>install --install-tool java --install-relaxed true --install-version 21.</code>). *** --skipProgress    Should progress bar be skipped (can be useful on CI for example). *** --tool            Tool to install. *** --version         Version of <code>tool</code> to install.</p>
- </div>
-Options for 'list': *** --providers    List of providers to use (comma separated). *** --tools        List of tools to list (comma separated). Options for 'list-local': *** --tool    Tool to filter. <div class="paragraph">
- <p>Options for 'resolve': *** --provider    Provider to use to resolve the version (if not t is deduced from the tool/version parameters). *** --relaxed     Should version be matched with a <code>startsWith</code> logic (ex: <code>resolve --resolve-tool java --resolve-relaxed true --resolve-version 21.</code>). *** --tool        Tool to resolve. *** --version     Version of <code>tool</code> to resolve.</p>
+ <p>Commands:
+  completion/bash    Print a bash completion script. Usage: &lt;app&gt; completion bash &gt; /etc/bash_completion.d/&lt;app&gt; (then source it, or eval &quot;$(&lt;app&gt; completion bash)&quot;).
+  config             Show configuration.
+  delete             Delete a distribution.
+  env                Creates a script you can eval in a shell to prepare the environment from a file. Often used as <code>eval $(yem env&mdash;&#8203;env-rc .yemrc)</code>
+  http               Show configuration in a web browser.
+  install            Install a distribution.
+  list               List remote (available) distributions.
+  list-local         List local available distributions.
+  list-providers     List available providers.
+  resolve            Resolve a distribution.
+  run                Similar to <code>env</code> spirit but for aliases or execution in the shell context of the <code>.yemrc</code> file. Important: it is recommended to use <code>--</code> to separate yem args from the command: <code>yem run --rc .yemrc&thinsp;&mdash;&thinsp;mvn clean package</code>. Note that the first arg after <code>--</code> will be tested against an alias in the <code>.yemrc</code> (or global one) so you can pre-define complex commands there. Ex: <code>build.alias = mvn package</code> in <code>.yemrc</code> will enable to run <code>yem run&thinsp;&mdash;&thinsp;build</code> which will actually execute <code>mvn package</code> and if you configure maven version (<code>maven.version = 3.9.6</code> for example) the execution environment will use the right distribution.
+  unset              Enable to unset manually forced environment/versions with <code>env</code> command. As <code>env</code>, it is used with <code>eval</code> (<code>eval $(yem unset --tools java)</code> for example). It also uses <code>YEM_ORIGINAL_PATH</code> environment variable to restore original path if <code>--all</code> is set.</p>
  </div>
  <div class="paragraph">
- <p>Options for 'run': *** --defaultRc    Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>. *** --rc           Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
+ <p>Options for 'delete':
+  <strong>* --provider    Provider to use to delete the version (if not t is deduced from the tool/version parameters).
+  </strong>* --tool        Tool to delete.
+  <strong>*</strong> --version     Version of <code>tool</code> to delete - we recommend to use the actual identifier to avoid to delete more than the expected instance.</p>
  </div>
-Options for 'unset': *** --all      Will unset all overridden versions. *** --tools    List of tools to reset overridden environment. </div>
+ <div class="paragraph">
+ <p>Options for 'env':
+  <strong>* --defaultRc              Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.
+  </strong>* --enableAutoDetection    EXPERIMENTAL. If enabled and no <code>.yemrc</code> nor <code>.sdkmanrc</code> setup any tool (ie empty does not count) then try to detect some well known tools like Java (there is a <code>pom.xml</code> and the compiler version can be extracted for example) and Maven (<code>pom.xml</code> presence). Note that it is done using <code>./</code> folder and bubbles up with a max of 10 levels.
+  <strong>* --inlineRc               Enables to set inline a rc file, ex: <code>eval $(yem env --inlineRc 'java.version=17.0.9')</code>, you can use EOL too: <code>eval $(yem env --inlineRc 'java.version=17.\njava.relaxed = true')</code>. Note that to persist the change even if you automatically switch from the global <code>yemrc</code> file the context, we set <code>YEM_$TOOLPATHVARNAME_OVERRIDDEN</code> environment variable. To reset the value to the global configuration just <code>unset</code> this variable (ex: <code>unset YEM_JAVA_PATH_OVERRIDDEN</code>). Note that you can also just set the values inline as args without that option: <code>eval $(yem env --java-version 17. --java-relaxed true &hellip;&#8203;)</code>.
+  </strong>* --rc                     Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.
+  <strong>*</strong> --skipReset              By default if <code>YEM_ORIGINAL_PATH</code> exists in the environment variables it is used as <code>PATH</code> base to not keep appending path to the <code>PATH</code> indefinively. This can be disabled setting this property to <code>false</code></p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'http':
+  <strong>* --address    Binding address.
+  </strong>* --open       Should the server be opened ASAP if possible on your system or just the server be launched.
+  <strong>*</strong> --port       Port to open the server to, by default it is random.</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'install':
+  <strong>* --provider        Provider to use to install the version (if not t is deduced from the tool/version parameters).
+  </strong>* --relaxed         Should version be matched with a <code>startsWith</code> logic (ex: <code>install --install-tool java --install-relaxed true --install-version 21.</code>).
+  <strong>* --skipProgress    Should progress bar be skipped (can be useful on CI for example).
+  </strong>* --tool            Tool to install.
+  <strong>*</strong> --version         Version of <code>tool</code> to install.</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'list':
+  <strong>* --providers    List of providers to use (comma separated).
+  </strong>* --tools        List of tools to list (comma separated).</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'list-local':
+  <strong>*</strong> --tool    Tool to filter.</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'resolve':
+  <strong>* --provider    Provider to use to resolve the version (if not t is deduced from the tool/version parameters).
+  </strong>* --relaxed     Should version be matched with a <code>startsWith</code> logic (ex: <code>resolve --resolve-tool java --resolve-relaxed true --resolve-version 21.</code>).
+  <strong>* --tool        Tool to resolve.
+  </strong>* --version     Version of <code>tool</code> to resolve.</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'run':
+  <strong>* --defaultRc    Should <code>~/.yupiik/yem/rc</code> be ignored or not. If present it defines default versions and uses the same syntax than <code>yemrc</code>.
+  </strong>* --rc           Env file location to read to generate the script. Note that <code>auto</code> will try to pick <code>.yemrc</code> and if not there will use <code>.sdkmanrc</code> if present.</p>
+ </div>
+ <div class="paragraph">
+ <p>Options for 'unset':
+  <strong>* --all      Will unset all overridden versions.
+  </strong>* --tools    List of tools to reset overridden environment.</p>
  </div>
  </div>
  </div>
@@ -507,97 +432,55 @@ Options for 'unset': *** --all      Will unset all overridden versions. *** --to
   <h2 id="_auto_path">Auto-path</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>A bit like SDKMan, <em>yem</em> supports to initialize an environment from a file but with some differences.</p>
+ <p>A bit like SDKMan, <em>yem</em> can initialize an environment from a file, with some differences.</p>
  </div>
  <div class="paragraph">
- <p>The file must be a <code>properties</code> file. Each tool/distribution setup has several properties:</p>
+ <p>The file must be a <code>properties</code> file.
+Each tool/distribution setup has several properties:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">prefix.version = 1.2.3 <b class="conum">(1)</b>
+ <pre class="highlight"><code class="language-properties" data-lang="properties">prefix.version = 1.2.3 <b class="conum">(1)</b>
 prefix.provider = xxxx <b class="conum">(2)</b>
 prefix.relaxed = [true|false] <b class="conum">(3)</b>
 prefix.envVarName = xxxx <b class="conum">(4)</b>
 prefix.addToPath = [true|false] <b class="conum">(5)</b>
 prefix.failOnMissing = [true|false] <b class="conum">(6)</b>
 prefix.installIfMissing = [true|false] <b class="conum">(7)</b>
-prefix.toolName = 1.2.3 <b class="conum">(8)</b>
-</code></pre>
+prefix.toolName = xxxx <b class="conum">(8)</b></code></pre>
  </div>
  </div>
  <div class="colist arabic">
   <ol>
    <li>
- <span>
-Version of the tool to install, using 
- </span>
-<code>relaxed</code> <span>
- option it can be a version prefix (
- </span>
-<code>21.</code> <span>
- for ex),
- </span>
+<p>Version of the tool to install, with the <code>relaxed</code> option it can be a version prefix (<code>21.</code> for example),</p>
    </li>
    <li>
- <span>
-Provider to use to resolve the tool, if you want to force 
- </span>
-<code>zulu</code> <span>
- provider instead of using SDKMan to install Java versions for example,
- </span>
+<p>Provider used to resolve the tool, if you want to force <code>zulu</code> provider instead of using SDKMan to install Java versions for example,</p>
    </li>
    <li>
- <span>
-Should version be matched exactly or the first matching one be used,
- </span>
+<p>Whether the version is matched exactly or the first matching one is used,</p>
    </li>
    <li>
- <span>
-When 
- </span>
-<code>addToPath</code> <span>
- is 
- </span>
-<code>true</code> <span>
- (default) the environment name to setup for this tool - deduced from tool name otherwise, generally 
- </span>
-<code>uppercase(tool)_HOME</code> <span>
- with dot replaced by underscores,
- </span>
+<p>The name of the environment variable to set up for this tool, by default <code>uppercase(prefix)_HOME</code> with dots replaced by underscores,</p>
    </li>
    <li>
- <span>
-Should the 
- </span>
-<code>PATH</code> <span>
- be set too - note that when it is the case 
- </span>
-<code>YEM_ORIGINAL_PATH</code> <span>
- is set too allowing to reset 
- </span>
-<code>PATH</code> <span>
- when exiting the folder,
- </span>
+<p>Whether the <code>PATH</code> is set too; when it is, <code>YEM_ORIGINAL_PATH</code> is also set, which allows resetting <code>PATH</code> when leaving the folder,</p>
    </li>
    <li>
- <span>
-Should the execution fail if a tool is missing (mainly for debug purposes),
- </span>
+<p>Whether the execution fails if a tool is missing (mainly for debugging),</p>
    </li>
    <li>
- <span>
-Should tools be installed automatically when missing - CI friendly,
- </span>
+<p>Whether tools are installed automatically when missing, CI friendly,</p>
    </li>
    <li>
- <span>
-If your prefix does not match the tool name, the tool name to use.
- </span>
+<p>If your prefix does not match the tool name, the tool name to use.</p>
    </li>
   </ol>
  </div>
  <div class="paragraph">
- <p>Only the <code>version</code> property is required of <code>prefix</code> matches a tool name. You can get as much group of properties as needed tools (one for java 11, one for java 17, one for maven 4 etc...).</p>
+ <p>Only the <code>version</code> property is required if <code>prefix</code> matches a tool name.
+You can define as many groups of properties as you need tools (one for Java 11, one for Java 17, one for Maven 4, etc.).</p>
  </div>
  </div>
  </div>
@@ -605,10 +488,12 @@ If your prefix does not match the tool name, the tool name to use.
   <h2 id="_alias_support">Alias support</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>The <code>run</code> command supports aliases. They globally use a <code>.yemrc</code> file as for <code>env</code> command but support additional properties.</p>
+ <p>The <code>run</code> command supports aliases.
+They use a <code>.yemrc</code> file, as the <code>env</code> command does, but support additional properties.</p>
  </div>
  <div class="paragraph">
- <p>These additional properties must match the pattern <code>xxx.alias = yyyy</code> where <code>xxx</code> is an alias name and <code>yyyy</code> a command. The usage of <code>yem run -- xxxx</code> will be equivalent to run <code>yyyy</code> command (can have arguments predefined) in the context of the <code>.yemrc</code> file, including the environment - Java, Apache Maven etc...</p>
+ <p>These additional properties must match the pattern <code>xxx.alias = yyyy</code> where <code>xxx</code> is an alias name and <code>yyyy</code> a command.
+Running <code>yem run -- xxxx</code> is equivalent to running the <code>yyyy</code> command (which can have predefined arguments) in the context of the <code>.yemrc</code> file, including the environment: Java, Apache Maven, etc.</p>
  </div>
  </div>
  </div>
@@ -616,10 +501,11 @@ If your prefix does not match the tool name, the tool name to use.
   <h2 id="_tip">TIP</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>If you need to see more logs from <em>yem</em> you can add the following system properties: <code>-Djava.util.logging.manager=io.yupiik.logging.jul.YupiikLogManager  -Dio.yupiik.logging.jul.handler.StandardHandler.level=FINEST -Dio.yupiik.level=FINEST</code>.</p>
+ <p>If you need to see more logs from <em>yem</em>, you can add the following system properties: <code>-Djava.util.logging.manager=io.yupiik.logging.jul.YupiikLogManager  -Dio.yupiik.logging.jul.handler.StandardHandler.level=FINEST -Dio.yupiik.level=FINEST</code>.</p>
  </div>
  <div class="paragraph">
- <p>You can also force some default configuration (typically central <code>gavs</code> or <code>offlineMode</code>) in <code>~/.yupiik/yem/rc</code>. If you don't want this global file to be taken into account temporarly (or not) you can set the environment variable <code>YEM_DISABLE_GLOBAL_RC_FILE</code> to <code>true</code>.</p>
+ <p>You can also force some default configuration (typically central <code>gavs</code> or <code>offlineMode</code>) in <code>~/.yupiik/yem/rc</code>.
+If you don&rsquo;t want this global file to be taken into account, temporarily or not, you can set the environment variable <code>YEM_DISABLE_GLOBAL_RC_FILE</code> to <code>true</code>.</p>
  </div>
  </div>
  </div>
@@ -627,70 +513,62 @@ If your prefix does not match the tool name, the tool name to use.
   <h2 id="_shellbash_setup">Shell/Bash setup</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-Yem is portable but we detail there only shell setup.
- </p>
+ <p><em>yem</em> is portable, but this section only details the shell setup.</p>
  </div>
  <div class="paragraph">
- <p>The idea is to leverage <code>env</code> command. Add to your global <code>~/.bashrc</code> (or <code>~/.profile</code>) configuration the following line:</p>
+ <p>The idea is to use the <code>env</code> command.
+Add the following lines to your global <code>~/.bashrc</code> (or <code>~/.profile</code>) configuration:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">yem_env() {
+ <pre class="highlight"><code class="language-bash" data-lang="bash">yem_env() {
   eval $(yem env)
 }
-if [[ -n &quot;$ZSH_VERSION&quot; ]]; then
+if [[ -n "$ZSH_VERSION" ]]; then
   chpwd_functions+=(yem_env)
 else
-  trimmed_prompt_command=&quot;${PROMPT_COMMAND%&quot;${PROMPT_COMMAND##*[![:space:]]}&quot;}&quot;
-  [[ -z &quot;$trimmed_prompt_command&quot; ]] &amp;&amp; PROMPT_COMMAND=&quot;yem_env&quot; || PROMPT_COMMAND=&quot;${trimmed_prompt_command%\;};yem_env&quot;
+  trimmed_prompt_command="${PROMPT_COMMAND%"${PROMPT_COMMAND##*[![:space:]]}"}"
+  [[ -z "$trimmed_prompt_command" ]] &amp;&amp; PROMPT_COMMAND="yem_env" || PROMPT_COMMAND="${trimmed_prompt_command%\;};yem_env"
 fi
-yem_env
-</code></pre>
+yem_env</code></pre>
  </div>
  </div>
  <div class="openblock">
   <div class="content">
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
-if you don't use zsh shell you can simplify it:    </td>
+If you don&rsquo;t use zsh, you can simplify it:
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">yem_env() {
+ <pre class="highlight"><code class="language-bash" data-lang="bash">yem_env() {
   eval $(yem env)
 }
-trimmed_prompt_command=&quot;${PROMPT_COMMAND%&quot;${PROMPT_COMMAND##*[![:space:]]}&quot;}&quot;
-[[ -z &quot;$trimmed_prompt_command&quot; ]] &amp;&amp; PROMPT_COMMAND=&quot;yem_env&quot; || PROMPT_COMMAND=&quot;${trimmed_prompt_command%\;};yem_env&quot;
-yem_env
-</code></pre>
+trimmed_prompt_command="${PROMPT_COMMAND%"${PROMPT_COMMAND##*[![:space:]]}"}"
+[[ -z "$trimmed_prompt_command" ]] &amp;&amp; PROMPT_COMMAND="yem_env" || PROMPT_COMMAND="${trimmed_prompt_command%\;};yem_env"
+yem_env</code></pre>
  </div>
  </div>
   </div>
  </div>
  <div class="admonitionblock tip">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">TIP</div>
+     <div class="title">Tip</div>
        </td>
       <td class="content">
- <div class="paragraph">
- <p>it is also recommended to set some default versions in <code>~/.yupiik/yem/rc</code></p>
- </div>
-    </td>
+It is also recommended to set some default versions in <code>~/.yupiik/yem/rc</code>.
+</td>
    </tr>
-      </tbody>
   </table>
  </div>
  </div>
@@ -730,30 +608,34 @@ yem_env
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -766,7 +648,7 @@ yem_env
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -777,8 +659,14 @@ yem_env
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });

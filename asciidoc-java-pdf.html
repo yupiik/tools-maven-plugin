@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Asciidoc Java: PDF renderer</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A set of utilities.  ">
+    <meta name="author" content="Yupiik Minisite Generator">
+    <meta name="generator" content="Yupiik Minisite Generator">
+    
+    <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    
+    
+<script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
+                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
+                </a>
+            </div>
+            <div class="header-actions">
+                
+                <button class="icon-btn" id="search-button" type="button" title="Search" aria-label="Search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+                
+				<ul class="social-list">
+				<li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+				</ul>
+				<button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+					<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0-16a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.34 4.93a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zm11.32 12.73a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zM4 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm16 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.93 17.66a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41zm12.73-11.32a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41z"/></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+				</button>
+            </div>
+        </div>
+    </header>
+	<div class="page">
+<div class="page-navigation-left">
+    <h3 class="menu-label">Menu</h3>
+    <ul>
+<li>
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+        <i class="fas fa-building"></i>Maven
+    </a>
+</li><li>
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
+        <i class="fas fa-terminal"></i>CLI
+    </a>
+</li><li>
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+        <i class="fas fa-book"></i>Asciidoc Java
+    </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
+</li><li>
+    <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
+        <i class="fas fa-font"></i>Ascii2SVG
+    </a>
+</li><li>
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+        <i class="fas fa-robot"></i>YEM
+    </a>
+</li>
+    </ul>
+</div>
+<div id="asciidoc-java-pdf-html-container" class="container page-content asciidoc-java-pdf-html ">
+            <div class="page-header">
+                <h1>Asciidoc Java: PDF renderer</h1>
+            </div>
+            <div class="page-content-body">
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>PdfRenderer</code> renders the parsed AsciiDoc model directly to XSL-FO and then PDF using Apache FOP, without HTML, a browser, or an Asciidoctor runtime.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_dependency">Dependency</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>For Java applications using <code>asciidoc-java</code> directly, add the PDF dependency aggregate alongside the library dependency:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;asciidoc-pdf-dependencies&lt;/artifactId&gt;
+  &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
+  &lt;type&gt;pom&lt;/type&gt;
+&lt;/dependency&gt;</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>Use the same <code>yupiik-tools.version</code> as for <code>asciidoc-java</code>.
+This is an ordinary dependency of type <code>pom</code>, not a BOM import under <code>&lt;dependencyManagement&gt;</code>: its normal transitive dependencies supply Apache FOP and the default fonts.
+The aggregate declares <code>org.apache.xmlgraphics:fop:2.12</code>, <code>com.formdev:flatlaf-fonts-inter:4.1</code> and <code>com.formdev:flatlaf-fonts-jetbrains-mono:2.304</code>.
+<code>asciidoc-java</code> declares the aggregate as <strong>optional</strong>, so applications consuming the library do not inherit these PDF dependencies unless they explicitly add the aggregate.
+HTML, Markdown and XSL-FO generation remain usable without it.</p>
+ </div>
+ <div class="paragraph">
+ <p>The Maven plugin and CLI declare the aggregate non-optionally, so FOP and the default fonts are available there out of the box; no extra PDF dependency declarations are needed.
+For a custom library setup, the individual artifacts can be declared instead of the aggregate.
+Keep FOP&rsquo;s transitive dependencies, which include its image and SVG support.
+There is no automatic runtime dependency download or fallback renderer: requesting PDF output without FOP fails with an explicit dependency hint.</p>
+ </div>
+ <div class="paragraph">
+ <p>Fonts are read directly from the classpath, not bundled into the <code>asciidoc-java</code> jar.
+No desktop font installation, runtime download or asset extraction is needed.
+Missing default font jars fail with an explicit dependency hint before the destination is opened; a custom FOP configuration can replace them.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_maven_plugin_usage">Maven plugin usage</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The <code>asciidoc</code> goal selects PDF output with <code>&lt;renderer&gt;pdf&lt;/renderer&gt;</code> (property <code>yupiik.asciidoc.renderer</code>), using the same goal as HTML, slides and Markdown.
+<code>output</code> remains the destination file; there is no separate PDF output parameter.
+For a document at <code>src/main/asciidoc/guide.adoc</code>, add this plugin under <code>&lt;build&gt;&lt;plugins&gt;</code> and define <code>yupiik-tools.version</code> with the plugin version to use:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
+  &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
+  &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;
+      &lt;id&gt;guide-pdf&lt;/id&gt;
+      &lt;phase&gt;prepare-package&lt;/phase&gt;
+      &lt;goals&gt;
+        &lt;goal&gt;asciidoc&lt;/goal&gt;
+      &lt;/goals&gt;
+      &lt;configuration&gt;
+        &lt;renderer&gt;pdf&lt;/renderer&gt;
+        &lt;input&gt;${project.basedir}/src/main/asciidoc/guide.adoc&lt;/input&gt;
+        &lt;output&gt;${project.build.directory}/guide.pdf&lt;/output&gt;
+        &lt;base&gt;${project.basedir}/src/main/asciidoc&lt;/base&gt;
+        &lt;assetsBase&gt;${project.basedir}/src/main/asciidoc&lt;/assetsBase&gt;
+        &lt;attributes&gt;
+          &lt;toc&gt;true&lt;/toc&gt;
+        &lt;/attributes&gt;
+        &lt;unknownMacro&gt;FAIL&lt;/unknownMacro&gt;
+        &lt;pdf&gt;
+          &lt;titlePage&gt;true&lt;/titlePage&gt;
+          &lt;syntaxHighlighting&gt;true&lt;/syntaxHighlighting&gt;
+          &lt;sectionFooter&gt;true&lt;/sectionFooter&gt;
+          &lt;fopConfiguration&gt;${project.basedir}/src/main/asciidoc/fop.xconf&lt;/fopConfiguration&gt;
+          &lt;theme&gt;
+            &lt;primary&gt;#D858FF&lt;/primary&gt;
+            &lt;secondary&gt;#056EBB&lt;/secondary&gt;
+            &lt;text&gt;#212121&lt;/text&gt;
+            &lt;muted&gt;#656565&lt;/muted&gt;
+            &lt;background&gt;#F4F4F4&lt;/background&gt;
+            &lt;border&gt;#E3E3E3&lt;/border&gt;
+            &lt;sans&gt;Inter&lt;/sans&gt;
+            &lt;mono&gt;JetBrains Mono&lt;/mono&gt;
+            &lt;pageWidth&gt;210mm&lt;/pageWidth&gt;
+            &lt;pageHeight&gt;297mm&lt;/pageHeight&gt;
+            &lt;margin&gt;20mm&lt;/margin&gt;
+          &lt;/theme&gt;
+        &lt;/pdf&gt;
+      &lt;/configuration&gt;
+    &lt;/execution&gt;
+  &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The PDF renderer uses the plugin realm classloader for resources, fonts and images.
+FOP and the default font jars are already supplied by the plugin&rsquo;s dependency on <code>asciidoc-pdf-dependencies</code>.
+Put custom font jars, packaged FOP configurations and other classpath resource jars under the plugin&rsquo;s <code>&lt;dependencies&gt;</code>, not only the project&rsquo;s dependencies.
+The optional <code>&lt;pdf&gt;&lt;fopConfiguration&gt;&hellip;&#8203;&lt;/fopConfiguration&gt;&lt;/pdf&gt;</code> entry above assumes that you provide that FOP configuration file; omit it to use the default font registration.</p>
+ </div>
+ <div class="sect2">
+  <h3 id="_parameter_mapping">Parameter mapping</h3>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 14.2857%;">
+   <col style="width: 28.5714%;">
+   <col style="width: 57.1429%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Plugin parameter</th>
+    <th class="tableblock halign-left valign-top">Property</th>
+    <th class="tableblock halign-left valign-top">Use</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>renderer</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.renderer</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Case-insensitive aliases: <code>html</code> or <code>asciidoctor</code> for HTML, <code>shower</code> for slides, <code>markdown</code> or <code>md</code> for Markdown, and <code>pdf</code> for PDF. Fully qualified class names for custom visitors remain supported.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>input</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.input</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Required source document.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>output</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.output</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Required destination file, such as <code>${project.build.directory}/guide.pdf</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>base</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.base</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Base directory for parser includes; defaults to the input file&rsquo;s parent directory.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>assetsBase</code> (<code>File</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.assetsBase</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Shared renderer resource base, overriding <code>base</code> for assets only. When omitted, uses <code>base</code> or the input file&rsquo;s parent directory; it does not change include resolution.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dataResolver</code> (<code>String</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.dataResolver</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Fully qualified name of a <code>DataResolver</code> subclass with a public constructor taking <code>Path assetsBase</code>. The goal creates it with the effective assets base, supplies it to the renderer and closes it when done.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>attributes</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.attributes</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Shared attributes passed to the parser and renderer, including PDF and Markdown. Document attributes take precedence.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unknownMacro</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yupiik.asciidoc.unknownMacro</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Shared unknown-macro policy, including PDF and Markdown: <code>TEXT</code> (default), <code>FAIL</code> or <code>IGNORE</code>. The renderer-specific document attribute wins over this parameter.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf.fopConfiguration</code> (<code>String</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">None (nested XML)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional local path or URI configured under <code>&lt;pdf&gt;&lt;fopConfiguration&gt;&hellip;&#8203;&lt;/fopConfiguration&gt;&lt;/pdf&gt;</code>, including <code>classpath:/pdf/fop.xconf</code> and <code>jar:file:/path/to/resources.jar!/pdf/fop.xconf</code>. Replaces the default font registration.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf.titlePage</code> (<code>boolean</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">None (nested XML)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Enable the separate title page when the effective title is nonblank; defaults to <code>true</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf.syntaxHighlighting</code> (<code>boolean</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">None (nested XML)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Enable syntax highlighting for supported source languages; defaults to <code>true</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf.sectionFooter</code> (<code>boolean</code>)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">None (nested XML)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Show the current section in the left footer instead of the document title; defaults to <code>true</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf.theme</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">None (nested XML)</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional theme overrides, configured with <code>&lt;pdf&gt;&lt;theme&gt;&lt;pageWidth&gt;&hellip;&#8203;&lt;/pageWidth&gt;&hellip;&#8203;&lt;/theme&gt;&lt;/pdf&gt;</code>. Omitted fields retain the default theme values.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>For PDF, the overriding unknown-macro attribute is <code>yupiik-renderer-pdf-unknownMacro</code>; the corresponding renderer-specific attribute applies when selecting HTML or Markdown.
+Mermaid is diagram support, not a document backend selected with <code>renderer</code>.
+The goal owns and closes a resolver created through <code>dataResolver</code>, unlike the caller-owned resolver in the Java API below.</p>
+ </div>
+ <div class="paragraph">
+ <p>The <code>pdf</code> and <code>pdf.theme</code> configuration objects and individual theme defaults are initialized inline, so the entire <code>&lt;pdf&gt;</code> element, its <code>&lt;theme&gt;</code> element or any individual theme field can be omitted to retain defaults.
+Nested fields have no direct Maven properties; standard Maven property substitution can be used in XML, for example <code>&lt;pdf&gt;&lt;theme&gt;&lt;primary&gt;${some.property}&lt;/primary&gt;&lt;/theme&gt;&lt;/pdf&gt;</code> with <code>some.property</code> defined in your POM or supplied externally.
+All <code>PdfTheme</code> fields are available under <code>&lt;pdf&gt;&lt;theme&gt;&hellip;&#8203;&lt;/theme&gt;&lt;/pdf&gt;</code>:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 20%;">
+   <col style="width: 20%;">
+   <col style="width: 60%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Field</th>
+    <th class="tableblock halign-left valign-top">Default</th>
+    <th class="tableblock halign-left valign-top">Use</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>primary</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#D858FF</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Primary accent color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>secondary</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#056EBB</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Secondary accent and link color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>text</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#212121</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Main text color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>muted</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#656565</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Muted text color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>background</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#F4F4F4</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Panel background color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>border</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#E3E3E3</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Border color.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sans</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Inter</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Document font family.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>mono</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>JetBrains Mono</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Monospaced font family.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pageWidth</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>210mm</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Page width in XSL-FO units.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pageHeight</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>297mm</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Page height in XSL-FO units.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>margin</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>20mm</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Page margin in XSL-FO units.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>Changing <code>sans</code> or <code>mono</code> selects font-family names; register those families in a custom FOP configuration when replacing the default fonts.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_cli_usage">CLI usage</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The CLI&rsquo;s <code>asciidoc</code> command supports the same renderer aliases and includes FOP and the default fonts.
+For example, using the CLI fat jar:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-shell" data-lang="shell">java -jar yupiik-tools-cli-&lt;version&gt;-fatjar.jar asciidoc \
+  --input=src/main/asciidoc/guide.adoc \
+  --output=target/guide.pdf \
+  --renderer=pdf \
+  --pdf-title-page=true \
+  --pdf-syntax-highlighting=true \
+  --pdf-section-footer=true \
+  --pdf-theme-page-width=210mm \
+  --pdf-theme-page-height=297mm</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>PDF options are grouped in a <code>Pdf</code> options class containing a nested <code>Theme</code> class.
+The command-line names are <code>--pdf-fop-configuration</code> and <code>--pdf-theme-&lt;field&gt;</code>, where the theme fields are <code>primary</code>, <code>secondary</code>, <code>text</code>, <code>muted</code>, <code>background</code>, <code>border</code>, <code>sans</code>, <code>mono</code>, <code>page-width</code>, <code>page-height</code> and <code>margin</code>.
+The boolean options <code>--pdf-title-page</code>, <code>--pdf-syntax-highlighting</code> and <code>--pdf-section-footer</code> all default to <code>true</code>.
+Pass an explicit value such as <code>--pdf-title-page=false</code> to disable a feature.
+Omitting PDF options or supplying only some theme overrides retains the initialized defaults for all other fields.
+For a packaged FOP configuration, use <code>--pdf-fop-configuration=classpath:/pdf/fop.xconf</code>.
+As with Maven, a custom FOP configuration replaces the default font registration.</p>
+ </div>
+ <div class="paragraph">
+ <p>Shared options include <code>--base</code>, <code>--assetsBase</code>, <code>--attributes</code>, <code>--unknownMacro</code>, <code>--dataResolver</code> and <code>--assets</code>.
+Pass attributes using properties syntax, for example <code>--attributes=product=Example</code>.
+The command also supports the HTML configuration switches, plus <code>--watch</code>, <code>--port</code> and <code>--openBrowser</code> for watch mode.
+A resolver selected by <code>--dataResolver</code> is owned and closed by the command.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_java_api_usage">Java API usage</h2>
+ <div class="sectionbody">
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">import io.yupiik.asciidoc.parser.Parser;
+import io.yupiik.asciidoc.parser.resolver.ContentResolver;
+import io.yupiik.asciidoc.renderer.pdf.PdfConfiguration;
+import io.yupiik.asciidoc.renderer.pdf.PdfRenderer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+final var source = Path.of(&quot;docs/guide.adoc&quot;).toAbsolutePath();
+final var base = source.getParent();
+final var document = new Parser().parse(
+        Files.readString(source), new Parser.ParserContext(ContentResolver.of(base)));
+final var configuration = new PdfConfiguration()
+        .setAssetsBase(base)
+        .setTitlePage(true)
+        .setSyntaxHighlighting(true)
+        .setSectionFooter(true)
+        .setOutput(Path.of(&quot;target/guide.pdf&quot;));
+final var renderer = new PdfRenderer(configuration);
+renderer.visit(document);
+final Path pdf = renderer.result();</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p><code>PdfRenderer</code> implements <code>Visitor&lt;Path&gt;</code>: <code>visit(document)</code> generates and validates the FO, while <code>result()</code> loads FOP, writes the PDF and returns the configured output location.
+No PDF file is opened and no FOP classes are loaded by <code>visit(document)</code>.
+The output defaults to <code>target/document.pdf</code>; <code>assetsBase</code> defaults to the working directory and is unrelated to the output location.
+<code>result()</code> creates missing parent directories and closes its own output stream.
+Repeated calls return the same path without rewriting the file until another document is visited.
+Calling <code>result()</code> before a successful visit fails explicitly.
+The model is validated and FOP initialized before the destination file is opened.
+An error during FOP layout or writing can still leave a partially written PDF.
+A renderer can be reused for successive documents and reuses its FOP factory, but it is not thread safe.
+Configure the renderer before constructing it; changing its configuration afterwards is not supported.</p>
+ </div>
+ <div class="paragraph">
+ <p>To inspect or save the intermediate XSL-FO without loading FOP:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">final var fo = new io.yupiik.asciidoc.renderer.pdf.FoRenderer(configuration);
+fo.visit(document);
+Files.writeString(Path.of(&quot;target/guide.fo&quot;), fo.toString()); // same FO as fo.result()</code></pre>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_shared_renderer_options">Shared renderer options</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>PdfConfiguration</code> follows the HTML renderer&rsquo;s fluent configuration conventions with <code>setAttributes</code>, <code>setAssetsBase</code>, <code>setResolver</code>, and <code>setUnknownMacro</code>, in addition to PDF-specific output, theme and FOP settings.
+<code>setAttributes(Map&lt;String, String&gt;)</code> supplies fallback attributes for substitutions, conditionals, section indexing, cross-reference labels and the table of contents.
+Document attributes take precedence over configuration attributes.
+Also pass these attributes to <code>Parser</code> when parser-stage includes or whole-line conditionals depend on them; a renderer cannot restore content already discarded during parsing.
+As with HTML, unknown macros default to <code>UnknownMacro.TEXT</code>, which writes their escaped AsciiDoc source as text.
+Use <code>setUnknownMacro(UnknownMacro.FAIL)</code> for strict output or <code>UnknownMacro.IGNORE</code> to omit them.
+The <code>yupiik-renderer-pdf-unknownMacro</code> attribute overrides this setting, first from the document and then from the configuration&rsquo;s attributes; its values are <code>text</code>, <code>fail</code> or <code>ignore</code>, case-insensitive.
+Both PDF and FO rendering use the same policy.</p>
+ </div>
+ <div class="sect2">
+  <h3 id="_pdf_feature_switches">PDF feature switches</h3>
+ <div class="paragraph">
+ <p>The following typed settings all default to <code>true</code> and can be overridden by document or configuration attributes:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 20%;">
+   <col style="width: 20%;">
+   <col style="width: 60%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Java setter</th>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Use</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>setTitlePage(boolean)</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Enable a separate cover when its effective title is nonblank.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>setSyntaxHighlighting(boolean)</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-syntax-highlighting</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Enable source-code token coloring for supported languages.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>setSectionFooter(boolean)</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-section-footer</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Use the current section rather than the document title in the left footer.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>Precedence is document attributes, then configuration attributes supplied by <code>setAttributes</code> (or Maven/CLI attributes), then typed configuration.
+For these three attributes, a blank value, <code>true</code>, <code>yes</code> or <code>on</code> enables the feature, while <code>false</code>, <code>no</code> or <code>off</code> disables it.
+For example, <code>:pdf-title-page: false</code> in the document overrides <code>setTitlePage(true)</code> or <code>&lt;titlePage&gt;true&lt;/titlePage&gt;</code>.</p>
+ </div>
+ </div>
+ <div class="sect2">
+  <h3 id="_image_and_resource_resolution">Image and resource resolution</h3>
+ <div class="paragraph">
+ <p>Without a custom resolver, images are read from local files first and then from the configured classloader, including WebJar paths such as <code>META-INF/resources/webjars/example/1.0/diagram.svg</code>.
+Explicit <code>classpath:/&hellip;&#8203;</code> and local <code>jar:file:&hellip;&#8203;!/&hellip;&#8203;.</code> targets are supported without extraction; HTTP images are rejected rather than fetched implicitly.
+<code>assetsBase</code> need not exist for classpath-only rendering.
+<code>setClassLoader(loader)</code> selects a caller-owned loader for fonts, images and FOP resources; the default is the thread context classloader, falling back to the library&rsquo;s loader.
+<code>setFopConfiguration(URI.create("classpath:/pdf/fop.xconf"))</code> loads a packaged FOP configuration, whose fonts can also use <code>classpath:/</code> URIs.
+The renderer does not close the configured classloader.
+<code>setResolver(DataResolver)</code> supplies a caller-owned resolver that receives the substituted target including <code>imagesdir</code> and embeds its returned data in the FO.
+This allows explicit HTTP, cached or virtual image resolution; the renderer never closes the supplied resolver.
+The caller must close a resolver it creates when it is no longer needed.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_print_theme">Print theme</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The default is A4 portrait with 20 mm margins, white pages, charcoal text (<code>#212121</code>), light gray panels (<code>#F4F4F4</code>), purple accents (<code>#D858FF</code>) and dark-blue links (<code>#056EBB</code>).
+It shares the Yupiik brand palette with minisite, but follows the company document baseline instead of copying screen CSS, dark mode, or web navigation into print.
+Small text on light backgrounds uses dark colors for readability; source code boxes use a dark-gray canvas with vivid official brand accents for contrast and readability rather than dull green and brown tones.
+Inter is the document face, consistent with minisite, and JetBrains Mono is the code face.
+Regular, bold, italic and bold-italic fonts are read directly from the separate font jars and subset-embedded in the PDF, not repackaged into <code>asciidoc-java</code>.
+Their upstream licenses remain in those dependency jars.
+Custom fonts can likewise live in classpath or WebJar resources; use FOP font entries such as <code>embed-url="classpath:/META-INF/resources/webjars/my-font/1.0/fonts/regular.ttf"</code> rather than extracting them to disk.
+FOP needs a supported font format such as TTF or OTF; a webfont package containing only WOFF/WOFF2 is not a drop-in PDF font source.</p>
+ </div>
+ <div class="paragraph">
+ <p><code>PdfTheme</code> is an immutable record that allows changing colors, font-family names, and page dimensions.
+Use <code>configuration.setTheme(theme)</code> to select a theme.
+To register different fonts or configure FOP, use <code>configuration.setFopConfiguration(Path.of("fop.xconf"))</code>.
+This configuration replaces the default font registration, so it must register the theme&rsquo;s font families.</p>
+ </div>
+ <div class="paragraph">
+ <p>Montserrat is the official brand font, but using it requires custom FOP font registration and an appropriately licensed font resource.
+No Montserrat binary is shipped and no new font licensing is assumed; the default remains Inter with JetBrains Mono for code.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_title_page_and_page_furniture">Title page and page furniture</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>With title pages enabled, a nonblank effective title produces a separate, unnumbered cover without a running header or footer.
+Content starts at page 1 and the total page count excludes the cover.
+The default cover is white with a left-aligned, charcoal 32 pt title and a purple rule.
+Cover metadata is inherited from the parsed header: author names, not email addresses, and the available revision number, date and remark.
+Parsed header authors with an email address appear as clickable names linked with <code>mailto:</code>, while email addresses remain hidden as visible text.
+Explicit <code>pdf-title-page-authors</code> or <code>authors</code> overrides remain plain literal text and do not implicitly inherit a parsed author&rsquo;s mailbox.
+Missing metadata does not produce invented authors, dates or revision values.
+All cover paragraphs retain their default behavior; their horizontal indents follow <code>theme.margin</code> independently of the full-bleed cover background.</p>
+ </div>
+ <div class="paragraph">
+ <p>The following optional document or configuration attributes customize the cover, with document attributes taking precedence:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 40%;">
+   <col style="width: 60%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Default or behavior</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-title</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Parsed header title.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-subtitle</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>subtitle</code> attribute, when present.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-authors</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>authors</code> attribute, falling back to the parsed header author-name list.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-revision</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Available header revision metadata, formatted as <code>Version {revnumber} - {revdate}</code> when both values are present.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-label</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional label; none by default.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-logo</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional image target resolved by the normal image resolver, rendered at a width of 45 mm.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-background</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#FFFFFF</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-text-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>theme.text</code> (<code>#212121</code> by default).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-title-size</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>32pt</code>; an XSL-FO length.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-title-page-title-top</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>40mm</code>; space before the title, after any logo and label, in XSL-FO units.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>The header&rsquo;s <code>revremark</code>, when present, is shown below the revision.
+For example, a dark-blue cover can use an approved white-letter logo without changing the default fonts:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-asciidoc" data-lang="asciidoc">= Guide
+Jane Doe &lt;jane@example.org&gt;
+1.0, 2026-11-24: Approved release
+:pdf-title-page-background: #056EBB
+:pdf-title-page-text-color: #FFFFFF
+:pdf-title-page-logo: images/approved-white-letter-logo.svg</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>Supply the approved logo asset yourself; its target follows the same resource resolution rules as other images.
+Content pages have a ruled, muted footer with the current section on the left and <code>Page n/N</code> on the right.
+Nested sections include their immediate parent in that label, such as <code>watch-pdf / Configuration</code>, so repeated generic headings remain identifiable.
+Set <code>setSectionFooter(false)</code>, <code>&lt;sectionFooter&gt;false&lt;/sectionFooter&gt;</code>, <code>--pdf-section-footer=false</code> or <code>:pdf-section-footer: false</code> to use the document title on the left instead.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_syntax_highlighting">Syntax highlighting</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Syntax highlighting is enabled by default and uses the dependency-free <code>simple-language-tokenizer</code> module in <code>io.yupiik.language.tokenizer</code>, not a full language parser.
+<code>SyntaxHighlighter</code> delegates to one tokenizer per language in the <code>io.yupiik.language.tokenizer.languages</code> package.
+Its no-argument constructor registers all default language aliases; <code>new SyntaxHighlighter(new SyntaxHighlighter.Configuration().setRegisteredTokenizers(registry))</code> instead uses the supplied registry, with normalized case-insensitive aliases.
+Each language tokenizer implements <code>io.yupiik.language.tokenizer.Tokenizer</code> with <code>List&lt;Token&gt; tokenize(String source)</code>, and unknown aliases retain the plain-text fallback.
+The module has no runtime dependencies on AsciiDoc, PDF rendering or third-party libraries and can be used independently:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
+  &lt;artifactId&gt;simple-language-tokenizer&lt;/artifactId&gt;
+  &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+ </div>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-java" data-lang="java">import io.yupiik.language.tokenizer.SyntaxHighlighter;
+import io.yupiik.language.tokenizer.Tokenizer;
+import io.yupiik.language.tokenizer.languages.JavaTokenizer;
+import java.util.Map;
+
+final var highlighter = new SyntaxHighlighter();
+final var tokens = highlighter.highlight(&quot;java&quot;, &quot;public class Example {}&quot;);
+final Map&lt;String, Tokenizer&gt; registry = Map.of(&quot;custom-java&quot;, new JavaTokenizer());
+final var custom = new SyntaxHighlighter(new SyntaxHighlighter.Configuration()
+        .setRegisteredTokenizers(registry)
+        .setLanguageResolver(String::strip));</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The immutable set returned by <code>supportedLanguages()</code> contains the instance&rsquo;s registered aliases, including aliases from a replacement registry.
+<code>supportsLanguage(language)</code> checks those aliases after case and whitespace normalization; it does not guess a language from the source.
+The instance method <code>highlighter.resolveLanguage(info)</code> explicitly resolves a registered language or the first language identifier in a fence label, such as <code>Java 21</code>, and returns <code>null</code> for an unknown label.
+It does not search for language names inside arbitrary words, so JavaScript cannot accidentally select Java.
+The instance method <code>highlighter.guessLanguage(path)</code> explicitly maps known basenames and extensions to registered language names, including Windows paths and Dockerfiles, without reading a file.
+Both helpers respect the instance registry, including custom aliases, and never return a language that the instance cannot tokenize.
+<code>new SyntaxHighlighter(new SyntaxHighlighter.Configuration().setLanguageResolver(resolver))</code> allows callers to supply their own language-label resolution policy; the default configuration retains strict alias lookup.</p>
+ </div>
+ <div class="paragraph">
+ <p>Token kinds are semantic, not colors: <code>TAG</code> identifies XML/HTML element names, <code>ATTRIBUTE</code> identifies keys and attribute names, and <code>TYPE</code> identifies recognized type names.
+Renderers can map <code>KEYWORD</code>, <code>STRING</code>, <code>COMMENT</code>, <code>NUMBER</code>, <code>ANNOTATION</code>, <code>TAG</code>, <code>ATTRIBUTE</code> and <code>TYPE</code> to their own styles while allowing <code>PLAIN</code> and <code>OPERATOR</code> to inherit the surrounding foreground.
+Tokens do not contain ANSI codes or rendering markup.
+All built-in tokenizers are reusable and stateless between calls, and their returned token lists are immutable.
+The dispatcher retains no source or token cache; applications own cache size limits and invalidation when themes or configuration change.
+A nullable language selects plain text, while a null source is rejected.
+Empty source returns an empty token list.
+<code>GenericTokenizer</code> is an explicit opt-in for common keywords, strings, comments and numbers when an application wants a generic fallback; unknown aliases still remain plain in the standard dispatcher.</p>
+ </div>
+ <div class="paragraph">
+ <p><code>Tokenizing.lines(tokens)</code> splits a whole-block token list into immutable per-line token lists while preserving token kinds and source characters other than line terminators.
+CRLF counts as one line break even when the CR and LF belong to different tokens; lone CR and LF are also line breaks.
+Empty input produces one empty line, and a trailing line terminator produces a final empty line.
+Tokenizing a whole block before splitting preserves multiline lexical state; independently tokenizing each line does not preserve state across lines and is not an incremental parsing API.
+There is no cross-call tokenizer session or edit-range API.</p>
+ </div>
+ <div class="paragraph">
+ <p><code>asciidoc-pdf-dependencies</code> already includes this module for PDF rendering.
+Source language names are case-insensitive and support these families and aliases:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 33.3333%;">
+   <col style="width: 66.6667%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Family</th>
+    <th class="tableblock halign-left valign-top">Language names</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Java</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>java</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">JavaScript</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>js</code>, <code>javascript</code>, <code>mjs</code>, <code>cjs</code>, <code>jsx</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">TypeScript</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ts</code>, <code>typescript</code>, <code>mts</code>, <code>cts</code>, <code>tsx</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">JSON variants</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>json</code>, <code>jsonc</code>, <code>json5</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">XML and HTML</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>xml</code>, <code>html</code>, <code>htm</code>, <code>svg</code>, <code>xhtml</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">CSS and preprocessor subsets</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>css</code>, <code>scss</code>, <code>less</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">SQL</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sql</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Python</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>py</code>, <code>python</code>, <code>pyw</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Shell</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sh</code>, <code>shell</code>, <code>bash</code>, <code>zsh</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">YAML</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>yaml</code>, <code>yml</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Go</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>go</code>, <code>golang</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Properties</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>properties</code>, <code>java-properties</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">TOML</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>toml</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">INI</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ini</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Markdown</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>md</code>, <code>markdown</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">AsciiDoc</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>adoc</code>, <code>asciidoc</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Dockerfile</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dockerfile</code>, <code>docker</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Kotlin</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>kotlin</code>, <code>kt</code>, <code>kts</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Groovy</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>groovy</code>, <code>gradle</code></p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Explicit plain text</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>text</code>, <code>txt</code>, <code>plain</code>, <code>plaintext</code>, <code>console</code>, <code>log</code></p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>These are conservative lexical boundaries, not full parsers or semantic validation.
+The shell aliases share a common subset, not complete Bash or Zsh syntax support.
+YAML block scalars use lexical state rather than full YAML parsing.
+Dockerfile highlighting does not provide full embedded-shell parsing.
+Kotlin supports nested comments, while Groovy slashy literals are recognized conservatively.
+JSONC supports comments, while JSON5 additionally recognizes single-quoted strings, unquoted keys and extended numeric literals.
+JSX and TSX aliases select the JavaScript and TypeScript lexical subsets; they do not implement JSX element parsing.
+CSS preprocessing, Markdown constructs and AsciiDoc constructs are lexical subsets; they are not evaluated or converted into document models.
+Markdown and AsciiDoc inline candidates use a fixed 512-character lookahead window to avoid unbounded rescanning; longer candidates remain plain, while whole-line headings and opaque blocks have no such limit.
+Language aliases are explicit registry keys; <code>highlight</code> does not infer a language from a filename or from the source text unless the caller explicitly supplies a resolver.
+An absent or unknown language produces plain monospaced text.
+The tokenizer handles multiline input and preserves source characters and callouts.
+Inline code is styled independently, not syntax-tokenized; <code>Listing</code> blocks are not syntax-tokenized either.
+Disable highlighting with <code>setSyntaxHighlighting(false)</code>, <code>&lt;syntaxHighlighting&gt;false&lt;/syntaxHighlighting&gt;</code>, <code>--pdf-syntax-highlighting=false</code> or <code>:pdf-syntax-highlighting: false</code>.</p>
+ </div>
+ <div class="paragraph">
+ <p>Source code boxes default to a dark-gray canvas (<code>#212121</code>) with light plain text (<code>#F4F4F4</code>) and vivid purple, green and blue official brand accents.
+This palette emphasizes contrast and readability rather than dull green and brown token colors; it does not import the site&rsquo;s web CSS.
+The existing <code>pdf-code-&lt;kind&gt;-color</code> overrides remain supported.
+Override the canvas, plain text and token colors with document or configuration attributes, with document attributes taking precedence:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 50%;">
+   <col style="width: 50%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Default</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-background</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#212121</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-text-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#F4F4F4</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-keyword-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>theme.primary</code> (<code>#D858FF</code> by default).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-string-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#46F72F</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-comment-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#B8B8B8</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-number-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>theme.primary</code> (<code>#D858FF</code> by default).</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-attribute-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#02ABEA</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-type-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#02ABEA</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-tag-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#02ABEA</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-annotation-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#46F72F</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-code-operator-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The effective <code>pdf-code-text-color</code> (<code>#F4F4F4</code> by default).</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>Inline code uses the theme&rsquo;s monospaced font at 90% size, without padding that would create artificial gaps around short code spans, independently of source-code token colors.
+Inside tables it inherits the text color and has no background, border or padding; table headers use consistent bold sans-serif typography instead of body-column styles.
+Its default text, background and border colors can be overridden with document or configuration attributes, with document attributes taking precedence:</p>
+ </div>
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 50%;">
+   <col style="width: 50%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Attribute</th>
+    <th class="tableblock halign-left valign-top">Default</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-inline-code-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#7D2493</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-inline-code-background</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#F7EDFC</code>.</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdf-inline-code-border-color</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#E9C7F3</code>.</p></td>
+   </tr>
+  </tbody>
+ </table>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_supported_content_and_boundaries">Supported content and boundaries</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The renderer supports document titles, sections, text styles, paragraphs, code and callouts, lists, description lists, admonitions, tables, quotes, open blocks, page breaks, horizontal rules, links, internal cross references, and local images.
+Long tokens in tables wrap within their cells using invisible discretionary breaks between characters, never after the last character or immediately before whitespace, preserving visible glyphs without clipping or per-cell font shrinking.
+Tables with more than two rows use a slightly smaller 9.5 pt base font; smaller tables retain the document&rsquo;s 10.5 pt base size.
+Callout numbers and descriptions share the same line, with wrapped descriptions aligned beneath the description rather than the number.
+The document line height is 1.2, while code blocks use 1.25 with 4 pt of space before and 7 pt after their padded box.
+PDF bookmarks and running page headers and footers are generated automatically.
+Set the document&rsquo;s <code>toc</code> attribute to request a table of contents with page citations and muted dark-gray entries (<code>theme.muted</code>).
+Includes must be resolved by the parser before rendering.
+Relative image paths are resolved against <code>assetsBase</code> and the effective <code>imagesdir</code> attribute.</p>
+ </div>
+ <div class="paragraph">
+ <p>This is a native print backend, not a CSS or HTML renderer and not a complete replacement for Asciidoctor PDF.
+Table row and column spans, raw passthroughs, footnotes, mathematical formulas, media, and diagram macros are not supported in this backend.
+Image data URIs are accepted and normalized before being sent to FOP.
+Cross-document references can target pages assembled into the same PDF by marking their enclosing sections with <code>pdf-source="relative/page.adoc"</code>; page-local anchors are namespaced independently.
+References to documents outside that assembled PDF fail explicitly.
+Syntax highlighting is limited to the source languages and token categories described above.
+The document title is substituted plain text rather than parsed inline markup.
+Unsupported structural constructs fail explicitly; unsupported macros follow the configured unknown-macro policy and are not evaluated.
+Custom FOP configurations, custom resolvers and SVG images should be trusted inputs; disabling external XML entities in the generated FO parser does not sandbox FOP&rsquo;s resource handling.</p>
+ </div>
+ </div>
+ </div>
+                
+                <nav class="page-footer-nav" aria-label="Docs pages">
+    <a href="asciidoc-java-markdown.html" class="page-footer-nav-link-prev">
+    <div>Previous</div>
+    <div>Markdown renderer</div>
+</a>
+    <a href="asciidoc-java-model.html" class="page-footer-nav-link-next">
+    <div>Next</div>
+    <div>Model and visitors</div>
+</a>
+</nav>
+            </div>
+        </div>
+<div class="page-navigation-right">
+        <h3>Navigation</h3>
+        <nav class="generated-nav-menu"></nav>
+    </div>
+    </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-social">
+                <ul class="social-list">
+                <li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+                </ul>
+            </div>
+            <nav class="footer-bar"><small class="copyright">Yupiik &copy;</small><a class="legal-link" href="https://www.yupiik.com/terms-of-use/">Terms of use</a><a class="legal-link" href="https://www.yupiik.com/privacy-policy/">Privacy policy</a></nav>
+        </div>
+    </footer>
+
+    <div class="modal" id="searchModal" role="dialog" aria-label="Search site">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-header">
+            <h5 class="modal-title">Search</h5>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input class="form-control" id="searchInput" placeholder="Search the docs..." autocomplete="off">
+            <div class="search-hits"></div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
+    <script>if (!(window.minisite || {}).skipHighlightJs) {
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
+        function addCopyButtons(clipboard) {
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
+          });
+        }
+        if (navigator && navigator.clipboard) {
+         addCopyButtons(navigator.clipboard);
+        } else {
+         var script = document.createElement('script');
+         script.src = '//cdnjs.cloudflare.com/ajax/libs/clipboard-polyfill/2.7.0/clipboard-polyfill.promise.js';
+         script.integrity = 'sha256-waClS2re9NUbXRsryKoof+F9qc1gjjIhc2eT7ZbIv94=';
+         script.crossOrigin = 'anonymous';
+         script.onload = function() {addCopyButtons(clipboard);};
+         document.body.appendChild(script);
+        }
+    }</script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script>$('.page-content-body').generatedNavMenu();</script>
+    
+    
+
+<script>
+    (function () {
+        // theme toggle
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            toggle.addEventListener('click', function () {
+                var next = currentDark() ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
+            });
+        }
+        // search modal
+        var modal = document.getElementById('searchModal');
+        function openModal() { if (modal) modal.classList.add('open'); }
+        function closeModal() { if (modal) modal.classList.remove('open'); }
+        var sb = document.getElementById('search-button');
+        if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+        if (modal) {
+            modal.addEventListener('click', function (e) { if (e.target.closest('[data-close-modal]')) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        }
+    })();
+</script>
+</body>
+</html>

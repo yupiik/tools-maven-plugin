@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Offline parser conformance and API harness</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A set of utilities.  ">
+    <meta name="author" content="Yupiik Minisite Generator">
+    <meta name="generator" content="Yupiik Minisite Generator">
+    
+    <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    
+    
+<script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+<body>
+<header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
+                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
+                </a>
+            </div>
+            <div class="header-actions">
+                
+                <button class="icon-btn" id="search-button" type="button" title="Search" aria-label="Search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+    </button>
+                
+				<ul class="social-list">
+				<li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+				</ul>
+				<button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+					<svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0-16a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.34 4.93a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zm11.32 12.73a1 1 0 1 1 1.41 1.41 1 1 0 0 1-1.41-1.41zM4 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm16 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM4.93 17.66a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41zm12.73-11.32a1 1 0 1 1 1.41-1.41 1 1 0 0 1-1.41 1.41z"/></svg>
+					<svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+				</button>
+            </div>
+        </div>
+    </header>
+	<div class="page">
+<div class="page-navigation-left">
+    <h3 class="menu-label">Menu</h3>
+    <ul>
+<li>
+    <a title="Maven Plugin" href="/tools-maven-plugin/mojos.html">
+        <i class="fas fa-building"></i>Maven
+    </a>
+</li><li>
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
+        <i class="fas fa-terminal"></i>CLI
+    </a>
+</li><li>
+    <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
+        <i class="fas fa-book"></i>Asciidoc Java
+    </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
+</li><li>
+    <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
+        <i class="fas fa-font"></i>Ascii2SVG
+    </a>
+</li><li>
+    <a title="YEM (Environment Manager)" href="/tools-maven-plugin/yem.html">
+        <i class="fas fa-robot"></i>YEM
+    </a>
+</li>
+    </ul>
+</div>
+<div id="asciidoc-java-conformance-html-container" class="container page-content asciidoc-java-conformance-html ">
+            <div class="page-header">
+                <h1>Offline parser conformance and API harness</h1>
+            </div>
+            <div class="page-content-body">
+                <div id="preamble">
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>The parser tests separate Java API compatibility, fixture integrity and comparison with independent AsciiDoc processors.
+Passing one lane does not imply complete AsciiDoc support or complete website compatibility.
+The ordinary tests require no Ruby or Python process, network access, site generator or browser.
+Offline Maven invocations still need their build dependencies cached.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_choosing_the_syntax_contract">Choosing the syntax contract</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>new Parser()</code> selects BROAD, preserving supported mixed Markdown and Java-specific syntax extensions.
+Use <code>Parser.Configuration.setSyntaxProfile(Parser.SyntaxProfile.ASCIIDOCTOR)</code> for native AsciiDoc; the stock MiniSite Java adapter makes that selection explicitly.
+See <a href="asciidoc-java-syntax.html#_syntax_profiles">Syntax profiles</a> for an executable configuration example and the dollar/passthrough distinction.
+Neither profile changes include security or establishes complete processor parity.
+The HTML renderer targets Asciidoctor HTML5, not a separate Python XHTML backend.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_test_lanes">Test lanes</h2>
+ <div class="sectionbody">
+ <table class="tableblock frame-all grid-all stretch">
+  <colgroup>
+   <col style="width: 16.6666%;">
+   <col style="width: 50%;">
+   <col style="width: 33.3334%;">
+  </colgroup>
+  <thead>
+   <tr>
+    <th class="tableblock halign-left valign-top">Lane</th>
+    <th class="tableblock halign-left valign-top">What it checks</th>
+    <th class="tableblock halign-left valign-top">What it does not establish</th>
+   </tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Java API and behavior</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Public parse/header/body dispatch, resolver authority, reader ownership, source callbacks, reusable sessions, manual models and renderer/decorator behavior</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Every possible subclass or extension combination</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Compiled release clients</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Clients compiled against the pinned release JAR execute against current library classes in an isolated loader</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Compatibility with every release, optional backend or third-party binary</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Fixture integrity</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Source/output hashes, provenance, processor/profile pins, licenses and blocked-input declarations</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Candidate output equality</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Corpus retention</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Selected content and explicitly staged include closures remain available</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Complete upstream documentation or site equivalence</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional reference replay</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">The installed pinned processor reproduces captured output and diagnostics</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Java candidate conformance</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional comparison report</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Actual/expected output and a disposition for each fixture</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">A passing parity verdict merely because the report was written</p></td>
+   </tr>
+   <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Optional strict comparison</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Every selected ready fixture matches and no selected fixture is blocked</p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Browser layout, assets, PDF fidelity or all AsciiDoc syntax</p></td>
+   </tr>
+  </tbody>
+ </table>
+ <div class="paragraph">
+ <p>Compiled-client tests deliberately use release <code>1.3.0</code>, not every published release.
+Maven stages that artifact during <code>generate-test-resources</code>; direct JUnit invocation must supply <code>-Dasciidoc.compatibility.releaseJar=/path/to/asciidoc-java-1.3.0.jar</code> when the default staged path is unavailable.
+The tests never compile the old client against the candidate library as a substitute.
+API-surface checks also compare declarations with the captured baseline, with explicit exceptions for approved removals rather than a regenerated baseline.
+See <a href="asciidoc-java.html#_parser_package_layout">Parser package layout</a> for migration guidance and removed hooks.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_running_the_lanes">Running the lanes</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Build the reactor with JDK 21 or newer: the regex dependency compiles a Java 21 multi-release JAR overlay, even though the parser and base regex classes target Java 17.
+Run from the repository root with the usual dependencies already cached:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-bash" data-lang="bash">mvn -o -pl asciidoc-java -am test -Dskip.installnodenpm</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>To select the compatibility and conformance families only:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-bash" data-lang="bash">mvn -o -pl asciidoc-java -am test \
+  '-Dtest=io.yupiik.asciidoc.compatibility.baseline.*Test,io.yupiik.asciidoc.conformance.**.*Test' \
+  -Dsurefire.failIfNoSpecifiedTests=false -Dskip.installnodenpm</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>The reference lanes use Ruby Asciidoctor 2.0.26.
+Add <code>-Dasciidoc.ruby=true</code> to request replay through an already installed pinned processor, or set <code>-Dasciidoc.ruby.command=/path/to/ruby</code> to select its executable.
+An absent executable/gem or wrong version fails a requested replay; the tests do not install host tools.</p>
+ </div>
+ <div class="paragraph">
+ <p>Add <code>-Dasciidoc.conformance=report</code> to write the candidate comparison without treating every recorded difference as a default-test failure.
+Use <code>-Dasciidoc.conformance=strict</code> to enforce all selected comparisons, including blocked-input failures.
+Unknown lane values are errors.
+No additional POM profile is required for these flags.</p>
+ </div>
+ <div class="paragraph">
+ <p>Reports under <code>asciidoc-java/target/conformance/oracle/</code> contain <code>report.tsv</code> and separate actual/expected fragments.
+Statuses are <code>MATCH</code>, <code>DIFFERENT</code>, <code>UNSUPPORTED</code> (candidate exception) and <code>BLOCKED</code> (unstaged input).
+The exact comparator normalizes only CRLF and fragment-edge whitespace; meaningful code and inline whitespace remains significant.
+<code>-Dasciidoc.structure=report</code> additionally writes a serialized-tree comparison under <code>target/conformance/structure/</code>.
+That comparator retains hierarchy, wrappers, classes, IDs, attributes and code whitespace; markup requiring HTML5 tree repair is unsupported rather than repaired into a match.
+Neither comparator claims visual equivalence.</p>
+ </div>
+ <div class="paragraph">
+ <p>The independent full-navigation report requires a fresh explicit output directory and candidate label:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-bash" data-lang="bash">mvn -o -pl asciidoc-java -am test \
+  -Dtest=FullNavigationCandidateReportTest \
+  -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dasciidoc.fullNavigation=report \
+  -Dasciidoc.fullNavigation.output=&quot;$PWD/asciidoc-java/target/navigation-review&quot; \
+  -Dasciidoc.fullNavigation.candidateLabel=current-working-tree</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p>Use <code>strict</code> instead of <code>report</code> to enforce its comparisons, and <code>-Dasciidoc.fullNavigation.ruby=true</code> with <code>FullNavigationCorpusTest</code> for its separate reference replay.
+The report refuses to overwrite an existing output directory.
+The manually dispatched <code>asciidoc-conformance.yml</code> workflow installs the pinned Ruby processor, replays the reference lanes and retains reports and diagnostics even on failure.
+It neither reacquires the documentation nor provisions the separate Python runtime.</p>
+ </div>
+ <div class="admonitionblock note">
+  <table>
+     <tr>
+      <td class="icon">
+     <div class="title">Note</div>
+       </td>
+      <td class="content">
+Parser-only tests require no Node.js or browser tooling; a full offline reactor also needs the existing MiniSite frontend assets prepared, since <code>clean</code> removes generated frontend output.
+</td>
+   </tr>
+  </table>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_fixture_provenance_and_generated_inputs">Fixture provenance and generated inputs</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Lane-local <code>manifest.properties</code> files under <code>asciidoc-java/src/test/resources</code> record stable fixture IDs, origin/revision, source ranges, licenses, generated-input status and hashes.
+Independent <code>golden/&lt;id&gt;.oracle.properties</code> files record the actual processor/profile and source/output/runner digests.
+The fixture loader validates these contracts before comparison.
+Upstream bytes, including meaningful non-ASCII text, retain their licenses and are not rewritten to make the candidate pass.</p>
+ </div>
+ <div class="paragraph">
+ <p>The corpus contains authored probes, pinned Tools/Fusion/Quarkus sources, staged include closures and selected language-documentation snippets.
+A complete source file is not necessarily a complete render: generated partials, filtered properties and project preactions can be required.
+Historical blocked rows remain blocked in their original manifests even when a separate supplement supplies an independently captured closure.
+A missing optional include does not prove complete source coverage.
+The full-navigation acquisition also distinguishes self-contained snippets from contextual displays and embedded-HTML evidence that cannot be reconstructed faithfully.
+Its latest-URL snapshots are content-addressed, not immutable repository revisions.
+Consult the resource-family README and manifest for exact pins, attribution, selection and blocked scopes.</p>
+ </div>
+ <div class="paragraph">
+ <p>Missing inputs must not be replaced with empty content, guessed generated text, candidate output or newly optional includes.
+Blocked fixtures have no golden and cannot be rendered as an oracle.
+Fixture acquisition and ordinary tests do not execute project preactions or complete site builds.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_acquiring_and_maintaining_reference_output">Acquiring and maintaining reference output</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>conformance/reference/acquire-corpus.rb</code> is a development-only acquisition tool, never a default-test step.
+It retrieves pinned public sources only when explicitly invoked and refuses to overwrite an existing manifest.
+Use a new review resources root:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-bash" data-lang="bash">ruby asciidoc-java/src/test/resources/conformance/reference/acquire-corpus.rb \
+  --capture /explicit/review/resources-root /path/to/tools /path/to/fusion</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p><code>conformance/reference/capture.rb</code> captures through the installed pinned Ruby processor, not the Java candidate.
+Review output and provenance before deliberately copying approved artifacts into the fixture tree:</p>
+ </div>
+ <div class="listingblock">
+ <div class="content">
+ <pre class="highlight"><code class="language-bash" data-lang="bash">ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --capture asciidoc-java/src/test/resources/conformance/reference/manifest.properties /explicit/review/golden
+
+ruby asciidoc-java/src/test/resources/conformance/reference/capture.rb \
+  --verify asciidoc-java/src/test/resources/conformance/reference/manifest.properties \
+  asciidoc-java/src/test/resources/conformance/reference/golden</code></pre>
+ </div>
+ </div>
+ <div class="paragraph">
+ <p><code>--verify</code> checks saved HTML and provenance without modifying them.
+<code>--refresh-provenance</code> independently reconverts and requires byte-identical HTML before updating provenance only; it refuses changed reference output.
+Ready cases in this lane are self-contained and use Ruby SECURE mode, without external includes or untrusted extensions.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_independent_dialects_and_supported_boundaries">Independent dialects and supported boundaries</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p><code>conformance/python</code> retains separate AsciiDoc.py 10.2.1 and Ruby Asciidoctor 2.0.26 captures with explicit runtime, mode, safety and output-profile provenance.
+Its include-capable SAFE captures are not interchangeable with the SECURE fragment lane.
+Default Java tests validate integrity without launching either processor; opt-in replay verifies the supplied runtime and captured diagnostics as well as output.
+See that resource family&rsquo;s README for exact replay commands and runtime requirements.
+A reproduced reference failure or exit-zero capture with diagnostics is not a candidate parity pass.
+Differences in counters, missing-attribute handling, passthroughs and include behavior must be assessed as narrow contracts, not evidence for a blanket Python mode.</p>
+ </div>
+ <div class="paragraph">
+ <p>The parser&rsquo;s public model is a compatibility boundary rather than a lossless copy of a reference processor&rsquo;s tree.
+Parsed description lists retain ordered lexical groups behind their lawful map projection; generic map copies lose that private sequence, while manual maps retain ordinary singleton-entry behavior.
+Inline groups and some table-cell groups also use <code>Paragraph</code> nodes and option conventions that custom visitors must respect.
+Source-aware provenance is intentionally lost by generic map copies; it is not exposed as synthetic user attributes.</p>
+ </div>
+ <div class="paragraph">
+ <p>Ordered substitutions, passthrough barriers, attribute side effects, deferred fields and block boundaries have focused regression tests.
+Those tests cover their actual source/model scopes, not arbitrary substitution families or extension-defined content models.
+Registration recognizers are pure lookahead after preprocessing; see <a href="asciidoc-java-extensions.html">Parser extensions</a> for lifetime and origin-ownership rules.
+Passing a regression family does not certify every upstream issue, every malformed input or every publishing environment.</p>
+ </div>
+ </div>
+ </div>
+ <div class="sect1">
+  <h2 id="_publishing_and_performance_validation">Publishing and performance validation</h2>
+ <div class="sectionbody">
+ <div class="paragraph">
+ <p>Source acquisition, reference conversion, candidate fragment comparison, full-site generation and browser validation are separate gates.
+Complete-site checks must include actual generated inputs, navigation, search, assets and theme scripts; PDF output needs its own backend/layout validation.
+External asset availability and processor safe modes do not replace filesystem/network isolation for untrusted input.
+No fragment or API report alone establishes these properties.</p>
+ </div>
+ <div class="paragraph">
+ <p>The optional <code>parser-benchmarks</code> profile adds JMH to test compilation only, not to the library&rsquo;s runtime dependencies.
+See <code>asciidoc-java/src/jmh/README.adoc</code> for workloads and commands covering construction, header reading, parsing, rendering, includes and source tracking.
+Compare baseline and candidate on the same JDK without competing builds, retaining allocation data, fork settings and artifact digests alongside raw measurements.
+Do not use noisy timing ratios as unit-test thresholds or infer performance parity from passing correctness tests.
+Run-specific checkpoints, test counts, local paths and raw benchmark results belong in engineering evidence, not this usage guide.</p>
+ </div>
+ </div>
+ </div>
+                
+                
+            </div>
+        </div>
+<div class="page-navigation-right">
+        <h3>Navigation</h3>
+        <nav class="generated-nav-menu"></nav>
+    </div>
+    </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-social">
+                <ul class="social-list">
+                <li class="list-inline-item"><a title="Github" href="https://www.github.com/yupiik/"><i class="fab fa-github fa-fw"></i></a></li><li class="list-inline-item"><a title="LinkedIn" href="https://www.linkedin.com/company/yupiik/"><i class="fab fa-linkedin fa-fw"></i></a></li>
+                </ul>
+            </div>
+            <nav class="footer-bar"><small class="copyright">Yupiik &copy;</small><a class="legal-link" href="https://www.yupiik.com/terms-of-use/">Terms of use</a><a class="legal-link" href="https://www.yupiik.com/privacy-policy/">Privacy policy</a></nav>
+        </div>
+    </footer>
+
+    <div class="modal" id="searchModal" role="dialog" aria-label="Search site">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-dialog" role="document">
+        <div class="modal-header">
+            <h5 class="modal-title">Search</h5>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input class="form-control" id="searchInput" placeholder="Search the docs..." autocomplete="off">
+            <div class="search-hits"></div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
+    <script>if (!(window.minisite || {}).skipHighlightJs) {
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
+        function addCopyButtons(clipboard) {
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
+          });
+        }
+        if (navigator && navigator.clipboard) {
+         addCopyButtons(navigator.clipboard);
+        } else {
+         var script = document.createElement('script');
+         script.src = '//cdnjs.cloudflare.com/ajax/libs/clipboard-polyfill/2.7.0/clipboard-polyfill.promise.js';
+         script.integrity = 'sha256-waClS2re9NUbXRsryKoof+F9qc1gjjIhc2eT7ZbIv94=';
+         script.crossOrigin = 'anonymous';
+         script.onload = function() {addCopyButtons(clipboard);};
+         document.body.appendChild(script);
+        }
+    }</script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script>$('.page-content-body').generatedNavMenu();</script>
+    
+    
+
+<script>
+    (function () {
+        // theme toggle
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            toggle.addEventListener('click', function () {
+                var next = currentDark() ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
+            });
+        }
+        // search modal
+        var modal = document.getElementById('searchModal');
+        function openModal() { if (modal) modal.classList.add('open'); }
+        function closeModal() { if (modal) modal.classList.remove('open'); }
+        var sb = document.getElementById('search-button');
+        if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+        if (modal) {
+            modal.addEventListener('click', function (e) { if (e.target.closest('[data-close-modal]')) closeModal(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        }
+    })();
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>Minisite LLM Chat</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -58,13 +58,31 @@
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
     <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
@@ -84,7 +102,11 @@
                 <div id="preamble">
  <div class="sectionbody">
  <div class="paragraph">
- <p>The <code>minisite</code> goal can embed a documentation assistant directly in the generated site. Once enabled, every page gets a chat widget able to answer questions about <strong>your</strong> documentation. It is a Retrieval-Augmented Generation (RAG) chat that runs <strong>entirely in the visitor's browser</strong>: there is no backend, no API key and no call to any external LLM provider &mdash; only the model weights are downloaded (once) from a CDN.</p>
+ <p>The <code>minisite</code> goal can embed a documentation assistant directly in the generated site.
+Once enabled, every page gets a chat widget able to answer questions about <strong>your</strong> documentation.
+It is a Retrieval-Augmented Generation (RAG) chat that runs <strong>entirely in the visitor&rsquo;s browser</strong>:
+there is no backend, no API key and no call to any external LLM provider &mdash; only the model weights
+are downloaded (once) from a CDN.</p>
  </div>
  </div>
  </div>
@@ -92,31 +114,25 @@
   <h2 id="_enabling_it_build_time">Enabling it (build time)</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-Two things are required:
- </p>
+ <p>Two things are required:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p>set <code>&lt;llmChatEnabled&gt;true&lt;/llmChatEnabled&gt;</code> on the plugin configuration,</p>
- </div>
+   <p>set <code>&lt;llmChatEnabled&gt;true&lt;/llmChatEnabled&gt;</code> on the plugin configuration,</p>
   </li>
   <li>
- <div class="paragraph">
- <p>add the embedding model as a <strong>plugin</strong> dependency so the model is on the plugin classpath.</p>
- </div>
+   <p>add the embedding model as a <strong>plugin</strong> dependency so the model is on the plugin classpath.</p>
   </li>
  </ol>
  </div>
  <div class="paragraph">
- <p>A complete example can be found in the Fusion documentation <code>pom.xml</code> (<code> <a href="https://github.com/yupiik/fusion/blob/master/fusion-documentation/pom.xml" class="inline-code">https://github.com/yupiik/fusion/blob/master/fusion-documentation/pom.xml</a>
-</code>):</p>
+ <p>A complete example can be found in the Fusion documentation <code>pom.xml</code>
+(<code><a href="https://github.com/yupiik/fusion/blob/master/fusion-documentation/pom.xml" class="inline-code">https://github.com/yupiik/fusion/blob/master/fusion-documentation/pom.xml</a></code>):</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
   &lt;version&gt;${yupiik-tools.version}&lt;/version&gt;
@@ -133,48 +149,19 @@ Two things are required:
       &lt;version&gt;1.16.1-beta26&lt;/version&gt;
     &lt;/dependency&gt;
   &lt;/dependencies&gt;
-&lt;/plugin&gt;
-</code></pre>
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  <div class="colist arabic">
   <ol>
    <li>
- <span>
-Turns the feature on (property: 
- </span>
-<code>yupiik.minisite.llmChatEnabled</code> <span>
-, default 
- </span>
-<code>false</code> <span>
-).
- </span>
+<p>Turns the feature on (property: <code>yupiik.minisite.llmChatEnabled</code>, default <code>false</code>).</p>
    </li>
    <li>
- <span>
-The browser chat model, a model id from the bundled 
- </span>
- <a href="https://mlc.ai">WebLLM/MLC</a>
- <span>
- catalog is accepted (property: 
- </span>
-<code>yupiik.minisite.llmModelId</code> <span>
-).
- </span>
+<p>The browser chat model: any model id from the bundled <a href="https://mlc.ai">WebLLM/MLC</a> catalog is accepted (property: <code>yupiik.minisite.llmModelId</code>).</p>
    </li>
    <li>
- <span>
-Provides 
- </span>
-<code>all-minilm-l6-v2.onnx</code> <span>
- and its tokenizer on the plugin classpath. If 
- </span>
-<code>llmChatEnabled</code> <span>
- is 
- </span>
-<code>true</code> <span>
- and this dependency is missing, the build fails fast with a message telling you to add it.
- </span>
+<p>Provides <code>all-minilm-l6-v2.onnx</code> and its tokenizer on the plugin classpath. If <code>llmChatEnabled</code> is <code>true</code> and this dependency is missing, the build fails fast with a message telling you to add it.</p>
    </li>
   </ol>
  </div>
@@ -184,119 +171,120 @@ Provides
   <h2 id="_how_it_works">How it works</h2>
  <div class="sectionbody">
  <div class="paragraph">
- <p>
-The feature has two phases: a build-time phase (on the server, during the Maven build) and a runtime phase (in the browser when a visitor opens the chat).
- </p>
+ <p>The feature has two phases: a build-time phase (on the server, during the Maven build) and a
+runtime phase (in the browser when a visitor opens the chat).</p>
  </div>
  <div class="sect2">
   <h3 id="_build_time">Build time</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>When <code>llmChatEnabled</code> is <code>true</code>, once all pages are rendered <code>MiniSite</code> runs <code>io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator</code>, which:</p>
+ <p>When <code>llmChatEnabled</code> is <code>true</code>, once all pages are rendered <code>MiniSite</code> runs
+<code>io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator</code>, which:</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p>walks the generated HTML and extracts the textual content of each page (the <code>.page-content-body</code> element), skipping generated <code>404.html</code>, pagination (<code>page-*.html</code>) and <strong>generated</strong> landing pages (an <code>index.html</code> is kept only when it is backed by an authored <code>index.adoc</code> source, so your section hub pages and their feature lists are indexed),</p>
- </div>
+   <p>walks the generated HTML and extracts the textual content of each page (the <code>.page-content-body</code>
+element), skipping generated <code>404.html</code>, pagination (<code>page-*.html</code>) and <strong>generated</strong> landing pages
+(an <code>index.html</code> is kept only when it is backed by an authored <code>index.adoc</code> source, so your section
+hub pages and their feature lists are indexed),</p>
   </li>
   <li>
- <p>
-splits each page into overlapping, sentence-aware chunks prefixed with the page title, and prepends a synthetic &quot;Overview&quot; chunk listing every documented topic so high-level questions have something to match,
- </p>
+ <p>splits each page into overlapping, sentence-aware chunks prefixed with the page title, and prepends
+a synthetic &quot;Overview&quot; chunk listing every documented topic so high-level questions have something to match,</p>
   </li>
   <li>
- <div class="paragraph">
- <p>embeds each chunk with the bundled <code>all-MiniLM-L6-v2</code> model through ONNX Runtime &mdash; WordPiece tokenization, mean pooling over the tokens (attention-mask weighted) and L2 normalization, producing 384-dimensional vectors,</p>
- </div>
+   <p>embeds each chunk with the bundled <code>all-MiniLM-L6-v2</code> model through ONNX Runtime &mdash; WordPiece
+tokenization, mean pooling over the tokens (attention-mask weighted) and L2 normalization, producing
+384-dimensional vectors,</p>
   </li>
   <li>
- <div class="paragraph">
- <p>writes the result under <code>assets/llm/embeddings/</code>: <code>embeddings.index.json</code> (model, dimension, chunk files, count) and <code>chunk-0001.json</code> (the chunks with their vectors).</p>
- </div>
+   <p>writes the result under <code>assets/llm/embeddings/</code>: <code>embeddings.index.json</code> (model, dimension, chunk
+files, count) and <code>chunk-0001.json</code> (the chunks with their vectors).</p>
   </li>
  </ol>
  </div>
  <div class="paragraph">
- <p>In addition the minisite injects, on every page, the chat assets it built from <code>minisite-core/src/main/frontend/llm</code>: <code>css/llm-chat.css</code>, <code>js/llm-chat.js</code>, a service worker (<code>llm-chat-sw.js</code>) and a hidden <code>#llm-chat-root</code> element carrying the configured <code>llmModelId</code>.</p>
- </div>
+ <p>In addition the minisite injects, on every page, the chat assets it built from
+<code>minisite-core/src/main/frontend/llm</code>: <code>css/llm-chat.css</code>, <code>js/llm-chat.js</code>, a service worker
+(<code>llm-chat-sw.js</code>) and a hidden <code>#llm-chat-root</code> element carrying the configured <code>llmModelId</code>.</p>
  </div>
  </div>
  <div class="sect2">
   <h3 id="_runtime_in_the_browser">Runtime (in the browser)</h3>
- <div class="sectionbody">
  <div class="paragraph">
- <p>Everything happens client-side. Before downloading models, the widget checks for a hardware WebGPU adapter, the features required by the configured model (including <code>shader-f16</code> for half-precision models), the runtime buffer and compute limits, and successful GPU device creation. The chat stays hidden until the model and documentation embeddings have loaded successfully. An unsupported browser, a software fallback adapter, insufficient capabilities or a loading failure leaves the widget hidden. Free GPU memory is not exposed by browser APIs, so model loading is the final compatibility check.</p>
+ <p>Everything happens client-side. The page-load payload is small: the chat bootstrap is a few KB
+and the heavy engines (WebLLM and transformers.js) are fetched lazily only when the chat is actually used.</p>
  </div>
  <div class="paragraph">
- <p>
-On compatible devices:
- </p>
+ <p>Before downloading models, the widget checks for a hardware WebGPU adapter, the features required by
+the configured model (including <code>shader-f16</code> for half-precision models), the runtime buffer and compute
+limits, and successful GPU device creation. Free GPU memory is not exposed by browser APIs, so model
+loading is the final compatibility check.</p>
  </div>
- <div class="olist">
- <ol>
+ <div class="paragraph">
+ <p>On compatible devices:</p>
+ </div>
+ <div class="olist arabic">
+ <ol class="arabic">
   <li>
- <div class="paragraph">
- <p> <a href="https://github.com/mlc-ai/web-llm">WebLLM</a>
- downloads the chat model (<code>llmModelId</code>) once from its CDN and runs it on WebGPU,</p>
- </div>
+   <p><a href="https://github.com/mlc-ai/web-llm">WebLLM</a> downloads the chat model (<code>llmModelId</code>) once from its CDN
+and runs it on WebGPU (the fast, primary path),</p>
   </li>
   <li>
- <div class="paragraph">
- <p>the visitor's question is embedded in the browser with the <strong>same</strong> <code>all-MiniLM-L6-v2</code> model (via  <a href="https://github.com/huggingface/transformers.js">transformers.js</a>
-, mean pooling + normalization), so questions and documents live in the same vector space,</p>
- </div>
+   <p>the visitor&rsquo;s question is embedded in the browser with the <strong>same</strong> configured embedding model
+(via <a href="https://github.com/huggingface/transformers.js">transformers.js</a>, on the CPU/WASM backend regardless
+of GPU availability, with the configured pooling + query prefix), so questions and documents live in the
+same vector space,</p>
   </li>
   <li>
- <div class="paragraph">
- <p>a hybrid retrieval ranks the chunks by blending cosine similarity with a keyword score (including a small synonym expansion, e.g. <em>features</em> / <em>modules</em> / <em>extensions</em>), and keeps the best ones,</p>
- </div>
+   <p>a hybrid retrieval ranks the chunks by blending cosine similarity with a keyword score (including a
+small synonym expansion, e.g. <em>features</em> / <em>modules</em> / <em>extensions</em>), and keeps the best ones,</p>
   </li>
   <li>
- <p>
-the retrieved chunks and the question form a grounded prompt; the local model streams back a Markdown answer with links to the source pages.
- </p>
+ <p>the retrieved chunks and the question form a grounded prompt; the local model streams back a Markdown
+answer with links to the source pages.</p>
   </li>
  </ol>
  </div>
  <div class="paragraph">
- <p>
-The service worker caches the embeddings with a network-first strategy (so a site rebuild is picked up on reload) and the chunks are stored in IndexedDB after the first load.
- </p>
+ <p>On a device <strong>without</strong> a usable WebGPU adapter, the widget does not disappear: it keeps the documentation
+search (RAG retrieval over the embeddings) working on CPU and shows a message that the interactive chat
+model is unavailable on this device.</p>
+ </div>
+ <div class="paragraph">
+ <p>The service worker caches the embeddings with a network-first strategy (so a site rebuild is picked up
+on reload) and the chunks are stored in IndexedDB after the first load.</p>
  </div>
  <div class="admonitionblock note">
   <table>
-    <tbody>
      <tr>
       <td class="icon">
-     <div class="title">NOTE</div>
+     <div class="title">Note</div>
        </td>
       <td class="content">
  <div class="ulist">
  <ul>
   <li>
- <p>
-A WebGPU-capable browser is required to run the chat model.
- </p>
+   <p>A WebGPU-capable browser is required to run the <strong>chat</strong> model; the documentation search (RAG retrieval)
+works on any browser because the query embedder runs on CPU/WASM. No ort binary is bundled in the
+site or the plugin jar: transformers.js fetches the ort-wasm runtime from its CDN by default.</p>
   </li>
   <li>
- <p>
-The chat model is a sizeable download on first use; it is cached by the browser afterwards.
- </p>
+   <p>For offline / closed-network deployments: place the onnxruntime-web WASM files
+(<code>ort-wasm-simd-threaded.wasm</code> + <code>.mjs</code>) plus the embedding model files in your site&rsquo;s <code>assets/</code>
+directory so they are served locally instead of from the CDN.</p>
   </li>
   <li>
- <p>
-Embeddings are regenerated on every build, so they always match the published content.
- </p>
+ <p>The chat model is a sizeable download on first use; it is cached by the browser afterwards.</p>
+  </li>
+  <li>
+ <p>Embeddings are regenerated on every build, so they always match the published content.</p>
   </li>
  </ul>
  </div>
-    </td>
+</td>
    </tr>
-      </tbody>
   </table>
- </div>
  </div>
  </div>
  </div>
@@ -307,15 +295,14 @@ Embeddings are regenerated on every build, so they always match the published co
  <div class="ulist">
  <ul>
   <li>
- <div class="paragraph">
- <p>Server side: <code>io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator</code> (invoked from <code>io.yupiik.tools.minisite.MiniSite</code>), configuration flags <code>llmChatEnabled</code> / <code>llmModelId</code> carried by <code>io.yupiik.tools.minisite.MiniSiteConfiguration</code> and exposed by <code>io.yupiik.maven.mojo.MiniSiteMojo</code>.</p>
- </div>
+   <p>Server side: <code>io.yupiik.tools.minisite.action.builtin.LlmEmbeddingGenerator</code> (invoked from
+<code>io.yupiik.tools.minisite.MiniSite</code>), configuration flags <code>llmChatEnabled</code> / <code>llmModelId</code> carried by
+<code>io.yupiik.tools.minisite.MiniSiteConfiguration</code> and exposed by <code>io.yupiik.maven.mojo.MiniSiteMojo</code>.</p>
   </li>
   <li>
- <div class="paragraph">
- <p>Browser side: <code>minisite-core/src/main/frontend/llm</code> &mdash; <code>index.ts</code> (orchestration), <code>rag.ts</code> (retrieval + prompt + Markdown rendering), <code>embeddings.ts</code> (index/chunk loading), <code>webllm-wrapper.ts</code> (chat model) and <code>sw.ts</code> (embeddings cache), bundled with  <a href="https://rsbuild.dev">rsbuild</a>
-.</p>
- </div>
+   <p>Browser side: <code>minisite-core/src/main/frontend/llm</code> &mdash; <code>index.ts</code> (orchestration), <code>rag.ts</code>
+(retrieval + prompt + Markdown rendering), <code>embeddings.ts</code> (index/chunk loading), <code>webllm-wrapper.ts</code>
+(chat model) and <code>sw.ts</code> (embeddings cache), bundled with <a href="https://rsbuild.dev">rsbuild</a>.</p>
   </li>
  </ul>
  </div>
@@ -356,30 +343,34 @@ Embeddings are regenerated on every build, so they always match the published co
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -392,7 +383,7 @@ Embeddings are regenerated on every build, so they always match the published co
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -403,8 +394,14 @@ Embeddings are regenerated on every build, so they always match the published co
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });

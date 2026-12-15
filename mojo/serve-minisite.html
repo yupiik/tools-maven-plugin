@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <title>yupiik-tools:serve-minisite</title>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A set of build utilities.  IMPORTANT: 1.0.x use &#x60;javax.json&#x60; whereas 1.1.x uses &#x60;jakarta.json&#x60;, it can impact your setup and need customization for minisite generation for example. Last available 1.0.x release is 1.0.26.">
+    <meta name="description" content="A set of utilities.  ">
     <meta name="author" content="Yupiik Minisite Generator">
     <meta name="generator" content="Yupiik Minisite Generator">
     
@@ -18,8 +18,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/styles/atom-one-dark.min.css" integrity="sha512-Fcqyubi5qOvl+yCwSJ+r7lli+CO1eHXMaugsZrnxuU4DVpLYWXTVoHy55+mCb4VZpMgy7PBhV7IiymC0yu9tkQ==" crossorigin="anonymous" />
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.1-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
@@ -58,13 +58,31 @@
         <i class="fas fa-building"></i>Maven
     </a>
 </li><li>
-    <a title="Maven Plugin" href="/tools-maven-plugin/cli.html">
+    <a title="CLI" href="/tools-maven-plugin/cli.html">
         <i class="fas fa-terminal"></i>CLI
     </a>
 </li><li>
     <a title="Asciidoc Java" href="/tools-maven-plugin/asciidoc-java.html">
         <i class="fas fa-book"></i>Asciidoc Java
     </a>
+<ul>
+<li>
+    <a title="Asciidoc Java: supported syntax" href="/tools-maven-plugin/asciidoc-java-syntax.html">
+        <i class=""></i>Supported syntax
+    </a>
+</li><li>
+    <a title="Asciidoc Java: HTML renderer" href="/tools-maven-plugin/asciidoc-java-html.html">
+        <i class=""></i>HTML renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: Markdown renderer" href="/tools-maven-plugin/asciidoc-java-markdown.html">
+        <i class=""></i>Markdown renderer
+    </a>
+</li><li>
+    <a title="Asciidoc Java: model and visitors" href="/tools-maven-plugin/asciidoc-java-model.html">
+        <i class=""></i>Model and visitors
+    </a>
+</li></ul>
 </li><li>
     <a title="Ascii2SVG" href="/tools-maven-plugin/ascii2svg.html">
         <i class="fas fa-font"></i>Ascii2SVG
@@ -83,12 +101,9 @@
             <div class="page-content-body">
                 <div id="preamble">
  <div class="sectionbody">
- <p> <div class="paragraph">
- <p>
-Minisite goa with HTTP server.
- </p>
+ <div class="paragraph">
+ <p>Minisite goa with HTTP server.</p>
  </div>
-</p>
  </div>
  </div>
  <div class="sect1">
@@ -96,28 +111,25 @@ Minisite goa with HTTP server.
  <div class="sectionbody">
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
-  &lt;version&gt;1.3.1-SNAPSHOT&lt;/version&gt;
-&lt;/plugin&gt;
-</code></pre>
+  &lt;version&gt;1.3.2-SNAPSHOT&lt;/version&gt;
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  <div class="paragraph">
  <p>To call this goal from the command line execute: <code>mvn yupiik-tools:serve-minisite</code>.</p>
  </div>
  <div class="paragraph">
- <p>
-To bind this goal in the build you can use:
- </p>
+ <p>To bind this goal in the build you can use:</p>
  </div>
  <div class="listingblock">
  <div class="content">
- <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+ <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;plugin&gt;
   &lt;groupId&gt;io.yupiik.maven&lt;/groupId&gt;
   &lt;artifactId&gt;yupiik-tools-maven-plugin&lt;/artifactId&gt;
-  &lt;version&gt;1.3.1-SNAPSHOT&lt;/version&gt;
+  &lt;version&gt;1.3.2-SNAPSHOT&lt;/version&gt;
   &lt;executions&gt;
     &lt;execution&gt;
       &lt;id&gt;my-execution&lt;/id&gt;
@@ -129,8 +141,7 @@ To bind this goal in the build you can use:
       &lt;/configuration&gt;
     &lt;/execution&gt;
   &lt;/executions&gt;
-&lt;/plugin&gt;
-</code></pre>
+&lt;/plugin&gt;</code></pre>
  </div>
  </div>
  <div class="paragraph">
@@ -143,772 +154,262 @@ To bind this goal in the build you can use:
  <div class="sectionbody">
  <div class="dlist">
   <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>addCodeCopyButton (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">addCodeCopyButton (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Adds a copy button to code snippets (highlightjs). Default value: <code>true</code>. Property: <code>${yupiik.minisite.addCodeCopyButton}</code>.</p>
- </div>
+<p>Adds a copy button to code snippets (highlightjs). Default value: <code>true</code>. Property: <code>${yupiik.minisite.addCodeCopyButton}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>addIndexRegistrationPerCategory (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">addIndexRegistrationPerCategory (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should blog categories pages be added to home page. Default value: <code>true</code>. Property: <code>${yupiik.minisite.addIndexRegistrationPerCategory}</code>.</p>
- </div>
+<p>Should blog categories pages be added to home page. Default value: <code>true</code>. Property: <code>${yupiik.minisite.addIndexRegistrationPerCategory}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>asciidoctorExtensions (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">asciidoctorExtensions (<code>List</code>)</dt>
     <dd>
 <p>Asciidoctor extensions to register in Asciidoctor instance. Can be in target/classes.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>attributes (<code>Map</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">attributes (<code>Map</code>)</dt>
     <dd>
 <p>Asciidoctor attributes.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>blogCategoriesCustomizations (<code>Map</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">blogCategoriesCustomizations (<code>Map</code>)</dt>
     <dd>
 <p>Enables to customize how categories are shown on home page.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>blogPageSize (<code>int</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">blogPageSize (<code>int</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>For blog generated pages, the number of items to keep per page. Default value: <code>10</code>. Property: <code>${yupiik.minisite.blogPageSize}</code>.</p>
- </div>
+<p>For blog generated pages, the number of items to keep per page. Default value: <code>10</code>. Property: <code>${yupiik.minisite.blogPageSize}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>blogPublicationDate (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">blogPublicationDate (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Max date until when posts are published. today and infinite are supported as dynamic alias. Using default the minisite rendering uses today and the serve mode uses infinite to get local previews. Default value: <code>default</code>. Property: <code>${yupiik.minisite.blogPublicationDate}</code>.</p>
- </div>
+<p>Max date until when posts are published. today and infinite are supported as dynamic alias. Using default the minisite rendering uses today and the serve mode uses infinite to get local previews. Default value: <code>default</code>. Property: <code>${yupiik.minisite.blogPublicationDate}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>classes (<code>java.io.File</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">classes (<code>java.io.File</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>target/classes for pre-actions if needed. Default value: <code>${project.build.outputDirectory}</code>. Property: <code>${yupiik.minisite.classes}</code>.</p>
- </div>
+<p>target/classes for pre-actions if needed. Default value: <code>${project.build.outputDirectory}</code>. Property: <code>${yupiik.minisite.classes}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>confluence (<code>io.yupiik.maven.service.confluence.Confluence</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">confluence (<code>io.yupiik.maven.service.confluence.Confluence</code>)</dt>
+    <dt class="hdlist1">copyright (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p></p>
- </div>
+<p>copyright value in the footer when using default theme. Property: <code>${yupiik.minisite.copyright}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>copyright (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">createADefault404Page (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>copyright value in the footer when using default theme. Property: <code>${yupiik.minisite.copyright}</code>.</p>
- </div>
+<p>Should a 404.html be generated by default - useful for github pages for example. If you want custom text just override this page - you don&rsquo;t even need to turn this false, if present we respect it. Default value: <code>true</code>. Property: <code>${yupiik.minisite.createADefault404Page}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>createADefault404Page (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">createLlmsTxt (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should a 404.html be generated by default - useful for github pages for example. If you want custom text just override this page - you don't even need to turn this false, if present we respect it. Default value: <code>true</code>. Property: <code>${yupiik.minisite.createADefault404Page}</code>.</p>
- </div>
+<p>Should a llms.txt be generated. Default value: <code>false</code>. Property: <code>${yupiik.minisite.createLlmsTxt}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>createLlmsTxt (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">createRobotsTxt (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should a llms.txt be generated. Default value: <code>false</code>. Property: <code>${yupiik.minisite.createLlmsTxt}</code>.</p>
- </div>
+<p>Should a robots.txt be generated. Default value: <code>false</code>. Property: <code>${yupiik.minisite.createRobotsTxt}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>createRobotsTxt (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">customHead (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should a robots.txt be generated. Default value: <code>false</code>. Property: <code>${yupiik.minisite.createRobotsTxt}</code>.</p>
- </div>
+<p>Custom head links (to add custom css easily). Property: <code>${yupiik.minisite.customHead}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>customHead (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">customMenu (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Custom head links (to add custom css easily). Property: <code>${yupiik.minisite.customHead}</code>.</p>
- </div>
+<p>Custom html template for menus. Property: <code>${yupiik.minisite.customMenu}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>customMenu (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">customScripts (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Custom html template for menus. Property: <code>${yupiik.minisite.customMenu}</code>.</p>
- </div>
+<p>Custom scripts links (to add custom js easily). Property: <code>${yupiik.minisite.customScripts}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>customScripts (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">description (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Custom scripts links (to add custom js easily). Property: <code>${yupiik.minisite.customScripts}</code>.</p>
- </div>
+<p>Default HTML page description. Property: <code>${yupiik.minisite.description}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>description (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">embeddingsThreads (<code>int</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Default HTML page description. Property: <code>${yupiik.minisite.description}</code>.</p>
- </div>
+<p>Number of threads used for the LLM embedding computation. -3 (default) uses a dedicated fixed pool of the core count (the &quot;default ONNX behaviour&quot;, so the bounded pool of ONNX sessions never over-subscribes the CPU), -2 re-uses the renderingThreads pool (same instance), -1 uses virtual threads when available (otherwise the common pool), 0 computes sequentially, &gt; 0 uses a dedicated fixed pool of that size. When embeddingsThreads &gt; -2 and equals renderingThreads, the rendering pool instance is reused. Default value: <code>-3</code>. Property: <code>${yupiik.minisite.embeddingsThreads}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>excludedArtifacts (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">excludedArtifacts (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Artifacts to ignore in the classloader loading asciidoctor extensions and preactions. Default value: <code>org.asciidoctor:asciidoctorj</code>. Property: <code>${yupiik.minisite.excludedArtifacts}</code>.</p>
- </div>
+<p>Artifacts to ignore in the classloader loading asciidoctor extensions and preactions. Default value: <code>org.asciidoctor:asciidoctorj</code>. Property: <code>${yupiik.minisite.excludedArtifacts}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>ftp (<code>io.yupiik.maven.service.ftp.configuration.Ftp</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">ftp (<code>io.yupiik.maven.service.ftp.configuration.Ftp</code>)</dt>
+    <dt class="hdlist1">generateBlog (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p></p>
- </div>
+<p>Generate blog pages if it has some blog entries - skipped otherwise. Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateBlog}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>generateBlog (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">generateIndex (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Generate blog pages if it has some blog entries - skipped otherwise. Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateBlog}</code>.</p>
- </div>
+<p>Generate index page. Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateIndex}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>generateIndex (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">generateSiteMap (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Generate index page. Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateIndex}</code>.</p>
- </div>
+<p>Generate sitemap page (xml). Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateSiteMap}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>generateSiteMap (<code>boolean</code>)</p>
- </div>
-</dt>
-    <dd>
- <div class="paragraph">
- <p>Generate sitemap page (xml). Default value: <code>true</code>. Property: <code>${yupiik.minisite.generateSiteMap}</code>.</p>
- </div>
-</dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>git (<code>io.yupiik.maven.service.git.Git</code>)</p>
- </div>
-</dt>
-    <dd>
- <div class="paragraph">
- <p></p>
- </div>
-</dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>gravatar (<code>io.yupiik.tools.minisite.MiniSiteConfiguration$GravatarConfiguration</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">git (<code>io.yupiik.maven.service.git.Git</code>)</dt>
+    <dt class="hdlist1">gravatar (<code>io.yupiik.tools.minisite.MiniSiteConfiguration$GravatarConfiguration</code>)</dt>
     <dd>
 <p>Gravatar configuration.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>includeProvidedScope (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">includeProvidedScope (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should asciidoctor extensions and preactions be loaded with the provided dependencies in the classloader or not. Default value: <code>true</code>. Property: <code>${yupiik.minisite.includeProvidedScope}</code>.</p>
- </div>
+<p>Should asciidoctor extensions and preactions be loaded with the provided dependencies in the classloader or not. Default value: <code>true</code>. Property: <code>${yupiik.minisite.includeProvidedScope}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>indexSubTitle (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">indexSubTitle (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>When index is generated the content page title. Property: <code>${yupiik.minisite.indexSubTitle}</code>.</p>
- </div>
+<p>When index is generated the content page title. Property: <code>${yupiik.minisite.indexSubTitle}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>indexText (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">indexText (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>When index is generated the content page title. Property: <code>${yupiik.minisite.indexText}</code>.</p>
- </div>
+<p>When index is generated the content page title. Property: <code>${yupiik.minisite.indexText}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>injectBlogMeta (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">injectBlogMeta (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Add reading time on blog pages. Default value: <code>true</code>. Property: <code>${yupiik.minisite.injectBlogMeta}</code>.</p>
- </div>
+<p>Add reading time on blog pages. Default value: <code>true</code>. Property: <code>${yupiik.minisite.injectBlogMeta}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>injectYupiikTemplateExtensionPoints (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">injectYupiikTemplateExtensionPoints (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Use yupiik theme. Default value: <code>true</code>. Property: <code>${yupiik.minisite.injectYupiikTemplateExtensionPoints}</code>.</p>
- </div>
+<p>Use yupiik theme. Default value: <code>true</code>. Property: <code>${yupiik.minisite.injectYupiikTemplateExtensionPoints}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>linkedInCompany (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">linkedInCompany (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>linkedInCompany name (in linkedin url). Default value: <code>yupiik</code>. Property: <code>${yupiik.minisite.linkedInCompany}</code>.</p>
- </div>
+<p>linkedInCompany name (in linkedin url). Default value: <code>yupiik</code>. Property: <code>${yupiik.minisite.linkedInCompany}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>llmChatEnabled (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">llmChatEnabled (<code>boolean</code>)</dt>
     <dd>
-<p>Enable LLM-powered chat on the site: a fully in-browser, retrieval-augmented (RAG) assistant over the generated documentation (no backend, no API key). At build time the documentation is chunked and embedded with all-MiniLM-L6-v2; at runtime the browser embeds the question with the same model and a local WebLLM model (llmModelId) answers using the retrieved chunks. See Minisite LLM Chat for the build-time setup and a description of the underlying mechanism.</p>
+<p>Enable LLM-powered chat on the site: a fully in-browser, retrieval-augmented (RAG) assistant over the generated documentation (no backend, no API key). At build time the documentation is chunked and embedded with all-MiniLM-L6-v2; at runtime the browser embeds the question with the same model and a local WebLLM model (llmModelId ) answers using the retrieved chunks. 
+See Minisite LLM Chat for the build-time setup and a description of the underlying mechanism.</p>
 </dd>
   </dl>
  </div>
  <div class="paragraph">
- <p>Requires the langchain4j-embeddings-all-minilm-l6-v2 dependency to be added as a plugin dependency (it ships the embedding model used at build time); the build fails fast if it is missing: &lt;dependency&gt; &lt;groupId&gt;dev.langchain4j&lt;/groupId&gt; &lt;artifactId&gt;langchain4j-embeddings-all-minilm-l6-v2&lt;/artifactId&gt; &lt;version&gt;1.16.1-beta26&lt;/version&gt; &lt;/dependency&gt; See also: Minisite LLM Chat documentation &lt; <a href="https://yupiik.io/tools-maven-plugin/minisite-llm.html>">https://yupiik.io/tools-maven-plugin/minisite-llm.html&gt;</a>
-. Default value: <code>false</code>. Property: <code>${yupiik.minisite.llmChatEnabled}</code>.</p>
+ <p>Requires the langchain4j-embeddings-all-minilm-l6-v2 dependency to be added as a plugin dependency (it ships the embedding model used at build time); the build fails fast if it is missing:
+dev.langchain4j langchain4j-embeddings-all-minilm-l6-v2 1.16.1-beta26 ]]&gt; 
+See also: Minisite LLM Chat documentation <a href="https://yupiik.io/tools-maven-plugin/minisite-llm.html">https://yupiik.io/tools-maven-plugin/minisite-llm.html</a>. Default value: <code>false</code>. Property: <code>${yupiik.minisite.llmChatEnabled}</code>.</p>
  </div>
  <div class="dlist">
   <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>llmModelId (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">llmModel (<code>io.yupiik.tools.minisite.MiniSiteConfiguration$LlmModelConfiguration</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>WebLLM model identifier for the chat. Default value: <code>Llama-3.2-3B-Instruct-q4f16_1-MLC</code>. Property: <code>${yupiik.minisite.llmModelId}</code>.</p>
- </div>
+<p>Embedding model + retrieval configuration for the RAG chat. When null the historical all-MiniLM-L6-v2 defaults apply (see io.yupiik.tools.minisite.MiniSiteConfiguration.LlmModelConfiguration ).</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>logo (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">llmModelId (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Logo url. Default value: <code>{{base}}/images/logo.svg</code>. Property: <code>${yupiik.minisite.logo}</code>.</p>
- </div>
+<p>WebLLM model identifier for the chat. Default value: <code>Llama-3.2-3B-Instruct-q4f16_1-MLC</code>. Property: <code>${yupiik.minisite.llmModelId}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>logoSideText (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">logo (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Text next to the logo text. Default value: <code>Docs</code>. Property: <code>${yupiik.minisite.logoSideText}</code>.</p>
- </div>
+<p>Logo url. Default value: <code>{{base}}/images/logo.svg</code>. Property: <code>${yupiik.minisite.logo}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>logoText (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">logoSideText (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Default logo text for default template. Property: <code>${yupiik.minisite.logoText}</code>.</p>
- </div>
+<p>Text next to the logo text. Default value: <code>Docs</code>. Property: <code>${yupiik.minisite.logoSideText}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>notIndexedPages (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">logoText (<code>String</code>)</dt>
     <dd>
-<p>List of pages to ignore in search.json when search is enabled, typically useful if you create an all in one page.</p>
+<p>Default logo text for default template. Property: <code>${yupiik.minisite.logoText}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>openBrowser (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">notIndexedPages (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p> Default value: <code>true</code>. Property: <code>${yupiik.minisite.openBrowser}</code>.</p>
- </div>
+<p>List of pages to ignore in search.json when search is enabled, typically useful if you create an all in one page. Each value can be a plain equality, a prefix: or a regex: pattern. A pattern whose value contains a slash (/) is matched against the target-relative location of the page (using / as separator), otherwise it is matched against the page file name only, e.g. regex:blog\p{Digit.html} for <code>blog1.html</code>, prefix:blog/ or blog/index.html for the <code>blog/index.html</code> page. Unless the -default marker is present, the built-in defaults (prefix:blog/page- and blog/index.html) are prepended to the configured values to keep the blog listing and pagination pages out of the index. Add -default to remove those defaults and rely on your own entries only.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>port (<code>int</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">openBrowser (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Which port to bind. Default value: <code>4200</code>. Property: <code>${yupiik.minisite.port}</code>.</p>
- </div>
+<p>Default value: <code>true</code>. Property: <code>${yupiik.minisite.openBrowser}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>preActions (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">port (<code>int</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Actions to execute before any rendering. Typically used to generate some content. Note that <code>maven-secret:</code> can be used in configuration values to lookup a server secret password from maven settings.xml.</p>
- </div>
+<p>Which port to bind. Default value: <code>4200</code>. Property: <code>${yupiik.minisite.port}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>preferYupiikAsciidoc (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">preActions (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should Yupiik asciidoctor-java be used instead of asciidoctorj (over jruby). While this is likely faster to bootstrap and render it is not as complete as asciidoctor as of today and requires to run at least on Java 17. Default value: <code>false</code>. Property: <code>${yupiik.minisite.preferYupiikAsciidoc}</code>.</p>
- </div>
+<p>Actions to execute before any rendering. Typically used to generate some content. Note that <code>maven-secret:</code> can be used in configuration values to lookup a server secret password from maven settings.xml.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>requires (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">preferYupiikAsciidoc (<code>boolean</code>)</dt>
+    <dd>
+<p>Should Yupiik asciidoctor-java be used instead of asciidoctorj (over jruby). While this is likely faster to bootstrap and render it is not as complete as asciidoctor as of today and requires to run at least on Java 17. Default value: <code>false</code>. Property: <code>${yupiik.minisite.preferYupiikAsciidoc}</code>.</p>
+</dd>
+    <dt class="hdlist1">renderingThreads (<code>int</code>)</dt>
+    <dd>
+<p>Number of threads used to render pages (and blog pages) concurrently. -1 uses virtual threads when available (otherwise the common pool), 0 renders sequentially, &gt; 0 uses a fixed thread pool of that size. Default value: <code>-1</code>. Property: <code>${yupiik.minisite.renderingThreads}</code>.</p>
+</dd>
+    <dt class="hdlist1">requires (<code>List</code>)</dt>
     <dd>
 <p>Warning: this must be a shared settings by all executions. Override defaults require - completely.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>reverseBlogOrder (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">reverseBlogOrder (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should page sorting be reversed (by published date). Default value: <code>true</code>. Property: <code>${yupiik.minisite.reverseBlogOrder}</code>.</p>
- </div>
+<p>Should page sorting be reversed (by published date). Default value: <code>true</code>. Property: <code>${yupiik.minisite.reverseBlogOrder}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>rssFeedFile (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">rssFeedFile (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>RSS feed location (relative to the output) if set. Property: <code>${yupiik.minisite.rssFeedFile}</code>.</p>
- </div>
+<p>RSS feed location (relative to the output) if set. Property: <code>${yupiik.minisite.rssFeedFile}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>searchIndexName (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">searchIndexName (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Generate search json. Default value: <code>search.json</code>. Property: <code>${yupiik.minisite.searchIndexName}</code>.</p>
- </div>
+<p>Generate search json. Default value: <code>search.json</code>. Property: <code>${yupiik.minisite.searchIndexName}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>siteBase (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">selfHostLlmAssets (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Default HTML page description. Default value: <code> <a href="http://localhost:4200" class="inline-code">http://localhost:4200</a>
-</code>. Property: <code>${yupiik.minisite.siteBase}</code>.</p>
- </div>
+<p>When LLM chat is enabled, serve the onnxruntime-web wasm files locally (self-host, closed network) instead of fetching them from the jsdelivr CDN. The plugin resolves the minisite-core artifact via Aether and extracts ort-wasm-simd-threaded.{wasm,mjs} into the site&rsquo;s static/wasm/ dir. Defaults to false (CDN). Default value: <code>false</code>. Property: <code>${yupiik.minisite.selfHostLlmAssets}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>skip (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">siteBase (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Skip mojo execution. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skip}</code>.</p>
- </div>
+<p>Default HTML page description. Default value: <code><a href="http://localhost:4200" class="inline-code">http://localhost:4200</a></code>. Property: <code>${yupiik.minisite.siteBase}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>skipIndexTitleDocumentationText (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">skip (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should Documentation title suffix be skipped. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skipIndexTitleDocumentationText}</code>.</p>
- </div>
+<p>Skip mojo execution. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skip}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>skipRendering (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">skipIndexTitleDocumentationText (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Skip site rendering. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skipRendering}</code>.</p>
- </div>
+<p>Should Documentation title suffix be skipped. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skipIndexTitleDocumentationText}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>source (<code>java.io.File</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">skipRendering (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Where to read content (layout root) from. Default value: <code>${project.basedir}/src/main/minisite</code>. Property: <code>${yupiik.minisite.source}</code>.</p>
- </div>
+<p>Skip site rendering. Default value: <code>false</code>. Property: <code>${yupiik.minisite.skipRendering}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>target (<code>java.io.File</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">source (<code>java.io.File</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Where to generate the site. Default value: <code>${project.build.directory}/${project.build.finalName}</code>. Property: <code>${yupiik.minisite.target}</code>.</p>
- </div>
+<p>Where to read content (layout root) from. Default value: <code>${project.basedir}/src/main/minisite</code>. Property: <code>${yupiik.minisite.source}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>templateAddLeftMenu (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">target (<code>java.io.File</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Should left menu (global navigation) be added from index links. Default value: <code>true</code>. Property: <code>${yupiik.minisite.addLeftMenu}</code>.</p>
- </div>
+<p>Where to generate the site. Default value: <code>${project.build.directory}/${project.build.finalName}</code>. Property: <code>${yupiik.minisite.target}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>templateDirs (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">templateAddLeftMenu (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Template directory if set. Property: <code>${yupiik.slides.templateDirs}</code>.</p>
- </div>
+<p>Should left menu (global navigation) be added from index links. Default value: <code>true</code>. Property: <code>${yupiik.minisite.addLeftMenu}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>templateExtensionPoints (<code>Map</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">templateDirs (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Custom default theme extension points. An extension point is a placeholder in a template surrounded by 3 braces: {{{xyz}} }. Property: <code>${yupiik.minisite.templateExtensionPoints}</code>.</p>
- </div>
+<p>Template directory if set. Property: <code>${yupiik.slides.templateDirs}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>templatePrefixes (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">templateExtensionPoints (<code>Map</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Template file name added before the content. Default value: <code>header.hb,menu.hb</code>. Property: <code></code>.</p>
- </div>
+<p>Custom default theme extension points. An extension point is a placeholder in a template surrounded by 3 braces: {{{xyz}} }. Property: <code>${yupiik.minisite.templateExtensionPoints}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>templateSuffixes (<code>List</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">templatePrefixes (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Template file name added after the content. Default value: <code>footer-top.hb,footer-end.hb</code>. Property: <code></code>.</p>
- </div>
+<p>Template file name added before the content. Default value: <code>header.hb,menu.hb</code>. Property: ``.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>title (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">templateSuffixes (<code>List</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Default HTML page title. Property: <code>${yupiik.minisite.title}</code>.</p>
- </div>
+<p>Template file name added after the content. Default value: <code>footer-top.hb,footer-end.hb</code>. Property: ``.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>useDefaultAssets (<code>boolean</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">title (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Use default assets. Default value: <code>true</code>. Property: <code>${yupiik.minisite.useDefaultAssets}</code>.</p>
- </div>
+<p>Default HTML page title. Property: <code>${yupiik.minisite.title}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>usePluginAsParentClassLoader (<code>String</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">useDefaultAssets (<code>boolean</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>A boolean or auto (= if asciidoctorExtensions is not empty it behaves as true) to use the plugin classloader as parent for preaction and asciidoctor extension or not. Default value: <code>auto</code>. Property: <code>${yupiik.minisite.usePluginAsParentClassLoader}</code>.</p>
- </div>
+<p>Use default assets. Default value: <code>true</code>. Property: <code>${yupiik.minisite.useDefaultAssets}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>watchDelay (<code>int</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">usePluginAsParentClassLoader (<code>String</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>How long to wait to check if render must be re-done in watch mode (in ms). Default value: <code>150</code>. Property: <code>${yupiik.slides.watchDelay}</code>.</p>
- </div>
+<p>A boolean or auto (= if asciidoctorExtensions is not empty it behaves as true) to use the plugin classloader as parent for preaction and asciidoctor extension or not. Default value: <code>auto</code>. Property: <code>${yupiik.minisite.usePluginAsParentClassLoader}</code>.</p>
 </dd>
-  </dl>
- </div>
- <div class="dlist">
-  <dl>
-    <dt class="hdlist1"> <div class="paragraph">
- <p>workDir (<code>java.io.File</code>)</p>
- </div>
-</dt>
+    <dt class="hdlist1">watchDelay (<code>int</code>)</dt>
     <dd>
- <div class="paragraph">
- <p>Where to extract files needed for the rendering. Default value: <code>${project.build.directory}/yupiik-workdir</code>. Property: <code>${yupiik.workDir}</code>.</p>
- </div>
+<p>How long to wait to check if render must be re-done in watch mode (in ms). Default value: <code>150</code>. Property: <code>${yupiik.slides.watchDelay}</code>.</p>
+</dd>
+    <dt class="hdlist1">workDir (<code>java.io.File</code>)</dt>
+    <dd>
+<p>Where to extract files needed for the rendering. Default value: <code>${project.build.directory}/yupiik-workdir</code>. Property: <code>${yupiik.workDir}</code>.</p>
 </dd>
   </dl>
  </div>
@@ -949,30 +450,34 @@ To bind this goal in the build you can use:
 </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/highlight.min.js" integrity="sha512-d00ajEME7cZhepRqSIVsQVGDJBdZlfHyQLNC6tZXYKTG7iwcF8nhlFuppanz8hYgXr8VvlfKh4gLC25ud3c90A==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/bash.min.js" integrity="sha512-Hg0ufGEvn0AuzKMU0psJ1iH238iUN6THh7EI0CfA0n1sd3yu6PYet4SaDMpgzN9L1yQHxfB3yc5ezw3PwolIfA==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/json.min.js" integrity="sha512-37sW1XqaJmseHAGNg4N4Y01u6g2do6LZL8tsziiL5CMXGy04Th65OXROw2jeDeXLo5+4Fsx7pmhEJJw77htBFg==" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.7.1/languages/dockerfile.min.js" integrity="sha512-eRNl3ty7GOJPBN53nxLgtSSj2rkYj5/W0Vg0MFQBw8xAoILeT6byOogENHHCRRvHil4pKQ/HbgeJ5DOwQK3SJA==" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/highlight.min.js" integrity="sha384-pZ4gLQJIEk/VKnGk59xUSQK8Ne/erZQR9cpnPXPLB9iN1tXsVkRVfHYGdFYrSkv1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/bash.min.js" integrity="sha384-efs9Q+5nnPiBO0WMrHtZ2b4ZbGnY0xWwGyXD6wEdpsx5FloMqm1cIVIKG1Bdvg40" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/json.min.js" integrity="sha384-NnOc9XV+udt/++RdhhzykFpOtc2D05945J+tYJKxgDKzBhgT/v7WDgIYAfP5LaSa" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.2/languages/dockerfile.min.js" integrity="sha384-0zNCDFuDropscQQX105Gh/3QcoGRmz/FNUFCljVEETiDYRYMhSEyRydgyjQTlgds" crossorigin="anonymous"></script>
     <script>if (!(window.minisite || {}).skipHighlightJs) {
-        hljs.highlightAll();
+        document.querySelectorAll('.page-content-body pre code').forEach(function (codeBlock) {
+            hljs.highlightElement(codeBlock);
+        });
         function addCopyButtons(clipboard) {
-          document.querySelectorAll('pre > code').forEach(function (codeBlock) {
-          var button = document.createElement('button');
-          button.className = 'copy-code-button';
-          button.type = 'button';
-          button.innerText = 'Copy';
-          button.addEventListener('click', function () {
-           clipboard.writeText(codeBlock.innerText).then(function () {
-           button.blur();
-           button.innerText = 'Copied!';
-           setTimeout(function () { button.innerText = 'Copy'; }, 2000); }, function (error) { button.innerText = 'Error'; });
+          document.querySelectorAll('.page-content-body pre').forEach(function (codeBlock) {
+            var button = document.createElement('button');
+            button.className = 'copy-code-button';
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Copy code to clipboard');
+            button.innerHTML = '<svg class="copy-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 5.5v-1A2 2 0 0 0 8.5 2.5h-5A2 2 0 0 0 1.5 4.5v5a2 2 0 0 0 2 2h1"></path></svg>' +
+                '<svg class="copy-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>';
+            button.addEventListener('click', function () {
+              clipboard.writeText(codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText).then(function () {
+                button.classList.add('is-copied');
+                button.blur();
+                setTimeout(function () { button.classList.remove('is-copied'); }, 2000);
+              }, function () {
+                button.classList.add('is-copied');
+                button.querySelector('.copy-check').style.stroke = 'var(--brand-purple)';
+              });
+            });
+            codeBlock.appendChild(button);
           });
-          var pre = codeBlock.parentNode;
-          if (pre.parentNode.classList.contains('highlight')) {
-          var highlight = pre.parentNode; highlight.parentNode.insertBefore(button, highlight);
-          } else { pre.parentNode.insertBefore(button, pre); }
-         });
         }
         if (navigator && navigator.clipboard) {
          addCopyButtons(navigator.clipboard);
@@ -985,7 +490,7 @@ To bind this goal in the build you can use:
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.1-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
@@ -996,8 +501,14 @@ To bind this goal in the build you can use:
         var root = document.documentElement;
         var toggle = document.getElementById('theme-toggle');
         if (toggle) {
+            function currentDark() {
+                var stored = root.getAttribute('data-theme');
+                if (stored === 'light' || stored === 'dark') return stored === 'dark';
+                // no explicit attribute yet: follow the OS preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
             toggle.addEventListener('click', function () {
-                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                var next = currentDark() ? 'light' : 'dark';
                 root.setAttribute('data-theme', next);
                 try { localStorage.setItem('yupiik-theme', next); } catch (e) {}
             });
