@@ -151,6 +151,12 @@ public class Parser {
         return parseBody(reader, resolver, AttributeEnvironment.copyOf(Map.of()));
     }
 
+    /**
+     * @deprecated kept for compatibility: {@link #parse(Path, List, ParserContext)} still calls this method to parse the
+     * body, so an existing override keeps working. Parse a document with {@code parse}, or a body with
+     * {@link #parseBody(String, ParserContext)}, and give the default attributes to {@link #Parser(Map)}.
+     */
+    @Deprecated
     public Body parseBody(final Reader reader, final ContentResolver resolver, final Map<String, String> attributes) {
         final var environment = AttributeEnvironment.track(attributes);
         final var source = includeParser.sourceReader(reader, resolver, ROOT_INCLUDE, environment, null);
