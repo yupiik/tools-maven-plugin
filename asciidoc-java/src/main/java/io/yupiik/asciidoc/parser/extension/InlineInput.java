@@ -17,6 +17,7 @@ package io.yupiik.asciidoc.parser.extension;
 
 import io.yupiik.asciidoc.parser.Parser.SyntaxProfile;
 import io.yupiik.asciidoc.parser.substitution.InlineSource;
+import java.util.function.Supplier;
 
 /**
  * Immutable bounded lexical input. No reader, resolver, recursion or writable attribute
@@ -27,13 +28,13 @@ public final class InlineInput {
     private final InlineSource origins;
     private final int from;
     private final int to;
-    private final AttributeSnapshot attributes;
+    private final Supplier<AttributeSnapshot> attributes;
     private final InlineStage stage;
     private final SyntaxProfile profile;
 
     InlineInput(
             final String text, final InlineSource origins, final int from, final int to,
-            final AttributeSnapshot attributes,
+            final Supplier<AttributeSnapshot> attributes,
             final InlineStage stage,
             final boolean broad) {
         this.text = new TextView(text, from, to);
@@ -65,7 +66,7 @@ public final class InlineInput {
     }
 
     public AttributeSnapshot attributes() {
-        return attributes;
+        return attributes.get();
     }
 
     public InlineStage stage() {

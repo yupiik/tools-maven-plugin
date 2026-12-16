@@ -30,10 +30,10 @@ import io.yupiik.asciidoc.model.Link;
 import io.yupiik.asciidoc.model.Anchor;
 import io.yupiik.asciidoc.model.Attribute;
 import io.yupiik.asciidoc.model.LineBreak;
+import io.yupiik.asciidoc.parser.attribute.AttributeEnvironment;
 import io.yupiik.asciidoc.parser.engine.BlockEngine;
 import io.yupiik.asciidoc.parser.engine.ParsingContext;
 import io.yupiik.asciidoc.parser.engine.ParsingOptions;
-import io.yupiik.asciidoc.parser.engine.SourceSupport;
 import io.yupiik.asciidoc.parser.substitution.InlineSource;
 import io.yupiik.asciidoc.parser.substitution.InlineSubstitutionPlan.Family;
 import java.util.ArrayList;
@@ -137,13 +137,6 @@ public final class ParserRegistry {
         this.inlines = List.copyOf(inlines);
     }
 
-    private Map<String, String> effective(final Map<String, String> attributes) {
-        final var result =
-                io.yupiik.asciidoc.parser.attribute.AttributeEnvironment.copyOf(defaults);
-        io.yupiik.asciidoc.parser.attribute.AttributeEnvironment.commit(result, attributes);
-        return result;
-    }
-
     public ParserRegistry lexicalOnly() {
         return new ParserRegistry(defaults, List.of(), inlines);
     }
@@ -162,15 +155,16 @@ public final class ParserRegistry {
             final String raw,
             final Map<String, String> options,
             final Precedence order) {
-        if (blocks.stream().noneMatch(registration -> registration.order() == order)) {
-            return null;
-        }
         final var reader = context.reader();
-        final int offset = reader.getLineOffset() - 1;
-        final var input = blockInput(context, raw, options);
+        int offset = 0;
+        BlockInput input = null;
         for (final var registration : blocks) {
             if (registration.order() != order) {
                 continue;
+            }
+            if (input == null) {
+                offset = reader.getLineOffset() - 1;
+                input = blockInput(context, raw, options);
             }
             final var attempt =
                     Objects.requireNonNull(
@@ -212,7 +206,7 @@ public final class ParserRegistry {
                 new BlockInput(
                         source,
                         raw,
-                        AttributeSnapshot.of(effective(context.attributes())),
+                        AttributeEnvironment.extensionSnapshot(context.attributes(), defaults),
                         immutableOptions,
                         context.broad(),
                         context.listItem());
@@ -241,15 +235,14 @@ public final class ParserRegistry {
             final Family family,
             final Precedence order) {
         final var stage = InlineStage.valueOf(family.name());
-        final var input =
-                new InlineInput(
-                        text, origins, from, to,
-                        AttributeSnapshot.of(effective(context.attributes())),
-                        stage,
-                        context.broad());
+        InlineInput input = null;
         for (final var registration : inlines) {
             if (registration.stage() != stage || registration.order() != order) {
                 continue;
+            }
+            if (input == null) {
+                input = new InlineInput(text, origins, from, to,
+                        AttributeEnvironment.extensionSnapshot(context.attributes(), defaults), stage, context.broad());
             }
             final var attempt =
                     Objects.requireNonNull(
