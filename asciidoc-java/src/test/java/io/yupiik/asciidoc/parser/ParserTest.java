@@ -2833,13 +2833,24 @@ class ParserTest {
                 List.of(new Text(List.of(), "a j include::c.adoc[]", Map.of()), new Text(List.of(), "j include::c.adoc[]", Map.of())),
                 new Parser(Map.of("include-extension-adoc-maxdepth", "-1", "include-extension-maxdepth", "1"))
                         .parseBody(new Reader(List.of("include::a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
-        // set in the document, the attribute applies from there: the include line before it is read, the one after it is not
+        // set in the body, the attribute does not change the policy of the document
         assertEquals(
-                List.of(new Text(List.of(), "j c", Map.of()), new Text(List.of(), "j include::c.adoc[]", Map.of())),
+                List.of(new Text(List.of(), "j c", Map.of()), new Text(List.of(), "j c", Map.of())),
                 new Parser().parseBody(new Reader(List.of(
                         "include::s.java[]", "", ":include-extension-java-maxdepth: 1", "", "include::s.java[]")), ContentResolver.of(work)).children());
         assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-maxdepth", "one")));
         assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-java-maxdepth", "one")));
+    }
+
+    private static List<Element> parseDocument(final Parser parser, final List<String> lines, final Path work) {
+        try {
+            return parser.parse(lines, new Parser.ParserContext(ContentResolver.of(work))).body().children();
+        } catch (final IllegalStateException ise) { // the parser adds the line of the failure
+            if (ise.getCause() instanceof RuntimeException re) {
+                throw re;
+            }
+            throw ise;
+        }
     }
 
     @Test
@@ -2850,14 +2861,15 @@ class ParserTest {
         final var shown = List.of("[source,asciidoc]", "----", "include::sample.adoctxt[]", "----");
         final var sample = "= Sample\ninclude::{examples}/Missing.java[tag=x]\n";
         final var code = new Code(sample, Map.of("language", "asciidoc"), false, List.of());
-        final Function<List<String>, List<Element>> parse = lines -> new Parser().parseBody(new Reader(lines), ContentResolver.of(work)).children();
+        // the attributes at the start of the lines are the header of the document, which is where the policy is read
+        final Function<List<String>, List<Element>> parse = lines -> parseDocument(new Parser(), lines, work);
         final BiFunction<Map<String, String>, List<String>, List<Element>> parseWith = (attributes, lines) ->
-                new Parser(attributes).parseBody(new Reader(lines), ContentResolver.of(work)).children();
+                parseDocument(new Parser(attributes), lines, work);
 
         // without the attribute the include line of the sample is read, and fails
         assertEquals("Missing include: '{examples}/Missing.java'", assertThrows(IllegalArgumentException.class, () -> parse.apply(shown)).getMessage());
 
-        // set in the document, as the attributes file of a guide does, the attribute is enough: no constructor attribute
+        // set in the header of the document, as the attributes file of a guide does, the attribute is enough: no constructor attribute
         assertEquals(List.of(code), parse.apply(Stream.concat(Stream.of(":include-extension-adoctxt-maxdepth: 1", ""), shown.stream()).toList()));
         // the common one too
         assertEquals(List.of(code), parse.apply(Stream.concat(Stream.of(":include-extension-maxdepth: 1", ""), shown.stream()).toList()));
@@ -2944,18 +2956,20 @@ class ParserTest {
     void includeExtensionsFromTheDocument(@TempDir final Path work) throws IOException {
         Files.writeString(work.resolve("a.adoc"), "a\n\ninclude::s.java[]\n");
         Files.writeString(work.resolve("s.java"), "j\n");
-        final Function<List<String>, List<Element>> parse = lines -> new Parser().parseBody(new Reader(lines), ContentResolver.of(work)).children();
+        // the attributes at the start of the lines are the header of the document, which is where the policy is read
+        final Function<List<String>, List<Element>> parse = lines -> parseDocument(new Parser(), lines, work);
         final BiFunction<Map<String, String>, List<String>, List<Element>> parseWith = (attributes, lines) ->
-                new Parser(attributes).parseBody(new Reader(lines), ContentResolver.of(work)).children();
+                parseDocument(new Parser(attributes), lines, work);
         final var java = List.of("include::s.java[]");
 
-        // set in the document, only the include lines of the listed extensions are read, from the line of the attribute on
+        // set in the header of the document, only the include lines of the listed extensions are read
         assertEquals(List.of(new Text(List.of(), "j", Map.of())), parse.apply(java));
         assertEquals(List.of(new Text(List.of(), "include::s.java[]", Map.of())),
                 parse.apply(Stream.concat(Stream.of(":include-extensions: adoc", ""), java.stream()).toList()));
-        assertEquals(List.of(new Text(List.of(), "j", Map.of()), new Text(List.of(), "include::s.java[]", Map.of())),
-                parse.apply(List.of("include::s.java[]", "", ":include-extensions: adoc", "", "include::s.java[]")));
-        // the list can say java, and the include lines of an included file follow it
+        // set in the body, it does not change the policy of the document
+        assertEquals(List.of(new Text(List.of(), "j", Map.of()), new Text(List.of(), "j", Map.of())),
+                parse.apply(List.of("= Title", "", "include::s.java[]", "", ":include-extensions: adoc", "", "include::s.java[]")));
+        // the include lines of an included file follow it
         assertEquals(List.of(new Text(List.of(), "a include::s.java[]", Map.of())),
                 parse.apply(List.of(":include-extensions: adoc", "", "include::a.adoc[]")));
 

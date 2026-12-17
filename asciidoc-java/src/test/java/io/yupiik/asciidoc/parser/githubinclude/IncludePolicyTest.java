@@ -25,6 +25,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,22 +35,29 @@ class IncludePolicyTest {
     private static final String SPECIFIC = "include-extension-java-maxdepth";
 
     @Test
-    void depthPolicyUsesDocumentSpecificThenConstructorSpecificThenDocumentCommonThenConstructorCommon() {
+    void depthPolicyUsesHeaderSpecificThenConstructorSpecificThenHeaderCommonThenConstructorCommon() {
         final var policy = new IncludeConfiguration(Map.of(SPECIFIC, "2", COMMON, "4"));
         final var document = new HashMap<>(Map.of(SPECIFIC, "-1", COMMON, "3"));
-        assertEquals(new IncludeState(2, true), policy.next(new IncludeState(1, true), "sample.java", document));
-        assertEquals(new IncludeState(3, false), policy.next(new IncludeState(2, true), "sample.adoc", document));
-        assertEquals(new IncludeState(2, true), policy.next(new IncludeState(1, true), "sample.adoc", document));
+        assertEquals(new IncludeState(2, true), policy.overriding(document).next(new IncludeState(1, true), "sample.java"));
+        assertEquals(new IncludeState(3, false), policy.overriding(document).next(new IncludeState(2, true), "sample.adoc"));
+        assertEquals(new IncludeState(2, true), policy.overriding(document).next(new IncludeState(1, true), "sample.adoc"));
         // the constructor value of the extension comes before the common value of the document
-        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", Map.of(COMMON, "-1")));
+        assertEquals(new IncludeState(2, false), policy.overriding(Map.of(COMMON, "-1")).next(new IncludeState(1, true), "sample.java"));
         // a blank value of the document is no attribute
-        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", Map.of(SPECIFIC, " ")));
+        assertEquals(new IncludeState(2, false), policy.overriding(Map.of(SPECIFIC, " ")).next(new IncludeState(1, true), "sample.java"));
         document.clear();
-        assertEquals(new IncludeState(2, false), policy.next(new IncludeState(1, true), "sample.java", document));
+        assertEquals(new IncludeState(2, false), policy.overriding(document).next(new IncludeState(1, true), "sample.java"));
         final var defaults = new IncludeConfiguration(Map.of());
         assertEquals(new IncludeState(63, true), defaults.next(new IncludeState(62, true), "a.adoc"));
         assertEquals(new IncludeState(64, false), defaults.next(new IncludeState(63, true), "a.adoc"));
-        assertEquals(new IncludeState(101, true), defaults.next(new IncludeState(100, true), "a.adoc", Map.of(COMMON, "0")));
+        assertEquals(new IncludeState(101, true), defaults.overriding(Map.of(COMMON, "0")).next(new IncludeState(100, true), "a.adoc"));
+    }
+
+    @Test
+    void headerWithoutIncludeAttributeKeepsTheConstructorPolicy() {
+        final var policy = new IncludeConfiguration(Map.of(SPECIFIC, "2"));
+        assertSame(policy, policy.overriding(Map.of()));
+        assertSame(policy, policy.overriding(Map.of("title", "x", "include-extension", "y", "other-maxdepth", "1")));
     }
 
     @Test
@@ -75,7 +83,7 @@ class IncludePolicyTest {
                 final var error = assertThrows(NumberFormatException.class, () -> new IncludeConfiguration(Map.of(key, value)));
                 assertTrue(error.getMessage().contains(key));
                 final var documentError = assertThrows(NumberFormatException.class,
-                        () -> new IncludeConfiguration(Map.of()).next(ROOT, "a.java", Map.of(key, value)));
+                        () -> new IncludeConfiguration(Map.of()).overriding(Map.of(key, value)));
                 assertTrue(documentError.getMessage().contains(key));
             }
         }
@@ -88,19 +96,19 @@ class IncludePolicyTest {
         attributes.put("include-extensions", "java"); // the constructor attributes are read once
         final var document = new HashMap<String, String>();
         document.put("include-extensions", "java");
-        assertTrue(policy.isIncludeExtension("src/Example.java", document));
-        assertFalse(policy.isIncludeExtension("README", document));
-        assertFalse(policy.isIncludeExtension("src/Example.adoc", document));
+        assertTrue(policy.overriding(document).isIncludeExtension("src/Example.java"));
+        assertFalse(policy.overriding(document).isIncludeExtension("README"));
+        assertFalse(policy.overriding(document).isIncludeExtension("src/Example.adoc"));
         // blank, empty and wildcard values are every extension, as in the constructor
         for (final var override : List.of("", " ", ", ,", "*", "adoc,*,java")) {
             document.put("include-extensions", override);
-            assertTrue(policy.isIncludeExtension("src/Example.java", document), override);
-            assertTrue(policy.isIncludeExtension("README", document), override);
-            assertTrue(policy.isIncludeExtension("src/Example.adoc", document), override);
+            assertTrue(policy.overriding(document).isIncludeExtension("src/Example.java"), override);
+            assertTrue(policy.overriding(document).isIncludeExtension("README"), override);
+            assertTrue(policy.overriding(document).isIncludeExtension("src/Example.adoc"), override);
         }
         document.clear();
-        assertFalse(policy.isIncludeExtension("src/Example.java", document));
-        assertTrue(policy.isIncludeExtension("src/Example.adoc", document));
+        assertFalse(policy.overriding(document).isIncludeExtension("src/Example.java"));
+        assertTrue(policy.overriding(document).isIncludeExtension("src/Example.adoc"));
         for (final var all : List.of("", " ", ", ,", "*", "adoc,*,java")) {
             final var unrestricted = new IncludeConfiguration(Map.of("include-extensions", all));
             assertTrue(unrestricted.isIncludeExtension("src/Example.java"));
