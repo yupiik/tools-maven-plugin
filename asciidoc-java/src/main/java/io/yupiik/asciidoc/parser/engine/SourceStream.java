@@ -86,6 +86,8 @@ public final class SourceStream {
         final var containers = new ArrayDeque<String>();
         boolean firstContent = true;
         boolean inHeader = false;
+        // the include policy of the document, resolved once when its header is committed
+        var documentState = state;
         int headerOffset = -1;
         String headerName = null;
         String headerValue = null;
@@ -182,7 +184,7 @@ public final class SourceStream {
             }
             if (!inComment) {
                 if (line.startsWith("include::")) {
-                    final var included = includes.sourceInclude(reader, frame.state(), line, known, resolver);
+                    final var included = includes.sourceInclude(reader, documentState == state ? frame.state() : frame.state().with(documentState.configuration()), line, known, resolver);
                     if (included != null) {
                         frames.push(new Frame(included.reader(), included.state(), frame.group() == 0 ? ++group : frame.group()));
                         continue;
@@ -226,6 +228,7 @@ public final class SourceStream {
                     final var committed = header.apply(prefix);
                     headerOffset = prefix.getLineOffset();
                     known = AttributeEnvironment.copyOf(committed);
+                    documentState = includes.documentState(state, committed);
                 }
             }
             if (rawParagraph) {

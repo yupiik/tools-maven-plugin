@@ -21,13 +21,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Constructor-only include policy of the parser:
+ * The include policy of the parser, read from the attributes given to its constructor:
  * {@code include-extensions}, {@code include-extension-maxdepth} and {@code include-extension-<extension>-maxdepth}.
- * Document attributes cannot change this policy. An empty extension list means all extensions;
- * a blank depth is absent, the default maximum depth is 64, a depth below one is unlimited,
- * and an invalid constructor depth fails with its key.
+ * A document can override them in its header, see {@link #overriding(Map)}; the policy is then resolved once for the document,
+ * not at each include line.
+ * An empty extension list means all extensions; a blank depth is absent, the default maximum depth is 64,
+ * a depth below one is unlimited, and an invalid depth fails with its key.
  */
 public class IncludeConfiguration {
+    private static final String EXTENSIONS = "include-extensions";
+    private static final String MAX_DEPTH = "include-extension-maxdepth";
     private static final String MAX_DEPTH_PREFIX = "include-extension-";
     private static final String MAX_DEPTH_SUFFIX = "-maxdepth";
 
@@ -44,27 +47,67 @@ public class IncludeConfiguration {
         // without extension); every include line is read when it is not set, holds no extension or holds `*`
         // no list and no map is allocated when no include attribute is set, since a renderer creates a parser for each
         // nested renderer
-        this.extensions = extensions(attributes.get("include-extensions"));
-        this.allExtensions = extensions.isEmpty();
+        this(extensions(attributes.get(EXTENSIONS)), maxDepths(attributes, Map.of()), commonDepth(attributes, 64));
+    }
 
-        // include-extension-java-maxdepth for `App.java`; a blank value is no attribute
-        Map<String, Integer> depths = Map.of();
+    private IncludeConfiguration(final List<String> extensions, final Map<String, Integer> maxDepths, final int maxDepth) {
+        this.extensions = extensions;
+        this.allExtensions = extensions.isEmpty();
+        this.maxDepths = maxDepths;
+        this.maxDepth = maxDepth;
+    }
+
+    /**
+     * Resolves the policy of a document: the include attributes of its header come before the ones of the constructor,
+     * as {@code callout-mismatch} does. This is computed once for a document, from its header attributes, and an attribute
+     * set later in the body does not change it.
+     * <ul>
+     *     <li>{@code include-extensions}: the one of the document, so it can list other extensions, or all of them with {@code *}.</li>
+     *     <li>depth: the one of the extension of the document, else the one of the extension of the constructor, else
+     *     {@code include-extension-maxdepth} of the document, else the one of the constructor.</li>
+     * </ul>
+     *
+     * @param documentAttributes the attributes of the header of the document.
+     * @return this when the document sets no include attribute (the check does not allocate), else the policy of the document.
+     */
+    public IncludeConfiguration overriding(final Map<String, String> documentAttributes) {
+        if (documentAttributes.isEmpty()) {
+            return this;
+        }
+        boolean overridden = false;
+        for (final var key : documentAttributes.keySet()) {
+            if (key.startsWith(MAX_DEPTH_PREFIX) || key.equals(EXTENSIONS)) { // include-extension-* or include-extensions
+                overridden = true;
+                break;
+            }
+        }
+        if (!overridden) {
+            return this;
+        }
+        final var list = documentAttributes.get(EXTENSIONS);
+        return new IncludeConfiguration(
+                list == null ? extensions : extensions(list),
+                maxDepths(documentAttributes, maxDepths),
+                commonDepth(documentAttributes, maxDepth));
+    }
+
+    // include-extension-java-maxdepth for `App.java`; a blank value is no attribute
+    private static Map<String, Integer> maxDepths(final Map<String, String> attributes, final Map<String, Integer> defaults) {
+        Map<String, Integer> depths = defaults;
         for (final var attribute : attributes.entrySet()) {
             final var key = attribute.getKey();
             if (key.length() > MAX_DEPTH_PREFIX.length() + MAX_DEPTH_SUFFIX.length() &&
                     key.startsWith(MAX_DEPTH_PREFIX) && key.endsWith(MAX_DEPTH_SUFFIX)) {
                 final var value = depth(key, attribute.getValue());
                 if (value != null) {
-                    if (depths.isEmpty()) {
-                        depths = new HashMap<>();
+                    if (depths == defaults) {
+                        depths = new HashMap<>(defaults);
                     }
                     depths.put(key.substring(MAX_DEPTH_PREFIX.length(), key.length() - MAX_DEPTH_SUFFIX.length()), value);
                 }
             }
         }
-        this.maxDepths = depths;
-        final var common = depth("include-extension-maxdepth", attributes.get("include-extension-maxdepth"));
-        this.maxDepth = common == null ? 64 : common;
+        return depths;
     }
 
     private static List<String> extensions(final String list) {
@@ -81,11 +124,6 @@ public class IncludeConfiguration {
             }
         }
         return wildcard ? List.of() : parsed;
-    }
-
-    /** Compatibility overload; document attributes never alter the constructor policy. */
-    public boolean isIncludeExtension(final String target, final Map<String, String> documentAttributes) {
-        return isIncludeExtension(target);
     }
 
     /**
@@ -110,25 +148,24 @@ public class IncludeConfiguration {
 
     /**
      * The state of the file an include line brings: one level deeper than the file of the line, and its own include
-     * lines are read up to the constructor max depth of its own extension, else of include-extension-maxdepth,
-     * with a limit of 64 by default. A constructor value under 1 explicitly disables the limit.
+     * lines are read up to the max depth of its own extension, else of include-extension-maxdepth,
+     * with a limit of 64 by default. A value under 1 explicitly disables the limit.
+     * The state keeps the policy of the document, if any.
      *
      * @param parent the state of the file that holds the include line.
      * @param target the target of the include line.
      * @return the state of the included file.
      */
     public IncludeState next(final IncludeState parent, final String target) {
-        final var limit = maxDepths.getOrDefault(extension(target), maxDepth);
+        final var specific = maxDepths.isEmpty() ? null : maxDepths.get(extension(target));
+        final int limit = specific == null ? maxDepth : specific;
         final int depth = Math.incrementExact(parent.depth());
-        return new IncludeState(depth, limit < 1 || depth < limit);
+        return new IncludeState(depth, limit < 1 || depth < limit, parent.configuration());
     }
 
-    /**
-     * Compatibility overload; document attributes never alter the constructor policy.
-     * The target itself is still included at the limit, but its own directives stay literal.
-     */
-    public IncludeState next(final IncludeState parent, final String target, final Map<String, String> documentAttributes) {
-        return next(parent, target);
+    private static int commonDepth(final Map<String, String> attributes, final int defaultValue) {
+        final var common = depth(MAX_DEPTH, attributes.get(MAX_DEPTH));
+        return common == null ? defaultValue : common;
     }
 
     private static Integer depth(final String key, final String value) {

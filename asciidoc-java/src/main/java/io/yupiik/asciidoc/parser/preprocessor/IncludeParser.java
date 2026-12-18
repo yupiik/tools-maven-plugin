@@ -21,7 +21,6 @@ import io.yupiik.asciidoc.model.Text;
 import io.yupiik.asciidoc.parser.block.OptionsParser;
 import io.yupiik.asciidoc.parser.engine.ParsingContext;
 import io.yupiik.asciidoc.parser.engine.SourceStream;
-import io.yupiik.asciidoc.parser.engine.SourceSupport;
 import io.yupiik.asciidoc.parser.internal.IncludeConfiguration;
 import io.yupiik.asciidoc.parser.internal.IncludeState;
 import io.yupiik.asciidoc.parser.internal.ParserSibling;
@@ -82,6 +81,16 @@ public final class IncludeParser {
         this.sourceStream = new SourceStream(scanner, sibling, conditionals, globals, warning);
     }
 
+    /**
+     * @param state            the state of a root document.
+     * @param headerAttributes the attributes of the header of the document.
+     * @return the state with the include policy of the document, computed once, or the state itself when the header does not override it.
+     */
+    public IncludeState documentState(final IncludeState state, final Map<String, String> headerAttributes) {
+        final var policy = includes.overriding(headerAttributes);
+        return policy == includes ? state : state.with(policy);
+    }
+
     public Reader sourceReader(final Reader reader, final ContentResolver resolver, final IncludeState state,
                                 final Map<String, String> attributes, final Function<Reader, Map<String, String>> header) {
         if (reader instanceof SourceStream.SourceReader) {
@@ -98,12 +107,13 @@ public final class IncludeParser {
             final Map<String, String> known,
             final ContentResolver resolver) {
                     final var macro = includeDirective(line, includeState, known);
-                    if (macro == null || !includes.isIncludeExtension(macro.label())) {
+                    final var policy = includeState.configuration(includes);
+                    if (macro == null || !policy.isIncludeExtension(macro.label())) {
                         return null;
                     }
                     final var resolved = resolveInclude(parent.getFile(), macro, resolver, known);
                     return new SourceStream.Included(resolved == null ? subReader(parent, parent.getFile(), List.of()) :
-                            subReader(parent, resolved.path(), resolved.content()), includes.next(includeState, macro.label()));
+                            subReader(parent, resolved.path(), resolved.content()), policy.next(includeState, macro.label()));
     }
 
     public List<Element> handleIncludes(final Path enclosingDocument,
@@ -127,7 +137,7 @@ public final class IncludeParser {
             final var include = escaped || content.startsWith("include::", from) ?
                     includeDirective(content.substring(escaped ? from + 1 : from, lineEnd), includeState, currentAttributes) :
                     null;
-            if (include == null || (!escaped && !includes.isIncludeExtension(include.label()))) {
+            if (include == null || (!escaped && !includeState.configuration(includes).isIncludeExtension(include.label()))) {
                 literal.append(content, from, next);
             } else if (escaped) { // documenting the directive: asciidoctor drops the backslash
                 literal.append(content, from + 1, next);
@@ -211,7 +221,7 @@ public final class IncludeParser {
             return List.of();
         }
         final var content = resolved.content();
-        final var next = includes.next(includeState, macro.label());
+        final var next = includeState.configuration(includes).next(includeState, macro.label());
         if (parse) {
             final boolean inListItem = isListItemReader(parent);
             final var included = inListItem ? listItemReader(parent, resolved.path(), content) :
