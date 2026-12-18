@@ -52,9 +52,18 @@
           <editable>true</editable>
           <description>Some param.</description>
         </parameter>
+        <parameter>
+          <name>outputDirectory</name>
+          <alias>output</alias>
+          <type>java.lang.String</type>
+          <required>false</required>
+          <editable>true</editable>
+          <description>Where to write the result.</description>
+        </parameter>
       </parameters>
       <configuration>
         <dummy implementation="boolean" default-value="false">${super.dummy}</dummy>
+        <outputDirectory implementation="java.lang.String" default-value="target/output">${super.output}</outputDirectory>
       </configuration>
       <requirements>
         <requirement>

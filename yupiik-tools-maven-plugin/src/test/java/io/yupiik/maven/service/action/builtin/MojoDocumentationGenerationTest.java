@@ -136,7 +136,10 @@ class MojoDocumentationGenerationTest {
                         "== Configuration\n" +
                         "\n" +
                         "dummy (`boolean`)::\n" +
-                        "Some param. Default value: `false`. Property: `${super.dummy}`.",
+                        "Some param. Default value: `false`. Property: `${super.dummy}`.\n" +
+                        "\n" +
+                        "outputDirectory (`String`)::\n" +
+                        "Where to write the result. Alias: `output`. Default value: `target/output`. Property: `${super.output}`.",
                 Files.readString(output.resolve("foo.adoc")).trim());
         assertEquals("" +
                         "= Super Maven Plugin\n" +
