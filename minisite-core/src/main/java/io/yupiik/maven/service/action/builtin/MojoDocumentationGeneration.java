@@ -164,9 +164,16 @@ public class MojoDocumentationGeneration implements Runnable {
                         .filter(e -> Boolean.parseBoolean(getString(e, "editable")))
                         .map(e -> {
                             final String name = getString(e, "name");
+                            final var alias = stream(e.getChildNodes())
+                                    .filter(it -> "alias".equals(it.getNodeName()))
+                                    .map(it -> it.getTextContent().strip())
+                                    .filter(it -> !it.isEmpty())
+                                    .findFirst()
+                                    .orElse(null);
                             final ParameterConfig defaultConfig = defaults.get(name);
                             return new Parameter(
                                     name,
+                                    alias,
                                     getString(e, "type")
                                             .replace("java.util.", "")
                                             .replace("java.lang.", ""),
@@ -267,6 +274,7 @@ public class MojoDocumentationGeneration implements Runnable {
                                                         }
                                                         return "";
                                                     }) +
+                                            (p.getAlias() != null ? " Alias: `" + p.getAlias() + "`." : "") +
                                             (config != null && config.getDefaultValue() != null ? " Default value: `" + config.getDefaultValue() + "`." : "") +
                                             (config != null && config.getPropertyName() != null ? " Property: `" + config.getPropertyName() + "`." : "");
                                 })
@@ -328,6 +336,7 @@ public class MojoDocumentationGeneration implements Runnable {
     @Data
     private static class Parameter {
         private final String name;
+        private final String alias;
         private final String type;
         private final boolean required;
         private final String description;
