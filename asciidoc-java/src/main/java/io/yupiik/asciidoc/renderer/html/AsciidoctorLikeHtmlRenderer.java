@@ -1221,7 +1221,14 @@ public class AsciidoctorLikeHtmlRenderer implements Visitor<String> {
             final boolean previous = bibliographyItem;
             bibliographyItem = inBibliographyList();
             try {
-                visitElement(element);
+                // xref:a.adoc[A] or `code` alone: the item text is a p, as for a text or a link
+                if (element instanceof Macro macro && macro.inline() || element instanceof Code code && code.inline()) {
+                    builder.append("   <p>");
+                    visitInlineContent(element);
+                    builder.append("</p>\n");
+                } else {
+                    visitElement(element);
+                }
             } finally {
                 bibliographyItem = previous;
             }
