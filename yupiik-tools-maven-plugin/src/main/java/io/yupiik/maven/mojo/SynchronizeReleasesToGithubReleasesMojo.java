@@ -56,6 +56,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -94,6 +95,9 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
 
     @Parameter(property = "yupiik.synchronize-github-releases.attachIfExists", defaultValue = "false")
     private boolean attachIfExists;
+
+    @Parameter(property = "yupiik.synchronize-github-releases.makeLatest", defaultValue = "true")
+    private boolean makeLatest;
 
     @Parameter(property = "yupiik.synchronize-github-releases.artifacts")
     private List<ReleaseSpec> artifacts;
@@ -172,14 +176,18 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
             findTags(httpClient, jsonb, "")
                     .thenCompose(tags -> findExistingReleases(httpClient, jsonb, "")
                             .thenCompose(releases -> findMainBranchName(httpClient)
-                                .thenCompose(mainBranchName -> allOf(artifacts.stream()
-                                        .map(spec -> safe(() -> updateArtifact(httpClient, threadPool, jsonb, spec, workDir, tags, releases, mainBranchName)))
-                                        .toArray(CompletableFuture<?>[]::new))
-                                        .whenComplete((r, e) -> {
-                                            if (e != null) {
-                                                getLog().error(e);
-                                            }
-                                        }))))
+                                .thenCompose(mainBranchName -> {
+                                    final var synchronizedReleases = new CopyOnWriteArrayList<GithubRelease>();
+                                    return allOf(artifacts.stream()
+                                            .map(spec -> safe(() -> updateArtifact(httpClient, threadPool, jsonb, spec, workDir, tags, releases, mainBranchName, synchronizedReleases)))
+                                            .toArray(CompletableFuture<?>[]::new))
+                                            .thenCompose(ignored -> markLatest(httpClient, jsonb, synchronizedReleases))
+                                            .whenComplete((r, e) -> {
+                                                if (e != null) {
+                                                    getLog().error(e);
+                                                }
+                                            });
+                                })))
                     .toCompletableFuture().get();
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -198,20 +206,20 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
         }
     }
 
-    private CompletableFuture<?> synchronizeReleases(final HttpClient httpClient, final Jsonb jsonb,
-                                                     final ReleaseSpec spec, final String version,
-                                                     final Map<String, GithubRelease> githubExistingReleases,
-                                                     final String mainBranchName,
-                                                     final Map<String, GithubTag> tags, final Path workDir) {
+    private CompletableFuture<GithubRelease> synchronizeReleases(final HttpClient httpClient, final Jsonb jsonb,
+                                                                 final ReleaseSpec spec, final String version,
+                                                                 final Map<String, GithubRelease> githubExistingReleases,
+                                                                 final String mainBranchName,
+                                                                 final Map<String, GithubTag> tags, final Path workDir) {
         final var existing = dryRun ? null : githubExistingReleases.get(version);
         if (!force && existing != null && !attachIfExists) {
-            getLog().info(version + " already exists on github, skipping");
-            return completedFuture(true);
+            getLog().info("'" + version + "' already exists on github, skipping");
+            return completedFuture(null);
         }
 
         final CompletableFuture<GithubRelease> ghRelease;
         if (existing == null || force) {
-            getLog().info("Creating release " + version);
+            getLog().info("Creating release '" + version + "'");
 
             var tagName = tagPattern == null || tagPattern.isBlank() ?
                     spec.getArtifactId() + '-' + version :
@@ -234,6 +242,9 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
             release.setName(version);
             release.setDraft(false);
             release.setPrerelease(false);
+            if (existing == null && makeLatest) {
+                release.setMakeLatest(false); // never let a race or backfill steal the latest release
+            }
             release.setTagName(tagName);
             release.setTargetCommitish(mainBranchName);
 
@@ -285,7 +296,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                                             throw new IllegalArgumentException("Invalid response from " + url + ": " + response + "\n" + response.body());
                                         }
                                         final var created = jsonb.fromJson(response.body(), GithubRelease.class);
-                                        getLog().info("Updated release " + version);
+                                        getLog().info("Updated release '" + version + "'");
                                         return created;
                                     });
                         }
@@ -300,21 +311,21 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                                         throw new IllegalArgumentException("Invalid response from " + url + ": " + response + "\n" + response.body());
                                     }
                                     final var created = jsonb.fromJson(response.body(), GithubRelease.class);
-                                    getLog().info("Created release " + version + ", will now upload assets");
+                                    getLog().info("Created release '" + version + "', will now upload assets");
                                     return created;
                                 });
                     });
         } else {
-            getLog().info("Release " + version + " already exists");
+            getLog().info("Release '" + version + "' already exists");
             ghRelease = completedFuture(existing);
         }
         if (dryRun) {
             try {
-                getLog().info("[DRYRUN] skipping the actual release creation: " + ghRelease.toCompletableFuture().get());
+                getLog().info("[DRYRUN] skipping the actual release creation: '" + ghRelease.toCompletableFuture().get() + "'");
             } catch (final InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (final ExecutionException e) {
-                getLog().info("[DRYRUN] skipping the actual release creation: " + version);
+                getLog().info("[DRYRUN] skipping the actual release creation: '" + version + "'");
             }
             return ghRelease;
         }
@@ -326,8 +337,60 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
             return allOf(ofNullable(spec.getArtifacts()).stream().flatMap(Collection::stream)
                     .filter(a -> !existingAssets.contains(toFilename(spec, a, version)))
                     .map(artifact -> attachArtifactToRelease(httpClient, release, spec, artifact, workDir))
-                    .toArray(CompletableFuture<?>[]::new));
+                    .toArray(CompletableFuture<?>[]::new))
+                    .thenApply(ignored -> release);
         });
+    }
+
+    private CompletableFuture<?> markLatest(final HttpClient httpClient, final Jsonb jsonb,
+                                            final Collection<GithubRelease> releases) {
+        if (dryRun) {
+            getLog().info("[DRYRUN] Skipping latest release marking");
+            return completedFuture(null);
+        }
+        if (!makeLatest) {
+            return completedFuture(null);
+        }
+        final var parseable = releases.stream()
+                .filter(release -> parseVersion(release.getName()) != null)
+                .collect(toList());
+        final var pool = parseable.isEmpty() ? releases : parseable;
+        final var winner = pool.stream()
+                .max((r1, r2) -> {
+                    final var versionComparison = compareVersions(r1.getName(), r2.getName());
+                    if (versionComparison != 0) {
+                        return versionComparison;
+                    }
+                    final var nameComparison = r1.getName().compareTo(r2.getName());
+                    return nameComparison != 0 ? nameComparison : Long.compare(r1.getId(), r2.getId());
+                })
+                .orElse(null);
+        if (winner == null || winner.getId() == 0) {
+            getLog().info("No release to mark as latest");
+            return completedFuture(null);
+        }
+        if (Boolean.TRUE.equals(winner.getMakeLatest())) {
+            getLog().info("Release '" + winner.getName() + "' is already the latest");
+            return completedFuture(null);
+        }
+        getLog().info("Marking release '" + winner.getName() + "' as latest");
+        final var url = URI.create(
+                githubBaseApi + (githubBaseApi.endsWith("/") ? "" : "/") + "repos/" + githubRepository + "/releases/" + winner.getId());
+        final var reqBuilder = HttpRequest.newBuilder();
+        findServer(githubServerId).ifPresent(s -> reqBuilder.header("Authorization", toAuthorizationHeaderValue(s)));
+        return httpClient.sendAsync(reqBuilder
+                        .method("PATCH", HttpRequest.BodyPublishers.ofString(jsonb.toJson(Map.of("make_latest", true)), StandardCharsets.UTF_8))
+                        .uri(url)
+                        .header("accept", "application/vnd.github.v3+json")
+                        .build(),
+                HttpResponse.BodyHandlers.ofString())
+                .thenApply(response -> {
+                    if (response.statusCode() != 200) {
+                        throw new IllegalArgumentException("Invalid response from " + url + ": " + response + "\n" + response.body());
+                    }
+                    getLog().info("Release '" + winner.getName() + "' marked as latest");
+                    return response;
+                });
     }
 
     private String extractFirstParagraph(final String content) {
@@ -475,7 +538,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                                                          final ReleaseSpec spec, final Artifact artifact, final Path workDir) {
         return download(httpClient, spec, artifact, release.getName(), workDir).thenCompose(file -> {
             if (file == null) {
-                getLog().info(spec + ":" + artifact + " does not exist in version " + release.getName() + ", skipping");
+                getLog().info("'" + spec + ":" + artifact + "' does not exist in version '" + release.getName() + "', skipping");
                 return completedFuture(null);
             }
             final var url = URI.create(release.getUploadUrl().replaceAll("\\{[^}]+}", "") + "?" +
@@ -495,7 +558,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                             if (response.statusCode() != 201) {
                                 throw new IllegalArgumentException("Invalid response from " + url + ": " + response + "\n" + response.body());
                             }
-                            getLog().info("Attached " + spec + ':' + release.getName() + ':' + artifact + " to release " + release.getName());
+                            getLog().info("Attached '" + spec + ":" + release.getName() + ":" + artifact + "' to release '" + release.getName() + "'");
                             return true;
                         });
             } catch (final FileNotFoundException e) {
@@ -534,7 +597,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
         final var url = URI.create(mavenRepositoryBaseUrl + (mavenRepositoryBaseUrl.endsWith("/") ? "" : "/") +
                 spec.getGroupId().replace('.', '/') + '/' + spec.getArtifactId() + '/' +
                 version + '/' + filename);
-        getLog().info("Fetching " + url);
+        getLog().info("Fetching '" + url + "'");
         final var reqBuilder = HttpRequest.newBuilder();
         if (nexusServerId != null && !CENTRAL.equals(mavenRepositoryBaseUrl)) {
             findServer(nexusServerId).ifPresent(s -> reqBuilder.header("Authorization", toAuthorizationHeaderValue(s)));
@@ -557,12 +620,20 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
 
     private CompletableFuture<?> updateArtifact(final HttpClient httpClient, final ExecutorService executorService, final Jsonb jsonb,
                                                 final ReleaseSpec spec, final Path workDir,
-                                                final Map<String, GithubTag> tags, final Map<String, GithubRelease> ghReleases, final String mainBranchName) {
-        final var availableVersions = findAvailableVersions(httpClient, spec);
-        return availableVersions
-                .thenComposeAsync(versions -> allOf(versions.stream()
-                                .map(it -> synchronizeReleases(httpClient, jsonb, spec, it, ghReleases, mainBranchName, tags, workDir))
-                                .toArray(CompletableFuture<?>[]::new)),
+                                                final Map<String, GithubTag> tags, final Map<String, GithubRelease> ghReleases,
+                                                final String mainBranchName, final Collection<GithubRelease> synchronizedReleases) {
+        return findAvailableVersions(httpClient, spec)
+                .thenComposeAsync(versions -> {
+                            versions.stream().map(ghReleases::get).filter(Objects::nonNull).forEach(synchronizedReleases::add);
+                            return allOf(versions.stream()
+                                    .map(version -> synchronizeReleases(httpClient, jsonb, spec, version, ghReleases, mainBranchName, tags, workDir)
+                                            .thenAccept(release -> {
+                                                if (release != null) {
+                                                    synchronizedReleases.add(release);
+                                                }
+                                            }))
+                                    .toArray(CompletableFuture<?>[]::new));
+                        },
                         executorService);
     }
 
@@ -605,7 +676,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                         HttpResponse.BodyHandlers.ofString())
                 .thenCompose(response -> {
                     final var mainBranchName = response.statusCode() == 200 ? "main" : "master";
-                    getLog().info("Use " + mainBranchName + " branch as TargetCommitish");
+                    getLog().info("Use '" + mainBranchName + "' branch as TargetCommitish");
                     return completedFuture(mainBranchName);
                 });
     }
@@ -663,7 +734,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
     private CompletableFuture<List<String>> findAvailableVersions(final HttpClient httpClient, final ReleaseSpec spec) {
         final var url = URI.create(mavenRepositoryBaseUrl + (mavenRepositoryBaseUrl.endsWith("/") ? "" : "/") +
                 spec.getGroupId().replace('.', '/') + '/' + spec.getArtifactId() + "/maven-metadata.xml");
-        getLog().info("Fetching " + url);
+        getLog().info("Fetching '" + url + "'");
         final var reqBuilder = HttpRequest.newBuilder();
         if (nexusServerId != null && !CENTRAL.equals(mavenRepositoryBaseUrl)) {
             findServer(nexusServerId).ifPresent(s -> reqBuilder.header("Authorization", toAuthorizationHeaderValue(s)));
@@ -683,7 +754,7 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
                         getLog().error("No version yet");
                         return List.of();
                     }
-                    getLog().debug("Found versions " + meta.getVersioning().getVersions() + " for " + spec);
+                    getLog().debug("Found versions '" + meta.getVersioning().getVersions() + "' for '" + spec + "'");
                     return meta.getVersioning().getVersions();
                 });
     }
@@ -753,6 +824,9 @@ public class SynchronizeReleasesToGithubReleasesMojo extends AbstractMojo {
 
         private boolean draft;
         private boolean prerelease;
+
+        @JsonbProperty("make_latest")
+        private Boolean makeLatest;
 
         private String name;
         private String body;
