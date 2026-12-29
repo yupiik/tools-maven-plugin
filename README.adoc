@@ -691,6 +691,7 @@ TIP: If you use Maven Central, wait for the synchronization before running this 
 |githubBaseApi|String|Base API url for github REST API (default on public one).
 |artifacts|ArtifactSpec[]|List of artifacts to synchronize (`{groupId,artifactId,artifacts}` with artifacts a list of artifact `{type=jar,classifier=""}`).
 |attachIfExists|boolean|If release already exists the default behavior is to skip it, this flag enables to still try to attach artifacts to this release anyway.
+|makeLatest|boolean|Ensure the highest synchronized version is set as the GitHub "latest" release (default `true`); disable to never touch the latest release marker.
 |tagPattern|String|Tag name to link to the release, default uses `{artifactId}-{version}` pattern.
 |====
 
