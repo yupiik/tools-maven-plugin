@@ -159,9 +159,11 @@ public class Parser {
     @Deprecated
     public Body parseBody(final Reader reader, final ContentResolver resolver, final Map<String, String> attributes) {
         final var environment = AttributeEnvironment.track(attributes);
-        final var source = includeParser.sourceReader(reader, resolver, ROOT_INCLUDE, environment, null);
+        // the include attributes of the header apply to the whole body, they are resolved once here
+        final var root = includeParser.documentState(ROOT_INCLUDE, attributes);
+        final var source = includeParser.sourceReader(reader, resolver, root, environment, null);
         return new Body(blockEngine.blocks(ParsingContext.blocks(source.getFile(), source, line -> true, resolver,
-                source instanceof SourceStream.SourceReader ? new IncludeState(0, false) : ROOT_INCLUDE,
+                source instanceof SourceStream.SourceReader ? new IncludeState(0, false) : root,
                 environment, true, false, false, false, SourceSupport.isListItemReader(source), broad, false, blockEngine,
                                 blockEngine.sourceProjector())));
     }

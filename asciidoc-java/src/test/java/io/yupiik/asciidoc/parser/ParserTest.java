@@ -57,6 +57,8 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -2831,13 +2833,63 @@ class ParserTest {
                 List.of(new Text(List.of(), "a j include::c.adoc[]", Map.of()), new Text(List.of(), "j include::c.adoc[]", Map.of())),
                 new Parser(Map.of("include-extension-adoc-maxdepth", "-1", "include-extension-maxdepth", "1"))
                         .parseBody(new Reader(List.of("include::a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
-        // Document assignments do not change constructor-only include depth policy.
+        // set in the body, the attribute does not change the policy of the document
         assertEquals(
                 List.of(new Text(List.of(), "j c", Map.of()), new Text(List.of(), "j c", Map.of())),
                 new Parser().parseBody(new Reader(List.of(
                         "include::s.java[]", "", ":include-extension-java-maxdepth: 1", "", "include::s.java[]")), ContentResolver.of(work)).children());
         assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-maxdepth", "one")));
         assertThrows(NumberFormatException.class, () -> new Parser(Map.of("include-extension-java-maxdepth", "one")));
+    }
+
+    private static List<Element> parseDocument(final Parser parser, final List<String> lines, final Path work) {
+        try {
+            return parser.parse(lines, new Parser.ParserContext(ContentResolver.of(work))).body().children();
+        } catch (final IllegalStateException ise) { // the parser adds the line of the failure
+            if (ise.getCause() instanceof RuntimeException re) {
+                throw re;
+            }
+            throw ise;
+        }
+    }
+
+    @Test
+    void includeMaxDepthFromTheDocument(@TempDir final Path work) throws IOException {
+        // the sample document of a tutorial, shown as it is: its own include lines are text, as asciidoctor reads a file that is not AsciiDoc
+        Files.writeString(work.resolve("sample.adoctxt"), "= Sample\ninclude::{examples}/Missing.java[tag=x]\n");
+        Files.writeString(work.resolve("attributes.adoc"), ":include-extension-adoctxt-maxdepth: 1\n");
+        final var shown = List.of("[source,asciidoc]", "----", "include::sample.adoctxt[]", "----");
+        final var sample = "= Sample\ninclude::{examples}/Missing.java[tag=x]\n";
+        final var code = new Code(sample, Map.of("language", "asciidoc"), false, List.of());
+        // the attributes at the start of the lines are the header of the document, which is where the policy is read
+        final Function<List<String>, List<Element>> parse = lines -> parseDocument(new Parser(), lines, work);
+        final BiFunction<Map<String, String>, List<String>, List<Element>> parseWith = (attributes, lines) ->
+                parseDocument(new Parser(attributes), lines, work);
+
+        // without the attribute the include line of the sample is read, and fails
+        assertEquals("Missing include: '{examples}/Missing.java'", assertThrows(IllegalArgumentException.class, () -> parse.apply(shown)).getMessage());
+
+        // set in the header of the document, as the attributes file of a guide does, the attribute is enough: no constructor attribute
+        assertEquals(List.of(code), parse.apply(Stream.concat(Stream.of(":include-extension-adoctxt-maxdepth: 1", ""), shown.stream()).toList()));
+        // the common one too
+        assertEquals(List.of(code), parse.apply(Stream.concat(Stream.of(":include-extension-maxdepth: 1", ""), shown.stream()).toList()));
+        // and from an attributes file the document includes, which is where a guide sets the attributes of its site
+        assertEquals(List.of(code), parse.apply(Stream.concat(Stream.of("include::attributes.adoc[]", ""), shown.stream()).toList()));
+        // another extension is not limited
+        assertThrows(IllegalArgumentException.class, () -> parse.apply(Stream.concat(Stream.of(":include-extension-java-maxdepth: 1", ""), shown.stream()).toList()));
+
+        // the document comes before the constructor, as callout-mismatch does: -1 is no limit
+        final var constructor = Map.of("include-extension-adoctxt-maxdepth", "1");
+        assertEquals(List.of(code), parseWith.apply(constructor, shown));
+        assertThrows(IllegalArgumentException.class, () -> parseWith.apply(constructor,
+                Stream.concat(Stream.of(":include-extension-adoctxt-maxdepth: -1", ""), shown.stream()).toList()));
+        // an attribute of the extension comes before the common one, whichever sets it
+        assertThrows(IllegalArgumentException.class, () -> parseWith.apply(Map.of("include-extension-maxdepth", "1", "include-extension-adoctxt-maxdepth", "-1"),
+                Stream.concat(Stream.of(":include-extension-maxdepth: 1", ""), shown.stream()).toList()));
+
+        // a value that is not a number fails, and the message names the attribute
+        final var error = assertThrows(NumberFormatException.class, () -> parse.apply(Stream.concat(Stream.of(":include-extension-adoctxt-maxdepth: one", ""), shown.stream()).toList()));
+        assertTrue(error.getMessage().contains("include-extension-adoctxt-maxdepth"), error::getMessage);
     }
 
     @Test
@@ -2898,6 +2950,39 @@ class ParserTest {
                 List.of(new Text(List.of(), "include::a.adoc[]\ninclude::dir.java/a.adoc[]", Map.of()), new Text(List.of(), "j", Map.of())),
                 new Parser(Map.of("include-extensions", "ADOC,java")).parseBody(new Reader(List.of(
                         "include::a.adoc[]", "include::dir.java/a.adoc[]", "", "include::s.java[]")), ContentResolver.of(work)).children());
+    }
+
+    @Test
+    void includeExtensionsFromTheDocument(@TempDir final Path work) throws IOException {
+        Files.writeString(work.resolve("a.adoc"), "a\n\ninclude::s.java[]\n");
+        Files.writeString(work.resolve("s.java"), "j\n");
+        // the attributes at the start of the lines are the header of the document, which is where the policy is read
+        final Function<List<String>, List<Element>> parse = lines -> parseDocument(new Parser(), lines, work);
+        final BiFunction<Map<String, String>, List<String>, List<Element>> parseWith = (attributes, lines) ->
+                parseDocument(new Parser(attributes), lines, work);
+        final var java = List.of("include::s.java[]");
+
+        // set in the header of the document, only the include lines of the listed extensions are read
+        assertEquals(List.of(new Text(List.of(), "j", Map.of())), parse.apply(java));
+        assertEquals(List.of(new Text(List.of(), "include::s.java[]", Map.of())),
+                parse.apply(Stream.concat(Stream.of(":include-extensions: adoc", ""), java.stream()).toList()));
+        // set in the body, it does not change the policy of the document
+        assertEquals(List.of(new Text(List.of(), "j", Map.of()), new Text(List.of(), "j", Map.of())),
+                parse.apply(List.of("= Title", "", "include::s.java[]", "", ":include-extensions: adoc", "", "include::s.java[]")));
+        // the include lines of an included file follow it
+        assertEquals(List.of(new Text(List.of(), "a include::s.java[]", Map.of())),
+                parse.apply(List.of(":include-extensions: adoc", "", "include::a.adoc[]")));
+
+        // the document comes before the constructor, as the max depth attributes do: another list, or all of them with *
+        final var adocOnly = Map.of("include-extensions", "adoc");
+        assertEquals(List.of(new Text(List.of(), "include::s.java[]", Map.of())), parseWith.apply(adocOnly, java));
+        assertEquals(List.of(new Text(List.of(), "j", Map.of())),
+                parseWith.apply(adocOnly, Stream.concat(Stream.of(":include-extensions: *", ""), java.stream()).toList()));
+        assertEquals(List.of(new Text(List.of(), "j", Map.of())),
+                parseWith.apply(adocOnly, Stream.concat(Stream.of(":include-extensions: java", ""), java.stream()).toList()));
+        // an empty value is every extension, as in the constructor
+        assertEquals(List.of(new Text(List.of(), "j", Map.of())),
+                parseWith.apply(adocOnly, Stream.concat(Stream.of(":include-extensions:", ""), java.stream()).toList()));
     }
 
     @Test
