@@ -4456,6 +4456,42 @@ class AsciidoctorLikeHtmlRendererTest {
     }
 
     @Test
+    void listItemHoldingOnlyAnInlineMacroOrCode() { // config.adoc: as asciidoctor, the item text is a p, as it was for a link: macro
+        assertRenderingContent("""
+                * xref:config-reference.adoc[Configuration Reference Guide]
+                * xref:config-yaml.adoc[]
+                * https://github.com/quarkiverse/quarkus-vault[HashiCorp Vault ConfigSource Extension]
+
+                . config_property_copy_button:quarkus.http.port[]
+                . `quarkus.http.port`
+                """, """
+                 <div class="ulist">
+                 <ul>
+                  <li>
+                   <p><a href="config-reference.html">Configuration Reference Guide</a></p>
+                  </li>
+                  <li>
+                   <p><a href="config-yaml.html">config-yaml.html</a></p>
+                  </li>
+                  <li>
+                 <p><a href="https://github.com/quarkiverse/quarkus-vault">HashiCorp Vault ConfigSource Extension</a></p>
+                  </li>
+                 </ul>
+                 </div>
+                 <div class="olist arabic">
+                 <ol class="arabic">
+                  <li>
+                   <p>config_property_copy_button:quarkus.http.port[]</p>
+                  </li>
+                  <li>
+                   <p><code>quarkus.http.port</code></p>
+                  </li>
+                 </ol>
+                 </div>
+                """);
+    }
+
+    @Test
     void blockTitleInAListItem() { // logging.adoc, the title was a paragraph ".pom.xml" that took the role of the code
         assertRenderingContent("""
                         . Add the dependency:
