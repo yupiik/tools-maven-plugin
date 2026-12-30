@@ -1,16 +1,16 @@
 <div class="col-12 col-lg-4 py-3">
-                        <div class="card shadow-sm">
+                        <div class="card index-card">
                             <div class="card-body">
-                                <h4 class="card-title mb-3">
+                                <h2 class="card-title mb-3">
                                     <span class="theme-icon-holder card-icon-holder mr-2 {{{categoryClass}}}">
-                                        <i class="{{{icon}}}"></i>
+                                        <i class="{{{icon}}}" aria-hidden="true"></i>
                                     </span>
                                     <span class="card-title-text">{{{title}}}</span>
-                                </h4>
+                                </h2>
                                 <div class="card-text">
                                     {{{description}}}
                                 </div>
-                                <a title="{{{hrefTitle}}}" class="card-link-mask" href="{{{href}}}"></a>
                             </div>
+                            <a class="card-title-link" aria-label="{{#if hrefTitle}}Open {{hrefTitle}}{{else}}Open page{{/if}}" title="{{hrefTitle}}" href="{{href}}"></a>
                         </div>
                     </div>

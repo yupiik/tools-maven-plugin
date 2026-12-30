@@ -2,7 +2,12 @@
         <div class="header-inner">
             <div class="brand">
                 <a class="brand-link" title="Home" href="{{base}}/index.html">
+                    {{#if useThemeLogos}}
+                    <img class="brand-logo brand-logo-light" src="{{base}}/images/logo-light.png" width="544" height="144" alt="">
+                    <img class="brand-logo brand-logo-dark" src="{{base}}/images/logo-dark.png" width="544" height="144" alt="">
+                    {{else}}
                     <img class="brand-logo" src="{{logo}}" alt="logo">
+                    {{/if}}
                     <span class="brand-text">{{logoText}}<span class="brand-side">{{logoSideText}}</span></span>
                 </a>
             </div>

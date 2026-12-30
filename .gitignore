@@ -12,3 +12,8 @@ target
 generated
 .node
 node_modules
+.yca
+.codex
+engineering
+.agents
+AGENTS.md
