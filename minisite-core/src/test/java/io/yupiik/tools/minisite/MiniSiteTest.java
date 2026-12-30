@@ -75,6 +75,122 @@ class MiniSiteTest {
     }
 
     @Test
+    void defaultIndexSignalTheme(final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) throws IOException {
+        final var output = builder.build().getTarget();
+        for (final var siteBase : List.of("", "/docs")) {
+            final var target = output.resolve(siteBase.isEmpty() ? "root" : "docs");
+            new MiniSite(builder
+                    .source(Paths.get("target/test-classes/sites/MiniSiteTest/defaultLeftMenu"))
+                    .target(target)
+                    .siteBase(siteBase)
+                    .build())
+                    .run();
+
+            final var index = Jsoup.parse(Files.readString(target.resolve("index.html")));
+            assertTrue(index.body().hasClass("minisite-default-menu"));
+            assertTrue(Files.isRegularFile(target.resolve("css/theme.css")));
+            assertEquals(List.of(siteBase + "/css/theme.css?v=1.0.0"), index.select("link#theme-style").eachAttr("href"));
+            assertEquals(List.of("Index text Documentation"), index.select(".index-hero .page-heading").eachText());
+            assertEquals(List.of("Index sub title"), index.select(".index-hero .page-intro").eachText());
+            assertEquals(List.of("A", "B"), index.select(".index-card .card-title-text").eachText());
+            final var cardLinks = index.select("a.card-title-link");
+            assertEquals(List.of("Open A", "Open B"), cardLinks.eachAttr("aria-label"));
+            assertEquals(List.of(siteBase + "/a.html", siteBase + "/b.html"), cardLinks.eachAttr("href"));
+        }
+    }
+
+    @Test
+    void indexCardPreservesTitleMarkup(final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) throws IOException {
+        final var source = builder.build().getTarget().resolveSibling("source");
+        final var content = Files.createDirectories(source.resolve("content"));
+        Files.writeString(content.resolve("project.adoc"), """
+                = Project
+                :minisite-index: 1
+                :minisite-index-title: Project <a href="/reference.html">reference</a>
+
+                Project documentation.
+                """);
+        final var configuration = builder.source(source).asciidoc(new YupiikAsciidoc()).build();
+        new MiniSite(configuration).run();
+
+        final var index = Jsoup.parse(Files.readString(configuration.getTarget().resolve("index.html")));
+        assertEquals(List.of("reference"), index.select(".index-card .card-title-text a[href='/reference.html']").eachText());
+        assertEquals(List.of("Open Project"), index.select(".index-card > a.card-title-link[href='/project.html']").eachAttr("aria-label"));
+    }
+
+    @Test
+    void bundledLogosFollowSiteBase(final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) throws IOException {
+        final var output = builder.build().getTarget();
+        for (final var siteBase : List.of("", "/docs")) {
+            final var target = output.resolve(siteBase.isEmpty() ? "root" : "docs");
+            new MiniSite(builder
+                    .source(Paths.get("target/test-classes/sites/MiniSiteTest/defaultLeftMenu"))
+                    .target(target)
+                    .siteBase(siteBase)
+                    .logo(siteBase.isEmpty() ? null : "{{base}}/images/logo.svg")
+                    .build())
+                    .run();
+
+            final var index = Jsoup.parse(Files.readString(target.resolve("index.html")));
+            final var logos = index.select("img.brand-logo-light, img.brand-logo-dark");
+            assertEquals(List.of(siteBase + "/images/logo-light.png"), index.select("img.brand-logo-light").eachAttr("src"));
+            assertEquals(List.of(siteBase + "/images/logo-dark.png"), index.select("img.brand-logo-dark").eachAttr("src"));
+            assertEquals(List.of("544", "544"), logos.eachAttr("width"));
+            assertEquals(List.of("144", "144"), logos.eachAttr("height"));
+            assertTrue(Files.isRegularFile(target.resolve("images/logo-light.png")));
+            assertTrue(Files.isRegularFile(target.resolve("images/logo-dark.png")));
+            assertTrue(Files.isRegularFile(target.resolve("images/logo.svg")));
+        }
+    }
+
+    @Test
+    void customLogoOverridesBundledLogos(final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) throws IOException {
+        final var output = builder.build().getTarget();
+        final var defaultSource = Paths.get("target/test-classes/sites/MiniSiteTest/defaultLeftMenu");
+        final var localSource = output.resolveSibling("local-logo-source");
+        final var content = Files.createDirectories(localSource.resolve("content"));
+        Files.writeString(content.resolve("page.adoc"), "= Project\n\nProject documentation.\n");
+        final var images = Files.createDirectories(localSource.resolve("assets/images"));
+        final var localSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
+        Files.writeString(images.resolve("logo.svg"), localSvg);
+
+        final var configured = builder.source(defaultSource)
+                .target(output.resolve("configured")).siteBase("/docs").logo("{{base}}/images/custom.svg").build();
+        final var local = builder.source(localSource)
+                .target(output.resolve("local")).logo("{{base}}/images/logo.svg").build();
+        final var disabled = builder.source(defaultSource)
+                .target(output.resolve("disabled")).logo(null).useDefaultAssets(false).build();
+
+        new MiniSite(configured).run();
+        new MiniSite(local).run();
+        new MiniSite(disabled).run();
+
+        assertSingleLogo(configured.getTarget(), "/docs/images/custom.svg");
+        assertSingleLogo(local.getTarget(), "/docs/images/logo.svg");
+        assertEquals(localSvg, Files.readString(local.getTarget().resolve("images/logo.svg")));
+        assertSingleLogo(disabled.getTarget(), "/docs/images/logo.svg");
+        assertFalse(Files.exists(disabled.getTarget().resolve("images/logo-light.png")));
+        assertFalse(Files.exists(disabled.getTarget().resolve("images/logo-dark.png")));
+
+        Files.delete(images.resolve("logo.svg"));
+        final var css = Files.createDirectories(localSource.resolve("assets/css"));
+        final var customCss = ".brand-logo { height: 36px; }";
+        Files.writeString(css.resolve("theme.css"), customCss);
+        final var customTheme = builder.source(localSource)
+                .target(output.resolve("custom-theme")).useDefaultAssets(true).build();
+        new MiniSite(customTheme).run();
+
+        assertSingleLogo(customTheme.getTarget(), "/docs/images/logo.svg");
+        assertEquals(customCss, Files.readString(customTheme.getTarget().resolve("css/theme.css")));
+    }
+
+    private static void assertSingleLogo(final Path target, final String src) throws IOException {
+        final var index = Jsoup.parse(Files.readString(target.resolve("index.html")));
+        assertEquals(List.of(src), index.select("img.brand-logo").eachAttr("src"));
+        assertTrue(index.select("img.brand-logo-light, img.brand-logo-dark").isEmpty());
+    }
+
+    @Test
     void pageNotFound404(final MiniSiteConfigurationBuilderProvider.Asserts asserts,
                          final MiniSiteConfiguration.MiniSiteConfigurationBuilder builder) {
         new MiniSite(builder.createADefault404Page(true).build()).run();
@@ -132,6 +248,7 @@ class MiniSiteTest {
                 .run();
         asserts.assertContains("page.html", "<link rel=\"stylesheet\" href=\"/css/site.css\">");
         asserts.assertContains("page.html", "<a href=\"/custom\">Custom</a>");
+        asserts.assertNotContains("page.html", "class=\"minisite-default-menu\"");
         asserts.assertContains("page.html", "<script src=\"/js/site.js\"></script>");
         asserts.assertNotContains("page.html", "{{base}}");
     }

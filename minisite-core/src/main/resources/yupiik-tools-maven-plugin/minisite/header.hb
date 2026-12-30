@@ -11,12 +11,9 @@
     <meta name="generator" content="Yupiik Minisite Generator">
     {{{metaKeywords}}}
     <link rel="shortcut icon" href="{{favicon}}">
-    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B1210" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F5F8F4" media="(prefers-color-scheme: light)">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
     {{#if highlightJsCss}}{{>highlightJsCss}}{{/if}}
     <link id="theme-style" rel="stylesheet" href="{{base}}/css/theme.css?v={{projectVersion}}">
@@ -24,4 +21,4 @@
     {{{customHead}}}
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
 </head>
-<body>
+<body{{#if customMenu}}{{else}} class="minisite-default-menu"{{/if}}>

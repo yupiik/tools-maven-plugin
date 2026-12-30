@@ -90,6 +90,9 @@ import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
 public class MiniSite implements Runnable {
+    private static final String DEFAULT_LOGO = "images/logo.svg";
+    private static final String DEFAULT_THEME_CSS = "css/theme.css";
+
     private final MiniSiteConfiguration configuration;
     private final ReadingTimeComputer readingTimeComputer = new ReadingTimeComputer();
     private final Gravatar gravatar = new Gravatar();
@@ -1014,10 +1017,10 @@ public class MiniSite implements Runnable {
         }
         if (configuration.isUseDefaultAssets()) {
             Stream.of(
-                            "yupiik-tools-maven-plugin/minisite/assets/css/theme.css",
+                            "yupiik-tools-maven-plugin/minisite/assets/" + DEFAULT_THEME_CSS,
                             "yupiik-tools-maven-plugin/minisite/assets/css/syntax-highlighting.css",
                             "yupiik-tools-maven-plugin/minisite/assets/js/minisite.js",
-                            "yupiik-tools-maven-plugin/minisite/assets/images/logo.svg")
+                            "yupiik-tools-maven-plugin/minisite/assets/" + DEFAULT_LOGO)
                     .forEach(resource -> {
                         final Path out = output.resolve(resource.substring("yupiik-tools-maven-plugin/minisite/assets/".length()));
                         try (final BufferedReader buffer = new BufferedReader(new InputStreamReader(requireNonNull(MiniSite.class.getClassLoader()
@@ -1032,6 +1035,12 @@ public class MiniSite implements Runnable {
 
             copyDefaultBinaryAsset(output,
                     "yupiik-tools-maven-plugin/minisite/assets/images/favicon.png",
+                    configuration.getAsciidoctorConfiguration());
+            copyDefaultBinaryAsset(output,
+                    "yupiik-tools-maven-plugin/minisite/assets/images/logo-light.png",
+                    configuration.getAsciidoctorConfiguration());
+            copyDefaultBinaryAsset(output,
+                    "yupiik-tools-maven-plugin/minisite/assets/images/logo-dark.png",
                     configuration.getAsciidoctorConfiguration());
 
             if (configuration.isLlmChatEnabled()) {
@@ -1753,8 +1762,15 @@ public class MiniSite implements Runnable {
         globalModel.put("projectVersion", configuration.getProjectVersion()); // enables to invalidate browser cache
         globalModel.put("logoText", getLogoText());
         globalModel.put("logoSideText", getLogoSideText());
-        globalModel.put("logo", withBase(ofNullable(configuration.getLogo())
-                .orElse(siteBase + "/images/logo.svg"), siteBase));
+        final String defaultLogo = siteBase + '/' + DEFAULT_LOGO;
+        final String logo = withBase(ofNullable(configuration.getLogo()).orElse(defaultLogo), siteBase);
+        final Path siteAssets = configuration.getSource().resolve("assets");
+        globalModel.put("logo", logo);
+        // The bundled CSS selects the visible variant. A local replacement keeps the single-logo markup.
+        globalModel.put("useThemeLogos", configuration.isUseDefaultAssets()
+                && defaultLogo.equals(logo)
+                && !Files.isRegularFile(siteAssets.resolve(DEFAULT_LOGO))
+                && !Files.isRegularFile(siteAssets.resolve(DEFAULT_THEME_CSS)));
         globalModel.put("favicon", withBase(ofNullable(configuration.getFavicon())
                 .orElse(siteBase + "/images/favicon.png"), siteBase));
         globalModel.put("base", siteBase);

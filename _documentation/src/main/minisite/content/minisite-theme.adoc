@@ -2,7 +2,7 @@
 :minisite-index-title: Theme
 :minisite-index-description: Customize the minisite look and feel with the default handlebars-based theme.
 
-The minisite default template is a documentation theme with a dark header and footer, a neutral background, a spacious reading column and rounded cards derived from the link:https://yupiik.com[yupiik.com] brand identity.
+The minisite default template pairs a spacious reading column with the green accents and bordered cards of link:https://www.yupiik.io/[Yupiik Open Source].
 It ships as a set of link:https://handlebarsjs.com/[handlebars]-like templates (`.hb` files) and a CSS variable-driven stylesheet supporting **light** and **dark** color schemes with a manual toggle.
 
 This page documents how the template engine works, which templates and partials exist, and how to override them for your own website.
@@ -97,6 +97,7 @@ The following keys are available in all page templates when applicable:
 |`metaAuthor`|Author or `Yupiik Minisite Generator` by default.
 |`metaKeywords`|Prebuilt `<meta name="keywords">` HTML or empty.
 |`logo`|Logo URL.
+|`useThemeLogos`|Whether the default menu uses the bundled light and dark logos.
 |`logoText`|Text next to the logo.
 |`logoSideText`|Small uppercase label next to the logo text.
 |`favicon`|Favicon URL.
@@ -116,17 +117,17 @@ The following keys are available in all page templates when applicable:
 == Theme colors and light/dark mode
 
 The theme uses CSS variables defined on `:root`, overridden by `:root[data-theme='light']` and `:root[data-theme='dark']`.
-The optional `data-theme` attribute on the `<html>` element is persisted in the `yupiik-theme` localStorage key; an inline script in `header.hb` applies it before first paint to avoid a flicker, and the toggle button in `menu.hb` switches it in `footer-end.hb`.
+The theme toggle in `header.hb` sets the `data-theme` attribute on the `<html>` element through its handler in `footer-end.hb` and saves the choice in the `yupiik-theme` localStorage key.
+An inline script in `header.hb` applies the stored preference before first paint.
 
-The palette is derived from the yupiik.com brand:
+The default palette follows the Signal design on link:https://www.yupiik.io/[Yupiik Open Source].
 
-[options="header",cols="2,4"]
+[options="header",cols="2,2,2"]
 |====
-|Token|Value
-|`--brand-green`|`#46F72F`
-|`--brand-purple`|`#D858FF`
-|`--brand-blue`|`#02ABEA`
-|`--brand-blue-dark`|`#056EBB`
+|Token |Light |Dark
+|`--bg` |`#F5F8F4` |`#0B1210`
+|`--surface` |`#FFFFFF` |`#111C17`
+|`--link` |`#277A1D` |`#62E83B`
 |====
 
 The bundled template follows the operating system's color scheme by default: with no `data-theme` attribute on `<html>`, the `@media (prefers-color-scheme: dark)` block applies the dark variables automatically.
@@ -147,7 +148,12 @@ Override any single token by providing your own `css/syntax-highlighting.css` as
 highlight.js v11 is loaded from a CDN by the `highlightJs.hb` partial and applied only to `.page-content-body` code blocks.
 When `addCodeCopyButton` is enabled (default), each `pre` also gets a copy button anchored to its top-right corner: an icon-only button revealed on hover/focus that swaps to a green checkmark briefly after copying, fully theme-aware in both light and dark modes.
 
-The header and footer use a dark neutral frame with a blue accent in both modes.
+The header and footer follow the active theme, and the typography uses system font stacks.
+The default menu displays `images/logo-light.png` or `images/logo-dark.png` according to the active theme.
+A configured custom logo URL, a local `assets/images/logo.svg` override, or `useDefaultAssets=false` keeps the single-logo markup.
+A local replacement for `assets/css/theme.css` also keeps the single-logo markup.
+Custom templates can still use the `logo` URL.
+The generated index uses a subtle grid behind the title and subtitle, with visible title links on the cards.
 On smaller screens, the left menu becomes a horizontal navigation strip and the right table of contents is hidden.
 The table of contents uses clickable rows without bullets, with indented tree branches connecting child headings to their parents.
 Keyboard focus indicators and reduced-motion preferences are supported.
