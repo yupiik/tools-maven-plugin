@@ -138,11 +138,11 @@ Alternatively, provide your own `css/theme.css` asset to replace the bundled sty
 
 === Code blocks and syntax highlighting
 
-Code blocks keep a dark canvas in both light and dark modes (the canvas color comes from `--pre-bg`, which is a dark tone even on light pages, like GitHub or VS Code dark syntax on a light page).
+Code blocks follow the page theme: `--pre-bg` and `--pre-text` control the background and text, while `--code-bg` and `--code-text` control inline code.
 
 The highlight.js token colors live in a dedicated, overridable stylesheet: `css/syntax-highlighting.css`.
-It defines the `--sh-*` variables on `:root` (plus small `:root[data-theme='light']` / `:root[data-theme='dark']` contrast tweaks) and applies them to the highlight.js token classes (`hljs-keyword`, `hljs-string`, `hljs-comment`, and so on).
-The palette is seeded from the yupiik brand accents (blue, purple, green) so highlighted code reads "on-brand" instead of a generic third-party palette.
+It defines the `--sh-*` variables on `:root` and applies them to the highlight.js token classes (`hljs-keyword`, `hljs-string`, `hljs-comment`, and so on).
+The palette uses shades of green for keywords, types and strings, with purple for numbers.
 Override any single token by providing your own `css/syntax-highlighting.css` asset (same mechanism as `theme.css`) or by re-declaring the `--sh-*` variables on `:root` / `:root[data-theme='...']` through a stylesheet loaded via `customHead`.
 
 highlight.js v11 is loaded from a CDN by the `highlightJs.hb` partial and applied only to `.page-content-body` code blocks.
