@@ -57,12 +57,14 @@ class MiniSiteTest {
             assertFalse(css.contains(".row > .col-lg-4 {\n    flex: none;"), css);
             assertFalse(css.contains("max-width: none"), css);
 
-            // bundled, overridable syntax highlighting theme (probably brand tokens + dark/light aware)
+            // Code blocks and syntax highlighting follow the page theme.
+            assertTrue(css.contains("--pre-bg: var(--surface-2)"), css);
+            assertTrue(css.contains("--pre-bg: var(--bg)"), css);
             final String syntaxCss = files.get("css/syntax-highlighting.css");
             assertTrue(syntaxCss.contains("--sh-keyword"), syntaxCss);
             assertTrue(syntaxCss.contains("--sh-comment"), syntaxCss);
-            assertTrue(syntaxCss.contains("--brand-purple"), syntaxCss);
-            assertTrue(syntaxCss.contains(":root[data-theme='dark']"), syntaxCss);
+            assertTrue(syntaxCss.contains("--sh-number: light-dark(#74128F, #DF8EFA)"), syntaxCss);
+            assertTrue(syntaxCss.contains(".hljs-title.class_"), syntaxCss);
             assertTrue(syntaxCss.contains(".page-content-body .hljs-keyword"), syntaxCss);
 
             // generated page wires the local syntax css and the highlight.js v11 + copy button
