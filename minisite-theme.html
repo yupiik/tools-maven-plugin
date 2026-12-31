@@ -11,25 +11,23 @@
     <meta name="generator" content="Yupiik Minisite Generator">
     
     <link rel="shortcut icon" href="/tools-maven-plugin/images/favicon.png">
-    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B1210" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F5F8F4" media="(prefers-color-scheme: light)">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" />
-    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.2-SNAPSHOT">
-    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.2-SNAPSHOT">
+    <link rel="stylesheet" href="/tools-maven-plugin/css/syntax-highlighting.css?v=1.3.3-SNAPSHOT">
+    <link id="theme-style" rel="stylesheet" href="/tools-maven-plugin/css/theme.css?v=1.3.3-SNAPSHOT">
     
     
 <script>/* inline to avoid flicker */try{var t=localStorage.getItem('yupiik-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
 </head>
-<body>
+<body class="minisite-default-menu">
 <header class="site-header">
         <div class="header-inner">
             <div class="brand">
                 <a class="brand-link" title="Home" href="/tools-maven-plugin/index.html">
-                    <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                                        <img class="brand-logo" src="//www.yupiik.io/images/favicon.png" alt="logo">
+                    
                     <span class="brand-text">Tools :: Documentation<span class="brand-side">Docs</span></span>
                 </a>
             </div>
@@ -102,7 +100,7 @@
                 <div id="preamble">
  <div class="sectionbody">
  <div class="paragraph">
- <p>The minisite default template is a documentation theme with a dark header and footer, a neutral background, a spacious reading column and rounded cards derived from the <a href="https://yupiik.com">yupiik.com</a> brand identity.
+ <p>The minisite default template pairs a spacious reading column with the green accents and bordered cards of <a href="https://www.yupiik.io/">Yupiik Open Source</a>.
 It ships as a set of <a href="https://handlebarsjs.com/">handlebars</a>-like templates (<code>.hb</code> files) and a CSS variable-driven stylesheet supporting <strong>light</strong> and <strong>dark</strong> color schemes with a manual toggle.</p>
  </div>
  <div class="paragraph">
@@ -361,6 +359,10 @@ You can also provide your own partial by putting a <code>*.hb</code> file under 
     <td class="tableblock halign-left valign-top"><p class="tableblock">Logo URL.</p></td>
    </tr>
    <tr>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>useThemeLogos</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock">Whether the default menu uses the bundled light and dark logos.</p></td>
+   </tr>
+   <tr>
     <td class="tableblock halign-left valign-top"><p class="tableblock"><code>logoText</code></p></td>
     <td class="tableblock halign-left valign-top"><p class="tableblock">Text next to the logo.</p></td>
    </tr>
@@ -425,38 +427,40 @@ You can also provide your own partial by putting a <code>*.hb</code> file under 
  <div class="sectionbody">
  <div class="paragraph">
  <p>The theme uses CSS variables defined on <code>:root</code>, overridden by <code>:root[data-theme='light']</code> and <code>:root[data-theme='dark']</code>.
-The optional <code>data-theme</code> attribute on the <code>&lt;html&gt;</code> element is persisted in the <code>yupiik-theme</code> localStorage key; an inline script in <code>header.hb</code> applies it before first paint to avoid a flicker, and the toggle button in <code>menu.hb</code> switches it in <code>footer-end.hb</code>.</p>
+The theme toggle in <code>header.hb</code> sets the <code>data-theme</code> attribute on the <code>&lt;html&gt;</code> element through its handler in <code>footer-end.hb</code> and saves the choice in the <code>yupiik-theme</code> localStorage key.
+An inline script in <code>header.hb</code> applies the stored preference before first paint.</p>
  </div>
  <div class="paragraph">
- <p>The palette is derived from the yupiik.com brand:</p>
+ <p>The default palette follows the Signal design on <a href="https://www.yupiik.io/">Yupiik Open Source</a>.</p>
  </div>
  <table class="tableblock frame-all grid-all stretch">
   <colgroup>
    <col style="width: 33.3333%;">
-   <col style="width: 66.6667%;">
+   <col style="width: 33.3333%;">
+   <col style="width: 33.3334%;">
   </colgroup>
   <thead>
    <tr>
     <th class="tableblock halign-left valign-top">Token</th>
-    <th class="tableblock halign-left valign-top">Value</th>
+    <th class="tableblock halign-left valign-top">Light</th>
+    <th class="tableblock halign-left valign-top">Dark</th>
    </tr>
   </thead>
   <tbody>
    <tr>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--brand-green</code></p></td>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#46F72F</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--bg</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#F5F8F4</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#0B1210</code></p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--brand-purple</code></p></td>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#D858FF</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--surface</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#FFFFFF</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#111C17</code></p></td>
    </tr>
    <tr>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--brand-blue</code></p></td>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#02ABEA</code></p></td>
-   </tr>
-   <tr>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--brand-blue-dark</code></p></td>
-    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#056EBB</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>--link</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#277A1D</code></p></td>
+    <td class="tableblock halign-left valign-top"><p class="tableblock"><code>#62E83B</code></p></td>
    </tr>
   </tbody>
  </table>
@@ -470,12 +474,12 @@ Alternatively, provide your own <code>css/theme.css</code> asset to replace the 
  <div class="sect2">
   <h3 id="_code_blocks_and_syntax_highlighting">Code blocks and syntax highlighting</h3>
  <div class="paragraph">
- <p>Code blocks keep a dark canvas in both light and dark modes (the canvas color comes from <code>--pre-bg</code>, which is a dark tone even on light pages, like GitHub or VS Code dark syntax on a light page).</p>
+ <p>Code blocks follow the page theme: <code>--pre-bg</code> and <code>--pre-text</code> control the background and text, while <code>--code-bg</code> and <code>--code-text</code> control inline code.</p>
  </div>
  <div class="paragraph">
  <p>The highlight.js token colors live in a dedicated, overridable stylesheet: <code>css/syntax-highlighting.css</code>.
-It defines the <code>--sh-*</code> variables on <code>:root</code> (plus small <code>:root[data-theme='light']</code> / <code>:root[data-theme='dark']</code> contrast tweaks) and applies them to the highlight.js token classes (<code>hljs-keyword</code>, <code>hljs-string</code>, <code>hljs-comment</code>, and so on).
-The palette is seeded from the yupiik brand accents (blue, purple, green) so highlighted code reads &quot;on-brand&quot; instead of a generic third-party palette.
+It defines the <code>--sh-*</code> variables on <code>:root</code> and applies them to the highlight.js token classes (<code>hljs-keyword</code>, <code>hljs-string</code>, <code>hljs-comment</code>, and so on).
+The palette uses shades of green for keywords, types and strings, with purple for numbers.
 Override any single token by providing your own <code>css/syntax-highlighting.css</code> asset (same mechanism as <code>theme.css</code>) or by re-declaring the <code>--sh-*</code> variables on <code>:root</code> / <code>:root[data-theme='&hellip;&#8203;']</code> through a stylesheet loaded via <code>customHead</code>.</p>
  </div>
  <div class="paragraph">
@@ -483,7 +487,12 @@ Override any single token by providing your own <code>css/syntax-highlighting.cs
 When <code>addCodeCopyButton</code> is enabled (default), each <code>pre</code> also gets a copy button anchored to its top-right corner: an icon-only button revealed on hover/focus that swaps to a green checkmark briefly after copying, fully theme-aware in both light and dark modes.</p>
  </div>
  <div class="paragraph">
- <p>The header and footer use a dark neutral frame with a blue accent in both modes.
+ <p>The header and footer follow the active theme, and the typography uses system font stacks.
+The default menu displays <code>images/logo-light.png</code> or <code>images/logo-dark.png</code> according to the active theme.
+A configured custom logo URL, a local <code>assets/images/logo.svg</code> override, or <code>useDefaultAssets=false</code> keeps the single-logo markup.
+A local replacement for <code>assets/css/theme.css</code> also keeps the single-logo markup.
+Custom templates can still use the <code>logo</code> URL.
+The generated index uses a subtle grid behind the title and subtitle, with visible title links on the cards.
 On smaller screens, the left menu becomes a horizontal navigation strip and the right table of contents is hidden.
 The table of contents uses clickable rows without bullets, with indented tree branches connecting child headings to their parents.
 Keyboard focus indicators and reduced-motion preferences are supported.</p>
@@ -566,7 +575,7 @@ Keyboard focus indicators and reduced-motion preferences are supported.</p>
          document.body.appendChild(script);
         }
     }</script>
-    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.2-SNAPSHOT"></script>
+    <script src="/tools-maven-plugin/js/minisite.js?v=1.3.3-SNAPSHOT"></script>
     <script>$('.page-content-body').generatedNavMenu();</script>
     
     
