@@ -21,7 +21,7 @@
   <parent>
     <groupId>io.yupiik.regex</groupId>
     <artifactId>regex-parent</artifactId>
-    <version>1.3.2</version>
+    <version>1.3.3-SNAPSHOT</version>
   </parent>
 
   <artifactId>regex-compiler-processor</artifactId>
